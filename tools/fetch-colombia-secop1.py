@@ -3,12 +3,13 @@
 
 Reads ~/.cache/contract-signals/colombia-leads/sol/out-1.jsonl (convictions with contracts: entity NIT,
 number, signing year) and downloads, for each entity NIT and signing year >= 2010, every SECOP I contract
-of that entity (datos.gov.co x6v4-i8gf, CC BY-SA 4.0) uploaded in that year or the next, with the fields the
-checks need. Three requests at a time, paged, cached as colombia-secop1/<nit>-<year>.json.gz. Contractor
-identifiers are kept only as a hash (for concentration); names of contractors and legal representatives
-are not requested. --source secop2 (jbjy-vk9h, contracts signed 2016+) and --source secop1new (f789-7hwg,
-SECOP I signatures of 2018+) download the same entity-years, mapped to the x6v4-i8gf field names, into
-<nit>-<year>.<source>.json.gz.
+of that entity (datos.gov.co x6v4-i8gf, CC BY-SA 4.0) uploaded in that year or the next, with every field
+(owner 2026-11-04: raw downloads keep every field; contractor and representative names and IDs are links, kept
+privately and never published). Three requests at a time, paged, cached as colombia-secop1/<nit>-<year>.json.gz;
+`contractor_hash` is added for concentration checks. --source secop2 (jbjy-vk9h, contracts signed 2016+) and
+--source secop1new (f789-7hwg, SECOP I signatures of 2018+) download the same entity-years, add the x6v4-i8gf
+field names (FIELDS, via the mapping) and keep the full source row under `raw`, into <nit>-<year>.<source>.json.gz.
+Files cached before 2026-11-04 hold only FIELDS (minus the contractor ID); delete them to fetch them again.
 """
 import gzip
 import hashlib
@@ -69,27 +70,26 @@ def fetch(pair, source='secop1'):
         return pair, 'cached'
     api, mapping = SOURCES[source]
     if source == 'secop1':
-        select, where = FIELDS, f"nit_de_la_entidad='{nit}' and anno_cargue_secop in('{year}','{year + 1}')"
+        where = f"nit_de_la_entidad='{nit}' and anno_cargue_secop in('{year}','{year + 1}')"
     elif source == 'secop2':
-        select = sorted(set(mapping.values()))
         where = f"nit_entidad='{nit}' and fecha_de_firma between '{year}-01-01T00:00:00' and '{year}-12-31T23:59:59'"
     else:
-        select, where = sorted(set(mapping.values())), f"nit_de_la_entidad='{nit}' and anno_firma_contrato='{year}'"
+        where = f"nit_de_la_entidad='{nit}' and anno_firma_contrato='{year}'"
     rows, offset = [], 0
     while True:
-        q = urllib.parse.urlencode({'$select': ','.join(select), '$where': where, '$limit': PAGE, '$offset': offset})
+        q = urllib.parse.urlencode({'$where': where, '$limit': PAGE, '$offset': offset})
         req = urllib.request.Request(f'{api}?{q}', headers={'User-Agent': 'contract-signals-label-research/1.0'})
         with urllib.request.urlopen(req, timeout=600) as r:
             page = json.loads(r.read())
         if mapping:
-            page = [{k: x.get(v) for k, v in mapping.items()} for x in page]
+            page = [{**{k: x.get(v) for k, v in mapping.items()}, 'raw': x} for x in page]
             for x in page:
                 x.setdefault('anno_firma_del_contrato', (x.get('fecha_de_firma_del_contrato') or '')[:4] or None)
                 if not x.get('anno_firma_del_contrato'):
                     x['anno_firma_del_contrato'] = (x.get('fecha_de_firma_del_contrato') or '')[:4]
                 x['source_table'] = source
         for x in page:
-            ident = x.pop('identificacion_del_contratista', None)
+            ident = x.get('identificacion_del_contratista')
             x['contractor_hash'] = hashlib.sha256(ident.encode()).hexdigest()[:16] if ident else None
         rows += page
         if len(page) < PAGE:

@@ -322,31 +322,20 @@ function startExplorer() {
   const FILTERS_STORE = 'contract-signals-filters';
   const wideScreen = matchMedia('(min-width: 1001px)');
   const sidebarWanted = () => { try { return localStorage.getItem(FILTERS_STORE) === 'open'; } catch { return false; } };
-  const filterToggleLabel = filterPanel.querySelector('.filter-toggle-label');
-  const syncFilterLabel = () => { filterToggleLabel.textContent = filterPanel.open ? 'Hide advanced filters' : 'Advanced filters'; };
+  // The label stays the same open or closed; only the arrow turns, like the Dataset and Sources toggles.
   filterPanel.open = wideScreen.matches && sidebarWanted();
-  syncFilterLabel();
-  wideScreen.addEventListener('change', () => { filterPanel.open = wideScreen.matches && sidebarWanted(); syncFilterLabel(); });
+  wideScreen.addEventListener('change', () => { filterPanel.open = wideScreen.matches && sidebarWanted(); });
   filterPanel.addEventListener('toggle', () => {
-    syncFilterLabel();
     if (wideScreen.matches) try { localStorage.setItem(FILTERS_STORE, filterPanel.open ? 'open' : 'closed'); } catch { /* Storage blocked: the choice lasts for this visit. */ }
   });
 
   // Colour theme: automatic (system), light or dark, remembered in this browser only.
   const THEME_STORE = 'contract-signals-theme';
-  const themeButton = document.querySelector('#theme-toggle');
-  const themeNames = { auto: 'Auto', light: 'Light', dark: 'Dark' };
-  let theme = ['light', 'dark'].includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'auto';
-  function applyTheme() {
+  const themeSelect = document.querySelector('#theme');
+  themeSelect.value = ['light', 'dark'].includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'auto';
+  themeSelect.addEventListener('change', () => {
+    const theme = themeSelect.value;
     if (theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme;
-    document.querySelector('#theme-label').textContent = themeNames[theme];
-    themeButton.setAttribute('aria-label', `Colour theme: ${themeNames[theme].toLowerCase()}. Change theme.`);
-    themeButton.title = `Colour theme: ${themeNames[theme].toLowerCase()} · click to change`;
-  }
-  applyTheme();
-  themeButton.addEventListener('click', () => {
-    theme = theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto';
-    applyTheme();
     try { if (theme === 'auto') localStorage.removeItem(THEME_STORE); else localStorage.setItem(THEME_STORE, theme); } catch { /* Storage blocked: the choice lasts for this visit. */ }
   });
 
@@ -641,8 +630,10 @@ function startExplorer() {
   function scoreChip(c) {
     const breakdown = getScoreBreakdown(c);
     const level = scoreLevel(breakdown.score, hasIncompleteData(c), breakdown.assessment.signals, breakdown.assessment.weighted);
-    const chip = element('span', formatMultiplier(breakdown.score), `score-chip level-${level.id}`);
-    chip.title = `${level.label}: how much more frequent such records are among proven cases than among the same buyers’ other contracts. Not a probability.`;
+    const partly = breakdown.partlyChecked;
+    const chip = element('span', formatIndex(breakdown), `score-chip level-${partly ? 'unknown' : level.id}`);
+    chip.title = partly ? `Nothing found in the checks that could run; no ${breakdown.unchecked.join(', ')} check could run on this record, so no index is shown.`
+      : `${level.label}: how much more frequent such records are among proven cases than among the same buyers’ other contracts. Not a probability.`;
     return chip;
   }
   function selectionOptions() {
@@ -756,6 +747,8 @@ function startExplorer() {
       const sectorCell = element('td', sector.code === 'unknown' ? '' : sector.label, 'col-sector');
       row.append(objectCell, sectorCell, procedureCell(c), amountCell(c), element('td', c.offers ?? '', 'numeric col-offers'), extraCell(c));
       const badges = element('td', null, 'col-signals');
+      // Comma-separated as text, so a line breaks after a comma, never before one.
+      const addBadge = badge => { if (badges.querySelector('.badge')) badges.append(', '); badges.append(badge); };
       // Every signal is shown, heaviest first. Within a family only the
       // heaviest counts; the others are marked as not added to the index.
       const counted = new Set();
@@ -763,23 +756,25 @@ function startExplorer() {
       for (const indicator of ordered) {
         const counts = !counted.has(indicator.family);
         counted.add(indicator.family);
-        const familyName = indicator.family === 'execution' ? 'execution/duration' : indicator.family;
         const badge = element('span', KIND_SHORT[indicator.kind] || indicator.kindLabel, `badge severity-${indicator.severity}${counts ? '' : ' not-counted'}`);
-        badge.title = `${indicator.label} (this jurisdiction's check). ${indicator.weight} points (${indicator.pointsNote || BASIS_NOTE[indicator.basis]}). ${counts ? `Counts for the ${familyName} family.` : `Not added: a heavier ${familyName} signal already counts.`} ${indicator.explanation}`;
-        badges.append(badge);
+        // Short on purpose: the reason and how the points were measured are in the row's details.
+        badge.title = counts ? `${indicator.label}: ${indicator.weight} points (${formatMultiplier(indicator.weight)}). Open the row for details.`
+          : `${indicator.label}: ${indicator.weight} points (${formatMultiplier(indicator.weight)}). Not added: a heavier signal of its family already counts.`;
+        addBadge(badge);
       }
-      // Evidence against (South Korea's FLOOR-GAP clear): shown on every row it lowers, not only where it reaches zero.
-      const against = getAssessment(c).checks.filter(r => r.status === 'clear' && r.weight < 0);
+      // Evidence against (South Korea: negative signals and FLOOR-GAP clear): shown on every row it lowers, not only
+      // where it reaches zero; per family only the heaviest counts.
+      const against = evidenceAgainst(c);
       for (const r of against) {
-        const badge = element('span', null, 'badge offset');
+        const badge = element('span', null, `badge offset${r.counts ? '' : ' not-counted'}`);
         badge.append(element('span', KIND_AGAINST_SHORT[r.id] || r.label), ` ${String(r.weight).replace('-', '−')} pts`);
-        badge.title = `Evidence against: ${r.weight} points subtracted from the index. ${r.reason}`;
-        badges.append(badge);
+        badge.title = r.counts ? `Evidence against: ${r.weight} points (${formatMultiplier(r.weight)}). Open the row for details.` : 'Evidence against, not added: a heavier one of its family already counts.';
+        addBadge(badge);
       }
       for (const label of contextLabels(c)) {
         const badge = element('span', `Context: ${label.short}`, 'badge context');
         badge.title = label.long;
-        badges.append(badge);
+        addBadge(badge);
       }
       if (ordered.length) objectCell.append(element('small', `Signals: ${ordered.map(i => i.kindLabel).join(' · ')}`, 'mobile-signals'));
       if (against.length) objectCell.append(element('small', `Against: ${against.map(r => `${r.label} (${r.weight} pts)`).join(' · ')}`, 'mobile-signals'));
@@ -792,7 +787,7 @@ function startExplorer() {
       const coverageLabel = assessment.excludedReason ? 'Calculations excluded' : assessment.applicable ? `${assessment.signals} signal(s) · ${assessment.evaluated}/${assessment.applicable} known-applicable checks evaluated` : 'No check with established applicability';
       score.append(scoreChip(c));
       score.title = `${coverageLabel}. ${assessment.unknownApplicability} unknown applicability(ies). Open the row for details.`;
-      score.setAttribute('aria-label', `${scoreValue == null ? 'Index not assessed.' : `Index: ${formatMultiplier(scoreValue)} as frequent among proven cases.`} ${coverageLabel}. ${assessment.unknownApplicability} unknown applicabilities.`);
+      score.setAttribute('aria-label', `${scoreValue == null ? 'Index not assessed.' : breakdown.partlyChecked ? 'Index not shown: some checks could not run on this record.' : `Index: ${formatMultiplier(scoreValue)} as frequent among proven cases.`} ${coverageLabel}. ${assessment.unknownApplicability} unknown applicabilities.`);
       row.append(badges, score);
       button.addEventListener('click', event => { event.stopPropagation(); toggleDetail(c.id); });
       row.addEventListener('click', () => { if (!window.getSelection()?.toString()) toggleDetail(c.id); });
@@ -1034,10 +1029,10 @@ function startExplorer() {
       }
       why.append(triggered);
     } else if (!assessment.excludedReason) line(why, breakdown.score == null ? 'Not assessed: no check could be evaluated.' : 'No threshold crossed in the evaluated checks.');
-    // Clear checks with negative points (South Korea's FLOOR-GAP): evidence against, shown with what it subtracts.
-    for (const r of assessment.checks.filter(r => r.status === 'clear' && r.weight < 0)) {
+    // Checks with negative points (South Korea): evidence against, shown with what it subtracts.
+    for (const r of evidenceAgainst(c)) {
       line(why, null, element('strong', r.label), element('span', ' · evidence against', 'muted'),
-        element('span', ` · ${r.weight} pts, ${BASIS_NOTE[r.basis]}`, 'muted'), element('p', briefReason(r.reason)));
+        element('span', ` · ${r.weight} pts, ${r.pointsNote || BASIS_NOTE[r.basis]}`, 'muted'), ...(r.counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(r.reason)));
     }
     if (breakdown.score != null) {
       const summary = element('p', null, 'muted');
@@ -1045,9 +1040,9 @@ function startExplorer() {
       if (parts.length) {
         summary.append(element('span', 'Index'), ` ${formatMultiplier(breakdown.score)} = 2^(${breakdown.score} / 10); points `);
         parts.forEach(([k, v], i) => summary.append(i ? (v < 0 ? ' − ' : ' + ') : v < 0 ? '−' : '', element('span', k), ` ${Math.round(Math.abs(v) * 10) / 10}`));
-        if (parts.reduce((t, [, v]) => t + v, 0) < 0) summary.append(', floored at 0');
         summary.append('. ');
       }
+      if (breakdown.partlyChecked) summary.append(element('span', `No index shown: nothing found in the checks that ran, but no ${breakdown.unchecked.join(', ')} check could run on this record.`), ' ');
       summary.append(element('span', `${assessment.evaluated} of ${assessment.applicable} applicable checks evaluated.`));
       if (assessment.unknownApplicability) summary.append(' ', element('span', `${assessment.unknownApplicability} with unknown applicability.`));
       why.append(summary);
@@ -1394,6 +1389,7 @@ function startExplorer() {
       const map = Object.assign({}, ...maps);
       if (!Object.keys(map).length) return;
       privateIdentities = map;
+      if (!contracts.length) return; // nothing to reveal; a re-render would overwrite a status such as "Choose a contracting institution."
       revealPrivate(contracts);
       render();
     }).catch(() => {});

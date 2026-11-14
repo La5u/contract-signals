@@ -1,0 +1,816 @@
+{
+ "edges_ron": [
+  245443.0,
+  1791320.0,
+  4998715.0,
+  13849000.0,
+  41932800.0,
+  73778636.37
+ ],
+ "quantiles": [
+  0.5,
+  0.8,
+  0.9,
+  0.95,
+  0.98,
+  0.99
+ ],
+ "checks": {
+  "RO2 buyer share >= 5 %": {
+   "unadjusted": {
+    "check": "RO2 buyer share >= 5 %",
+    "corruption": {
+     "buyer_hits": 0,
+     "buyers": 0,
+     "tender_hits": 0,
+     "tenders": 0,
+     "rate": null
+    },
+    "fraud": {
+     "buyer_hits": 0,
+     "buyers": 0,
+     "tender_hits": 0,
+     "tenders": 0,
+     "rate": null
+    },
+    "combined": {
+     "buyer_hits": 13.25,
+     "buyers": 29.470000000000002,
+     "tender_hits": 21.56,
+     "tenders": 70.41,
+     "rate": 0.45
+    },
+    "comparison": {
+     "buyer_hits": 5.51,
+     "buyers": 29.18,
+     "tender_hits": 147.44,
+     "tenders": 9641.59,
+     "rate": 0.189
+    },
+    "lr_raw": 2.258,
+    "lr_shrunk": 1.939,
+    "lr_ci": [
+     1.383,
+     2.972
+    ],
+    "lr_confident": 1.727,
+    "proposed_points": 9.6,
+    "proposed_points_ci": [
+     4.7,
+     15.7
+    ],
+    "decision_points": 7.9
+   },
+   "size_standardised": {
+    "combined": {
+     "rate": 0.454,
+     "buyers": 31.0,
+     "tender_hits": 23,
+     "tenders": 75
+    },
+    "comparison": {
+     "rate": 0.369,
+     "buyers": 31
+    },
+    "band_mix_convicted": {
+     "<p50": 0.113,
+     "p50-80": 0.252,
+     "p80-90": 0.215,
+     "p90-95": 0.246,
+     "p95-98": 0.081,
+     "p98-99": 0.042,
+     ">=p99": 0.051
+    },
+    "lr_shrunk": 1.164,
+    "lr_ci": [
+     0.901,
+     1.415
+    ],
+    "lr_confident": 1.073,
+    "decision_points": 1.0
+   },
+   "size_standardised_inflation": {
+    "combined": {
+     "rate": 0.454,
+     "buyers": 31.0,
+     "tender_hits": 23,
+     "tenders": 75
+    },
+    "comparison": {
+     "rate": 0.34,
+     "buyers": 31
+    },
+    "band_mix_convicted": {
+     "<p50": 0.124,
+     "p50-80": 0.285,
+     "p80-90": 0.232,
+     "p90-95": 0.234,
+     "p95-98": 0.064,
+     "p98-99": 0.029,
+     ">=p99": 0.032
+    },
+    "lr_shrunk": 1.24,
+    "lr_ci": [
+     0.968,
+     1.531
+    ],
+    "lr_confident": 1.146,
+    "decision_points": 2.0,
+    "inflation": 1.3
+   },
+   "within_band": {
+    "<p50": {
+     "check": "RO2 buyer share >= 5 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.91,
+      "buyers": 3.7300000000000004,
+      "tender_hits": 0.91,
+      "tenders": 3.73,
+      "rate": 0.244
+     },
+     "comparison": {
+      "buyer_hits": 1.83,
+      "buyers": 27.0,
+      "tender_hits": 5.09,
+      "tenders": 4841.27,
+      "rate": 0.068
+     },
+     "lr_raw": 2.932,
+     "lr_shrunk": 1.525,
+     "lr_ci": [
+      0.643,
+      6.961
+     ],
+     "lr_confident": 0.84,
+     "proposed_points": "too few (3.7300000000000004 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    "p50-80": {
+     "check": "RO2 buyer share >= 5 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 3.23,
+      "buyers": 10.370000000000001,
+      "tender_hits": 3.73,
+      "tenders": 14.1,
+      "rate": 0.311
+     },
+     "comparison": {
+      "buyer_hits": 3.37,
+      "buyers": 26.18,
+      "tender_hits": 13.27,
+      "tenders": 2896.9,
+      "rate": 0.129
+     },
+     "lr_raw": 2.188,
+     "lr_shrunk": 1.605,
+     "lr_ci": [
+      0.773,
+      3.352
+     ],
+     "lr_confident": 1.297,
+     "proposed_points": 6.8,
+     "proposed_points_ci": [
+      0.0,
+      17.5
+     ],
+     "decision_points": 3.8
+    },
+    "p80-90": {
+     "check": "RO2 buyer share >= 5 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.91,
+      "buyers": 8.64,
+      "tender_hits": 1.91,
+      "tenders": 19.56,
+      "rate": 0.221
+     },
+     "comparison": {
+      "buyer_hits": 5.9,
+      "buyers": 22.09,
+      "tender_hits": 17.09,
+      "tenders": 954.44,
+      "rate": 0.267
+     },
+     "lr_raw": 0.798,
+     "lr_shrunk": 0.906,
+     "lr_ci": [
+      0.534,
+      1.658
+     ],
+     "lr_confident": 0.75,
+     "proposed_points": "too few (8.64 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    "p90-95": {
+     "check": "RO2 buyer share >= 5 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 5.55,
+      "buyers": 11.100000000000001,
+      "tender_hits": 6.46,
+      "tenders": 12.92,
+      "rate": 0.5
+     },
+     "comparison": {
+      "buyer_hits": 9.54,
+      "buyers": 19.09,
+      "tender_hits": 31.54,
+      "tenders": 473.08,
+      "rate": 0.499
+     },
+     "lr_raw": 1.0,
+     "lr_shrunk": 1.0,
+     "lr_ci": [
+      0.73,
+      1.339
+     ],
+     "lr_confident": 0.915,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      4.2
+     ],
+     "decision_points": 0.0
+    },
+    "p95-98": {
+     "check": "RO2 buyer share >= 5 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.68,
+      "buyers": 4.73,
+      "tender_hits": 3.73,
+      "tenders": 9.28,
+      "rate": 0.356
+     },
+     "comparison": {
+      "buyer_hits": 10.77,
+      "buyers": 18.0,
+      "tender_hits": 29.27,
+      "tenders": 283.72,
+      "rate": 0.598
+     },
+     "lr_raw": 0.599,
+     "lr_shrunk": 0.871,
+     "lr_ci": [
+      0.679,
+      1.116
+     ],
+     "lr_confident": 0.811,
+     "proposed_points": "too few (4.73 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    "p98-99": {
+     "check": "RO2 buyer share >= 5 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.91,
+      "buyers": 2.91,
+      "tender_hits": 1.91,
+      "tenders": 3.91,
+      "rate": 0.656
+     },
+     "comparison": {
+      "buyer_hits": 5.48,
+      "buyers": 9.0,
+      "tender_hits": 21.09,
+      "tenders": 96.09,
+      "rate": 0.609
+     },
+     "lr_raw": 1.098,
+     "lr_shrunk": 1.022,
+     "lr_ci": [
+      0.833,
+      1.227
+     ],
+     "lr_confident": 0.964,
+     "proposed_points": "too few (2.91 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    ">=p99": {
+     "check": "RO2 buyer share >= 5 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 2.91,
+      "buyers": 3.91,
+      "tender_hits": 2.91,
+      "tenders": 6.91,
+      "rate": 0.744
+     },
+     "comparison": {
+      "buyer_hits": 6.19,
+      "buyers": 7.0,
+      "tender_hits": 30.09,
+      "tenders": 96.09,
+      "rate": 0.884
+     },
+     "lr_raw": 0.89,
+     "lr_shrunk": 0.969,
+     "lr_ci": [
+      0.833,
+      1.029
+     ],
+     "lr_confident": 0.946,
+     "proposed_points": "too few (3.91 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    }
+   }
+  },
+  "N4 supplier dependence >= 25 %": {
+   "unadjusted": {
+    "check": "N4 supplier dependence >= 25 %",
+    "corruption": {
+     "buyer_hits": 0,
+     "buyers": 0,
+     "tender_hits": 0,
+     "tenders": 0,
+     "rate": null
+    },
+    "fraud": {
+     "buyer_hits": 0,
+     "buyers": 0,
+     "tender_hits": 0,
+     "tenders": 0,
+     "rate": null
+    },
+    "combined": {
+     "buyer_hits": 10.18,
+     "buyers": 29.470000000000002,
+     "tender_hits": 13.19,
+     "tenders": 70.41,
+     "rate": 0.345
+    },
+    "comparison": {
+     "buyer_hits": 3.53,
+     "buyers": 29.18,
+     "tender_hits": 198.81,
+     "tenders": 9644.59,
+     "rate": 0.121
+    },
+    "lr_raw": 2.587,
+    "lr_shrunk": 2.185,
+    "lr_ci": [
+     1.367,
+     3.744
+    ],
+    "lr_confident": 1.826,
+    "proposed_points": 11.3,
+    "proposed_points_ci": [
+     4.5,
+     19.0
+    ],
+    "decision_points": 8.7
+   },
+   "size_standardised": {
+    "combined": {
+     "rate": 0.348,
+     "buyers": 31.0,
+     "tender_hits": 14,
+     "tenders": 75
+    },
+    "comparison": {
+     "rate": 0.225,
+     "buyers": 31
+    },
+    "band_mix_convicted": {
+     "<p50": 0.113,
+     "p50-80": 0.252,
+     "p80-90": 0.215,
+     "p90-95": 0.246,
+     "p95-98": 0.081,
+     "p98-99": 0.042,
+     ">=p99": 0.051
+    },
+    "lr_shrunk": 1.369,
+    "lr_ci": [
+     0.931,
+     1.833
+    ],
+    "lr_confident": 1.203,
+    "decision_points": 2.7
+   },
+   "size_standardised_inflation": {
+    "combined": {
+     "rate": 0.348,
+     "buyers": 31.0,
+     "tender_hits": 14,
+     "tenders": 75
+    },
+    "comparison": {
+     "rate": 0.215,
+     "buyers": 31
+    },
+    "band_mix_convicted": {
+     "<p50": 0.124,
+     "p50-80": 0.285,
+     "p80-90": 0.232,
+     "p90-95": 0.234,
+     "p95-98": 0.064,
+     "p98-99": 0.029,
+     ">=p99": 0.032
+    },
+    "lr_shrunk": 1.42,
+    "lr_ci": [
+     1.006,
+     1.874
+    ],
+    "lr_confident": 1.27,
+    "decision_points": 3.4,
+    "inflation": 1.3
+   },
+   "within_band": {
+    "<p50": {
+     "check": "N4 supplier dependence >= 25 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.0,
+      "buyers": 3.7300000000000004,
+      "tender_hits": 1.0,
+      "tenders": 3.73,
+      "rate": 0.268
+     },
+     "comparison": {
+      "buyer_hits": 0.68,
+      "buyers": 27.0,
+      "tender_hits": 28.0,
+      "tenders": 4840.27,
+      "rate": 0.025
+     },
+     "lr_raw": 6.362,
+     "lr_shrunk": 2.457,
+     "lr_ci": [
+      0.647,
+      3.423
+     ],
+     "lr_confident": 0.846,
+     "proposed_points": "too few (3.7300000000000004 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    "p50-80": {
+     "check": "N4 supplier dependence >= 25 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 3.73,
+      "buyers": 10.370000000000001,
+      "tender_hits": 3.73,
+      "tenders": 14.1,
+      "rate": 0.36
+     },
+     "comparison": {
+      "buyer_hits": 4.11,
+      "buyers": 26.18,
+      "tender_hits": 49.27,
+      "tenders": 2896.9,
+      "rate": 0.157
+     },
+     "lr_raw": 2.121,
+     "lr_shrunk": 1.571,
+     "lr_ci": [
+      0.813,
+      2.534
+     ],
+     "lr_confident": 1.313,
+     "proposed_points": 6.5,
+     "proposed_points_ci": [
+      0.0,
+      13.4
+     ],
+     "decision_points": 3.9
+    },
+    "p80-90": {
+     "check": "N4 supplier dependence >= 25 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.91,
+      "buyers": 8.64,
+      "tender_hits": 1.91,
+      "tenders": 19.56,
+      "rate": 0.221
+     },
+     "comparison": {
+      "buyer_hits": 3.52,
+      "buyers": 22.09,
+      "tender_hits": 24.09,
+      "tenders": 953.44,
+      "rate": 0.159
+     },
+     "lr_raw": 1.27,
+     "lr_shrunk": 1.125,
+     "lr_ci": [
+      0.531,
+      2.685
+     ],
+     "lr_confident": 0.892,
+     "proposed_points": "too few (8.64 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    "p90-95": {
+     "check": "N4 supplier dependence >= 25 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 4.64,
+      "buyers": 11.100000000000001,
+      "tender_hits": 4.64,
+      "tenders": 12.92,
+      "rate": 0.418
+     },
+     "comparison": {
+      "buyer_hits": 3.71,
+      "buyers": 19.09,
+      "tender_hits": 33.36,
+      "tenders": 473.08,
+      "rate": 0.194
+     },
+     "lr_raw": 1.995,
+     "lr_shrunk": 1.523,
+     "lr_ci": [
+      0.92,
+      2.593
+     ],
+     "lr_confident": 1.301,
+     "proposed_points": 6.1,
+     "proposed_points_ci": [
+      0.0,
+      13.7
+     ],
+     "decision_points": 3.8
+    },
+    "p95-98": {
+     "check": "N4 supplier dependence >= 25 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.23,
+      "buyers": 4.73,
+      "tender_hits": 0.91,
+      "tenders": 9.28,
+      "rate": 0.048
+     },
+     "comparison": {
+      "buyer_hits": 8.59,
+      "buyers": 18.0,
+      "tender_hits": 40.09,
+      "tenders": 282.72,
+      "rate": 0.477
+     },
+     "lr_raw": 0.102,
+     "lr_shrunk": 0.712,
+     "lr_ci": [
+      0.586,
+      0.898
+     ],
+     "lr_confident": 0.67,
+     "proposed_points": "too few (4.73 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    "p98-99": {
+     "check": "N4 supplier dependence >= 25 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.0,
+      "buyers": 2.91,
+      "tender_hits": 1.0,
+      "tenders": 3.91,
+      "rate": 0.344
+     },
+     "comparison": {
+      "buyer_hits": 2.99,
+      "buyers": 9.0,
+      "tender_hits": 19.0,
+      "tenders": 96.09,
+      "rate": 0.333
+     },
+     "lr_raw": 0.985,
+     "lr_shrunk": 0.997,
+     "lr_ci": [
+      0.714,
+      1.389
+     ],
+     "lr_confident": 0.84,
+     "proposed_points": "too few (2.91 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    },
+    ">=p99": {
+     "check": "N4 supplier dependence >= 25 %",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.0,
+      "buyers": 3.91,
+      "tender_hits": 0.0,
+      "tenders": 6.91,
+      "rate": 0.0
+     },
+     "comparison": {
+      "buyer_hits": 2.31,
+      "buyers": 7.0,
+      "tender_hits": 5.0,
+      "tenders": 96.09,
+      "rate": 0.331
+     },
+     "lr_raw": 0.0,
+     "lr_shrunk": 0.719,
+     "lr_ci": [
+      0.595,
+      0.909
+     ],
+     "lr_confident": 0.671,
+     "proposed_points": "too few (3.91 buyers)",
+     "proposed_points_ci": null,
+     "decision_points": 0.0
+    }
+   }
+  }
+ }
+}

@@ -52,3 +52,36 @@ Made after results under the old rule had been seen (Romania, Colombia, Ukraine 
 - **Points from the evidence we are 75 % sure of:** points = 10 × log2 of the shrunk LR at the 25th percentile of the buyer resamples (never above the shrunk LR itself), floored at 0. Uncertainty lowers the points instead of excluding the check; any check reliably above LR 1 gets some points, possibly a fraction of one.
 - **Dropped:** the requirement that the learn half's 95 % interval lie above 1 and the check half's LR exceed 1 (the halves are still reported), and one tender/procedure per case as the points basis: all linked tenders are the basis, one per case is reported as robustness.
 - Hit rate stays the first column reported, as before.
+
+## Amendment 2026-10-28 (owner: fix the totals before adopting buyer share and supplier dependence; written before the rerun)
+
+SEAP lists one contract several times with the same value: once per winner of a multi-supplier framework or
+consortium (one contract number, several winner CUIs), and a framework ceiling again under each later contract number
+(same award notice, lot and value). Each copy was counted in the buyer-year totals, the supplier values and the row
+universe. Measured on the 2024 export before any rate: of ~243,000 (buyer, award notice, lot, value) groups, ~37,000
+carry several winners and ~11,600 several contract numbers.
+
+Fix, applied everywhere in `tools/romania-bid-rigging-checks.py` (`--old-totals` reproduces the earlier run):
+- A "value key" is (buyer CUI, award notice digits, lot, value); without an award notice, (buyer CUI, contract number,
+  value, contract date). Within a buyer-year each value key counts once.
+- Buyer-year totals (RO2 denominator, N4 denominator): each value key once.
+- Supplier value (N4 numerator): a value key's value split equally among its distinct winners (shares are not
+  published).
+- RO3 concentration counts and U1/U2 repeat counts: a winner counts each value key once.
+- Row universe: one comparison row per value key (the first listed); copies of a labelled procedure's rows stay out.
+  Labels unchanged (one representative per procedure, largest value).
+
+Two genuinely separate contracts of one award notice and lot with the exact same value merge; accepted as rare.
+Framework ceilings stay in the totals (SEAP's contract export has no separate call-off values), counted once.
+Results are reported next to the 2026-10-15 numbers; adoption stays with the owner.
+
+## Amendment 2026-10-29 (size control before adoption; written before it ran)
+
+Owner adopted RO2 buyer share and N4 supplier dependence (2026-10-29), but both were measured without the size control
+every buyer-share check gets (owner 2026-10-20: size is not scored; Ukraine 30 → 2.2, Colombia 14 → 4.7, Korea G3/N4
+controlled). Points come from the controlled estimate, as in Korea: `tools/romania-buyer-share-size.py` on the
+decision-rule rows of the 2026-10-28 run (`romania-bid-rigging-checks.py --rows`). Direct standardisation
+(`tools/ukraine-buyer-share-size.py`): the comparisons' rate in each value band, weighted by the rigged rows' band mix.
+Bands: the Colombian/Korean scheme, comparison-value percentiles 50/80/90/95/98/99 (RON). Points basis: rigged values
+divided by 1.3 before banding (prices assumed inflated ×1.3); unadjusted and uninflated bases reported. Rows without a
+value stay out of the banding. Points = 10 × log2 of the LR at the 25th percentile, 0 if that is ≤ 1.

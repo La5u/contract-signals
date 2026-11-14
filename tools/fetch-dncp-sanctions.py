@@ -3,9 +3,11 @@
 
 For every supplier RUC in data/paraguay-dncp*.json, reads /suppliers/{ruc} from the
 DNCP API and keeps only: RUC, legal-entity type, and each sanction's type, status,
-description and period. Contact details, addresses and raw responses are NOT kept.
+description and period in the published snapshot. Every raw response is also saved, whole (contacts and
+addresses included: links, never published; owner 2026-11-04), to the private cache RAW/<ruc>.json.gz.
 
-  python tools/fetch-dncp-sanctions.py            # refresh data/dncp-sanctions.json
+  python tools/fetch-dncp-sanctions.py            # refresh data/dncp-sanctions.json (and the raw cache)
+  python tools/fetch-dncp-sanctions.py --raw-only # only (re)fill the raw cache; data/ untouched
   python tools/fetch-dncp-sanctions.py --offline  # re-apply the snapshot to both extracts
 
 Sanctions are context outside the index. A row is labelled only when a debarment
@@ -25,6 +27,8 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from personal_ids import mask  # noqa: E402
+import polite_http  # noqa: E402
+RAW = polite_http.CACHE / "paraguay-dncp-sanctions/raw"
 SNAPSHOT = ROOT / "data/dncp-sanctions.json"
 EXTRACTS = [ROOT / "data/paraguay-dncp.json", ROOT / "data/paraguay-dncp-3buyers.json"]
 spec = importlib.util.spec_from_file_location("dncp", ROOT / "tools/import-paraguay-dncp.py")
@@ -59,15 +63,26 @@ def minimise(party_id, payload):
                           for s in details.get("sanctions") or []]}
 
 
-def download():
+def download(raw_only=False):
     started = datetime.now(timezone.utc).isoformat()
     out = []
+    RAW.mkdir(parents=True, exist_ok=True)
     for i, party_id in enumerate(supplier_ids(), 1):
         ruc = party_id.removeprefix("PY-RUC-")
+        target = RAW / f"{ruc}.json.gz"
+        if raw_only and target.exists():
+            continue
         payload = dncp.get_json(dncp.BASE + "/search/suppliers?" + "identifier.id=" + quote(ruc) + "&items_per_page=5")
+        part = target.with_suffix(".part")
+        part.write_bytes(gzip.compress(json.dumps({"retrievedAt": datetime.now(timezone.utc).isoformat(), "payload": payload},
+                                                  ensure_ascii=False).encode()))
+        part.replace(target)
         out.append(minimise(party_id, payload))
         if i % 25 == 0:
             print(f"{i} suppliers", flush=True)
+    if raw_only:
+        print(f"raw responses in {RAW}")
+        return
     snapshot = {"source": dncp.BASE + "/search/suppliers?identifier.id={ruc}", "license": "CC BY 4.0",
                 "retrievedAt": started, "kept": "RUC (pseudonymised for natural persons, see tools/personal_ids.py), legal-entity type, sanction type/status/description/period only; no contacts, addresses or raw responses.",
                 "suppliers": out}
@@ -89,7 +104,11 @@ def apply():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--raw-only", action="store_true", help="only fill the private raw cache")
     args = parser.parse_args()
+    if args.raw_only:
+        download(raw_only=True)
+        raise SystemExit
     if not args.offline:
         download()
     apply()

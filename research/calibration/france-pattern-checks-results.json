@@ -1,0 +1,2879 @@
+{
+  "family": "irregular-award",
+  "value_band_edges_eur": [
+    40000,
+    100000,
+    250000,
+    1000000,
+    5000000,
+    20000000
+  ],
+  "sections": {
+    "main": [
+      {
+        "check": "3a award estimate distance percentage points",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "3b buyer mean estimate distance percentage points",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.36,
+          "buyers": 12.548193312500002,
+          "tender_hits": 3.2,
+          "tenders": 13.97,
+          "rate": 0.188
+        },
+        "comparison": {
+          "buyer_hits": 7.0,
+          "buyers": 110,
+          "tender_hits": 1153,
+          "tenders": 32026,
+          "rate": 0.064
+        },
+        "lr_raw": 2.784,
+        "lr_shrunk": 1.993,
+        "lr_ci": [
+          0.511,
+          3.468
+        ],
+        "lr_confident": 1.513,
+        "proposed_points": 9.9,
+        "proposed_points_ci": [
+          0.0,
+          17.9
+        ],
+        "decision_points": 0.0,
+        "range": [
+          31.62387982282875,
+          39.99999907588243
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "4 direct price per month premium (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "6 amendment change percent (proxy)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 17.65,
+          "buyers": 17.732288936199993,
+          "tender_hits": 19.18,
+          "tenders": 19.26,
+          "rate": 0.995
+        },
+        "comparison": {
+          "buyer_hits": 370.41,
+          "buyers": 417,
+          "tender_hits": 22625,
+          "tenders": 24320,
+          "rate": 0.888
+        },
+        "lr_raw": 1.122,
+        "lr_shrunk": 1.078,
+        "lr_ci": [
+          1.053,
+          1.101
+        ],
+        "lr_confident": 1.069,
+        "proposed_points": 1.1,
+        "proposed_points_ci": [
+          0.7,
+          1.4
+        ],
+        "decision_points": 0.0,
+        "range": [
+          -20.0,
+          null
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7a consecutive direct-award years",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 4.67,
+          "buyers": 91.72868145119999,
+          "tender_hits": 5.62,
+          "tenders": 103.21,
+          "rate": 0.051
+        },
+        "comparison": {
+          "buyer_hits": 28.62,
+          "buyers": 750,
+          "tender_hits": 6772,
+          "tenders": 105940,
+          "rate": 0.038
+        },
+        "lr_raw": 1.313,
+        "lr_shrunk": 1.282,
+        "lr_ci": [
+          0.426,
+          2.324
+        ],
+        "lr_confident": 0.917,
+        "proposed_points": 3.6,
+        "proposed_points_ci": [
+          0.0,
+          12.2
+        ],
+        "decision_points": 0.0,
+        "range": [
+          1.0,
+          null
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7b same-day direct award count",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.91,
+          "buyers": 4.70740188,
+          "tender_hits": 3.83,
+          "tenders": 5.62,
+          "rate": 0.618
+        },
+        "comparison": {
+          "buyer_hits": 46.73,
+          "buyers": 310,
+          "tender_hits": 1284,
+          "tenders": 6640,
+          "rate": 0.151
+        },
+        "lr_raw": 4.071,
+        "lr_shrunk": 1.983,
+        "lr_ci": [
+          1.033,
+          2.995
+        ],
+        "lr_confident": 1.614,
+        "proposed_points": 9.9,
+        "proposed_points_ci": [
+          0.5,
+          15.8
+        ],
+        "decision_points": 0.0,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "8 days since open win elsewhere (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "17 days since design contract (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9b prior minus current bidders (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.9599427577
+      },
+      {
+        "check": "13 supplier age months (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 4.4,
+          "buyers": 96.66868670209999,
+          "tender_hits": 4.46,
+          "tenders": 108.18,
+          "rate": 0.046
+        },
+        "comparison": {
+          "buyer_hits": 7.75,
+          "buyers": 756,
+          "tender_hits": 1158,
+          "tenders": 114608,
+          "rate": 0.01
+        },
+        "lr_raw": 4.176,
+        "lr_shrunk": 3.879,
+        "lr_ci": [
+          0.911,
+          7.649
+        ],
+        "lr_confident": 2.608,
+        "proposed_points": 19.6,
+        "proposed_points_ci": [
+          0.0,
+          29.4
+        ],
+        "decision_points": 0.0,
+        "range": [
+          235.0,
+          240.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "22 buyer missing-field share",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 8.96,
+          "buyers": 99.03163097990006,
+          "tender_hits": 12.18,
+          "tenders": 111.98,
+          "rate": 0.091
+        },
+        "comparison": {
+          "buyer_hits": 38.0,
+          "buyers": 759,
+          "tender_hits": 4972,
+          "tenders": 125119,
+          "rate": 0.05
+        },
+        "lr_raw": 1.786,
+        "lr_shrunk": 1.714,
+        "lr_ci": [
+          0.949,
+          2.486
+        ],
+        "lr_confident": 1.437,
+        "proposed_points": 7.8,
+        "proposed_points_ci": [
+          0.0,
+          13.1
+        ],
+        "decision_points": 0.0,
+        "range": [
+          0.11005692599620483,
+          0.12980030721966235
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "1 direct after unsuccessful procedure (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 0.0,
+          "buyers": 2.086922845,
+          "tender_hits": 0.0,
+          "tenders": 2.09,
+          "rate": 0.0
+        },
+        "comparison": {
+          "buyer_hits": 0.53,
+          "buyers": 67,
+          "tender_hits": 3,
+          "tenders": 1158,
+          "rate": 0.008
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.827,
+        "lr_ci": [
+          0.685,
+          0.975
+        ],
+        "lr_confident": 0.78,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+          0.0,
+          0.0
+        ],
+        "decision_points": 0.0
+      },
+      {
+        "check": "8 direct exclusivity ground (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 0.0,
+          "buyers": 2.086922845,
+          "tender_hits": 0.0,
+          "tenders": 2.09,
+          "rate": 0.0
+        },
+        "comparison": {
+          "buyer_hits": 1.05,
+          "buyers": 67,
+          "tender_hits": 20,
+          "tenders": 1158,
+          "rate": 0.016
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.827,
+        "lr_ci": [
+          0.685,
+          0.975
+        ],
+        "lr_confident": 0.78,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+          0.0,
+          0.0
+        ],
+        "decision_points": 0.0
+      },
+      {
+        "check": "18 shared address and reverse subcontract",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9a competition to direct (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.4906023596
+      },
+      {
+        "check": "20 signing before award (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.6463983400000002
+      }
+    ],
+    "comparison C": [
+      {
+        "check": "3a award estimate distance percentage points",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "3b buyer mean estimate distance percentage points",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.93,
+          "buyers": 12.548193312500002,
+          "tender_hits": 3.03,
+          "tenders": 13.97,
+          "rate": 0.234
+        },
+        "comparison": {
+          "buyer_hits": 2.28,
+          "buyers": 26.6872968825,
+          "tender_hits": 5.03,
+          "tenders": 33.88,
+          "rate": 0.085
+        },
+        "lr_raw": 2.326,
+        "lr_shrunk": 1.738,
+        "lr_ci": [
+          0.592,
+          6.211
+        ],
+        "lr_confident": 1.223,
+        "proposed_points": 8.0,
+        "proposed_points_ci": [
+          0.0,
+          26.3
+        ],
+        "decision_points": 0.0,
+        "range": [
+          36.57915755691796,
+          52.34484746664926
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "4 direct price per month premium (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "6 amendment change percent (proxy)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 3.62,
+          "buyers": 17.732288936199993,
+          "tender_hits": 4.52,
+          "tenders": 19.26,
+          "rate": 0.204
+        },
+        "comparison": {
+          "buyer_hits": 0.32,
+          "buyers": 20.811086813999992,
+          "tender_hits": 0.35,
+          "tenders": 23.25,
+          "rate": 0.015
+        },
+        "lr_raw": 5.43,
+        "lr_shrunk": 3.833,
+        "lr_ci": [
+          1.085,
+          9.127
+        ],
+        "lr_confident": 2.616,
+        "proposed_points": 19.4,
+        "proposed_points_ci": [
+          1.2,
+          31.9
+        ],
+        "decision_points": 0.0,
+        "range": [
+          11.638889192284783,
+          84.75111257762816
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7a consecutive direct-award years",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 4.67,
+          "buyers": 91.72868145119999,
+          "tender_hits": 5.62,
+          "tenders": 103.21,
+          "rate": 0.051
+        },
+        "comparison": {
+          "buyer_hits": 1.43,
+          "buyers": 133.16437467889997,
+          "tender_hits": 1.44,
+          "tenders": 155.78,
+          "rate": 0.011
+        },
+        "lr_raw": 3.539,
+        "lr_shrunk": 3.289,
+        "lr_ci": [
+          0.878,
+          10.918
+        ],
+        "lr_confident": 2.189,
+        "proposed_points": 17.2,
+        "proposed_points_ci": [
+          0.0,
+          34.5
+        ],
+        "decision_points": 0.0,
+        "range": [
+          1.0,
+          null
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7b same-day direct award count",
+        "skip": "fewer than two scorable folds or no eligible range",
+        "labelled_buyers": 4.70740188
+      },
+      {
+        "check": "8 days since open win elsewhere (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "17 days since design contract (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9b prior minus current bidders (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.9599427577
+      },
+      {
+        "check": "13 supplier age months (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 14.11,
+          "buyers": 96.66868670209999,
+          "tender_hits": 17.55,
+          "tenders": 108.18,
+          "rate": 0.146
+        },
+        "comparison": {
+          "buyer_hits": 8.94,
+          "buyers": 137.47227954169995,
+          "tender_hits": 11.49,
+          "tenders": 159.68,
+          "rate": 0.065
+        },
+        "lr_raw": 2.141,
+        "lr_shrunk": 2.034,
+        "lr_ci": [
+          1.079,
+          4.042
+        ],
+        "lr_confident": 1.623,
+        "proposed_points": 10.2,
+        "proposed_points_ci": [
+          1.1,
+          20.2
+        ],
+        "decision_points": 0.0,
+        "range": [
+          235.0,
+          283.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "22 buyer missing-field share",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 10.83,
+          "buyers": 99.03163097990006,
+          "tender_hits": 11.14,
+          "tenders": 111.98,
+          "rate": 0.109
+        },
+        "comparison": {
+          "buyer_hits": 3.42,
+          "buyers": 142.84658049889998,
+          "tender_hits": 3.42,
+          "tenders": 167.3,
+          "rate": 0.024
+        },
+        "lr_raw": 4.013,
+        "lr_shrunk": 3.737,
+        "lr_ci": [
+          1.669,
+          11.044
+        ],
+        "lr_confident": 2.871,
+        "proposed_points": 19.0,
+        "proposed_points_ci": [
+          7.4,
+          34.7
+        ],
+        "decision_points": 0.0,
+        "range": [
+          0.31882971014492756,
+          0.3333333333333334
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "1 direct after unsuccessful procedure (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 0.0,
+          "buyers": 2.086922845,
+          "tender_hits": 0.0,
+          "tenders": 2.09,
+          "rate": 0.0
+        },
+        "comparison": {
+          "buyer_hits": 0.0,
+          "buyers": 2.339388,
+          "tender_hits": 0.0,
+          "tenders": 2.34,
+          "rate": 0.0
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.827,
+        "lr_ci": [
+          0.684,
+          0.975
+        ],
+        "lr_confident": 0.782,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+          0.0,
+          0.0
+        ],
+        "decision_points": 0.0
+      },
+      {
+        "check": "8 direct exclusivity ground (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 0.0,
+          "buyers": 2.086922845,
+          "tender_hits": 0.0,
+          "tenders": 2.09,
+          "rate": 0.0
+        },
+        "comparison": {
+          "buyer_hits": 0.0,
+          "buyers": 2.339388,
+          "tender_hits": 0.0,
+          "tenders": 2.34,
+          "rate": 0.0
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.827,
+        "lr_ci": [
+          0.693,
+          0.975
+        ],
+        "lr_confident": 0.779,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+          0.0,
+          0.0
+        ],
+        "decision_points": 0.0
+      },
+      {
+        "check": "18 shared address and reverse subcontract",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9a competition to direct (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.4906023596
+      },
+      {
+        "check": "20 signing before award (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.6463983400000002
+      }
+    ],
+    "pending w=0": [
+      {
+        "check": "3a award estimate distance percentage points",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "3b buyer mean estimate distance percentage points",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 5.19,
+          "buyers": 8.70041217,
+          "tender_hits": 5.64,
+          "tenders": 10.09,
+          "rate": 0.596
+        },
+        "comparison": {
+          "buyer_hits": 30.0,
+          "buyers": 110,
+          "tender_hits": 5595,
+          "tenders": 32026,
+          "rate": 0.273
+        },
+        "lr_raw": 2.171,
+        "lr_shrunk": 1.545,
+        "lr_ci": [
+          1.071,
+          2.016
+        ],
+        "lr_confident": 1.361,
+        "proposed_points": 6.3,
+        "proposed_points_ci": [
+          1.0,
+          10.1
+        ],
+        "decision_points": 0.0,
+        "range": [
+          null,
+          0.06261661169867372
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "4 direct price per month premium (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "6 amendment change percent (proxy)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.78,
+          "buyers": 12.01743525,
+          "tender_hits": 3.39,
+          "tenders": 12.94,
+          "rate": 0.231
+        },
+        "comparison": {
+          "buyer_hits": 8.59,
+          "buyers": 417,
+          "tender_hits": 487,
+          "tenders": 24320,
+          "rate": 0.021
+        },
+        "lr_raw": 10.638,
+        "lr_shrunk": 6.26,
+        "lr_ci": [
+          0.511,
+          13.132
+        ],
+        "lr_confident": 4.033,
+        "proposed_points": 26.5,
+        "proposed_points_ci": [
+          0.0,
+          37.1
+        ],
+        "decision_points": 0.0,
+        "range": [
+          13.478586931383855,
+          16.50575652913387
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7a consecutive direct-award years",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 4.24,
+          "buyers": 59.63072394,
+          "tender_hits": 4.25,
+          "tenders": 66.82,
+          "rate": 0.071
+        },
+        "comparison": {
+          "buyer_hits": 28.62,
+          "buyers": 750,
+          "tender_hits": 6772,
+          "tenders": 105940,
+          "rate": 0.038
+        },
+        "lr_raw": 1.834,
+        "lr_shrunk": 1.714,
+        "lr_ci": [
+          0.468,
+          3.196
+        ],
+        "lr_confident": 1.219,
+        "proposed_points": 7.8,
+        "proposed_points_ci": [
+          0.0,
+          16.8
+        ],
+        "decision_points": 0.0,
+        "range": [
+          1.0,
+          null
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7b same-day direct award count",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.51,
+          "buyers": 4.24354765,
+          "tender_hits": 2.51,
+          "tenders": 4.25,
+          "rate": 0.59
+        },
+        "comparison": {
+          "buyer_hits": 46.73,
+          "buyers": 310,
+          "tender_hits": 1284,
+          "tenders": 6640,
+          "rate": 0.151
+        },
+        "lr_raw": 3.895,
+        "lr_shrunk": 1.862,
+        "lr_ci": [
+          0.835,
+          2.894
+        ],
+        "lr_confident": 1.485,
+        "proposed_points": 9.0,
+        "proposed_points_ci": [
+          0.0,
+          15.3
+        ],
+        "decision_points": 0.0,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "8 days since open win elsewhere (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "17 days since design contract (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9b prior minus current bidders (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.93710861
+      },
+      {
+        "check": "13 supplier age months (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.74,
+          "buyers": 64.07920340000001,
+          "tender_hits": 3.35,
+          "tenders": 71.27,
+          "rate": 0.043
+        },
+        "comparison": {
+          "buyer_hits": 7.12,
+          "buyers": 756,
+          "tender_hits": 1083,
+          "tenders": 114608,
+          "rate": 0.009
+        },
+        "lr_raw": 4.248,
+        "lr_shrunk": 3.809,
+        "lr_ci": [
+          0.15,
+          8.07
+        ],
+        "lr_confident": 2.401,
+        "proposed_points": 19.3,
+        "proposed_points_ci": [
+          0.0,
+          30.1
+        ],
+        "decision_points": 0.0,
+        "range": [
+          204.0,
+          209.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "22 buyer missing-field share",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 13.17,
+          "buyers": 66.07091147000003,
+          "tender_hits": 14.42,
+          "tenders": 73.39,
+          "rate": 0.199
+        },
+        "comparison": {
+          "buyer_hits": 77.0,
+          "buyers": 759,
+          "tender_hits": 13634,
+          "tenders": 125119,
+          "rate": 0.101
+        },
+        "lr_raw": 1.955,
+        "lr_shrunk": 1.829,
+        "lr_ci": [
+          1.182,
+          2.542
+        ],
+        "lr_confident": 1.595,
+        "proposed_points": 8.7,
+        "proposed_points_ci": [
+          2.4,
+          13.5
+        ],
+        "decision_points": 0.0,
+        "range": [
+          0.22975814931650906,
+          0.2573363431151233
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "1 direct after unsuccessful procedure (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.39248146
+      },
+      {
+        "check": "8 direct exclusivity ground (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.39248146
+      },
+      {
+        "check": "18 shared address and reverse subcontract",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9a competition to direct (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.01342716
+      },
+      {
+        "check": "20 signing before award (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.35738234
+      }
+    ],
+    "pending w=1": [
+      {
+        "check": "3a award estimate distance percentage points",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "3b buyer mean estimate distance percentage points",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.36,
+          "buyers": 12.931527680000002,
+          "tender_hits": 3.2,
+          "tenders": 14.36,
+          "rate": 0.183
+        },
+        "comparison": {
+          "buyer_hits": 7.0,
+          "buyers": 110,
+          "tender_hits": 1153,
+          "tenders": 32026,
+          "rate": 0.064
+        },
+        "lr_raw": 2.701,
+        "lr_shrunk": 1.959,
+        "lr_ci": [
+          0.499,
+          3.401
+        ],
+        "lr_confident": 1.487,
+        "proposed_points": 9.7,
+        "proposed_points_ci": [
+          0.0,
+          17.7
+        ],
+        "decision_points": 0.0,
+        "range": [
+          31.62387982282875,
+          39.99999907588243
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "4 direct price per month premium (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "6 amendment change percent (proxy)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 18.22,
+          "buyers": 18.30397161999999,
+          "tender_hits": 19.8,
+          "tenders": 19.88,
+          "rate": 0.996
+        },
+        "comparison": {
+          "buyer_hits": 370.41,
+          "buyers": 417,
+          "tender_hits": 22625,
+          "tenders": 24320,
+          "rate": 0.888
+        },
+        "lr_raw": 1.122,
+        "lr_shrunk": 1.079,
+        "lr_ci": [
+          1.054,
+          1.102
+        ],
+        "lr_confident": 1.07,
+        "proposed_points": 1.1,
+        "proposed_points_ci": [
+          0.8,
+          1.4
+        ],
+        "decision_points": 0.0,
+        "range": [
+          -20.0,
+          null
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7a consecutive direct-award years",
+        "skip": "fewer than two scorable folds or no eligible range",
+        "labelled_buyers": 95.12552283000001
+      },
+      {
+        "check": "7b same-day direct award count",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.95,
+          "buyers": 4.753354590000001,
+          "tender_hits": 3.96,
+          "tenders": 5.76,
+          "rate": 0.621
+        },
+        "comparison": {
+          "buyer_hits": 46.73,
+          "buyers": 310,
+          "tender_hits": 1284,
+          "tenders": 6640,
+          "rate": 0.151
+        },
+        "lr_raw": 4.087,
+        "lr_shrunk": 1.994,
+        "lr_ci": [
+          1.038,
+          3.007
+        ],
+        "lr_confident": 1.628,
+        "proposed_points": 10.0,
+        "proposed_points_ci": [
+          0.5,
+          15.9
+        ],
+        "decision_points": 0.0,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "8 days since open win elsewhere (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "17 days since design contract (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9b prior minus current bidders (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.96220108
+      },
+      {
+        "check": "13 supplier age months (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 4.63,
+          "buyers": 100.11639749000004,
+          "tender_hits": 4.7,
+          "tenders": 112.08,
+          "rate": 0.046
+        },
+        "comparison": {
+          "buyer_hits": 7.75,
+          "buyers": 756,
+          "tender_hits": 1158,
+          "tenders": 114608,
+          "rate": 0.01
+        },
+        "lr_raw": 4.243,
+        "lr_shrunk": 3.949,
+        "lr_ci": [
+          0.92,
+          7.81
+        ],
+        "lr_confident": 2.659,
+        "proposed_points": 19.8,
+        "proposed_points_ci": [
+          0.0,
+          29.7
+        ],
+        "decision_points": 0.0,
+        "range": [
+          235.0,
+          240.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "22 buyer missing-field share",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 9.18,
+          "buyers": 102.52454174000009,
+          "tender_hits": 12.48,
+          "tenders": 116.05,
+          "rate": 0.09
+        },
+        "comparison": {
+          "buyer_hits": 38.0,
+          "buyers": 759,
+          "tender_hits": 4972,
+          "tenders": 125119,
+          "rate": 0.05
+        },
+        "lr_raw": 1.768,
+        "lr_shrunk": 1.699,
+        "lr_ci": [
+          0.947,
+          2.457
+        ],
+        "lr_confident": 1.429,
+        "proposed_points": 7.6,
+        "proposed_points_ci": [
+          0.0,
+          13.0
+        ],
+        "decision_points": 0.0,
+        "range": [
+          0.11005692599620483,
+          0.12980030721966235
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "1 direct after unsuccessful procedure (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 0.0,
+          "buyers": 2.2545049600000002,
+          "tender_hits": 0.0,
+          "tenders": 2.25,
+          "rate": 0.0
+        },
+        "comparison": {
+          "buyer_hits": 0.53,
+          "buyers": 67,
+          "tender_hits": 3,
+          "tenders": 1158,
+          "rate": 0.008
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.816,
+        "lr_ci": [
+          0.668,
+          0.972
+        ],
+        "lr_confident": 0.767,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+          0.0,
+          0.0
+        ],
+        "decision_points": 0.0
+      },
+      {
+        "check": "8 direct exclusivity ground (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 0.0,
+          "buyers": 2.2545049600000002,
+          "tender_hits": 0.0,
+          "tenders": 2.25,
+          "rate": 0.0
+        },
+        "comparison": {
+          "buyer_hits": 1.05,
+          "buyers": 67,
+          "tender_hits": 20,
+          "tenders": 1158,
+          "rate": 0.016
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.816,
+        "lr_ci": [
+          0.667,
+          0.972
+        ],
+        "lr_confident": 0.767,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+          0.0,
+          0.0
+        ],
+        "decision_points": 0.0
+      },
+      {
+        "check": "18 shared address and reverse subcontract",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9a competition to direct (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.53784674
+      },
+      {
+        "check": "20 signing before award (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 1.6749823400000001
+      }
+    ],
+    "A1+A2 alone": [
+      {
+        "check": "3a award estimate distance percentage points",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "3b buyer mean estimate distance percentage points",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 3.72,
+          "buyers": 5.963362783199999,
+          "tender_hits": 3.85,
+          "tenders": 6.1,
+          "rate": 0.624
+        },
+        "comparison": {
+          "buyer_hits": 40.0,
+          "buyers": 110,
+          "tender_hits": 6921,
+          "tenders": 32026,
+          "rate": 0.364
+        },
+        "lr_raw": 1.71,
+        "lr_shrunk": 1.265,
+        "lr_ci": [
+          0.93,
+          1.622
+        ],
+        "lr_confident": 1.145,
+        "proposed_points": 3.4,
+        "proposed_points_ci": [
+          0.0,
+          7.0
+        ],
+        "decision_points": 0.0,
+        "range": [
+          null,
+          5.130999999999997
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "4 direct price per month premium (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "6 amendment change percent (proxy)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 1.78,
+          "buyers": 8.5344155304,
+          "tender_hits": 2.4,
+          "tenders": 9.22,
+          "rate": 0.209
+        },
+        "comparison": {
+          "buyer_hits": 8.59,
+          "buyers": 417,
+          "tender_hits": 487,
+          "tenders": 24320,
+          "rate": 0.021
+        },
+        "lr_raw": 9.591,
+        "lr_shrunk": 4.956,
+        "lr_ci": [
+          0.54,
+          11.353
+        ],
+        "lr_confident": 2.848,
+        "proposed_points": 23.1,
+        "proposed_points_ci": [
+          0.0,
+          35.0
+        ],
+        "decision_points": 0.0,
+        "range": [
+          13.478586931383855,
+          16.50575652913387
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7a consecutive direct-award years",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.48,
+          "buyers": 38.818482169300005,
+          "tender_hits": 3.39,
+          "tenders": 44.8,
+          "rate": 0.064
+        },
+        "comparison": {
+          "buyer_hits": 28.62,
+          "buyers": 750,
+          "tender_hits": 6772,
+          "tenders": 105940,
+          "rate": 0.038
+        },
+        "lr_raw": 1.648,
+        "lr_shrunk": 1.515,
+        "lr_ci": [
+          0.233,
+          3.015
+        ],
+        "lr_confident": 0.978,
+        "proposed_points": 6.0,
+        "proposed_points_ci": [
+          0.0,
+          15.9
+        ],
+        "decision_points": 0.0,
+        "range": [
+          1.0,
+          null
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "7b same-day direct award count",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 1.69,
+          "buyers": 2.476623,
+          "tender_hits": 2.6,
+          "tenders": 3.39,
+          "rate": 0.682
+        },
+        "comparison": {
+          "buyer_hits": 46.73,
+          "buyers": 310,
+          "tender_hits": 1284,
+          "tenders": 6640,
+          "rate": 0.151
+        },
+        "lr_raw": 4.493,
+        "lr_shrunk": 1.693,
+        "lr_ci": [
+          0.87,
+          2.672
+        ],
+        "lr_confident": 1.326,
+        "proposed_points": 7.6,
+        "proposed_points_ci": [
+          0.0,
+          14.2
+        ],
+        "decision_points": 4.1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "range_accepted": true
+      },
+      {
+        "check": "8 days since open win elsewhere (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "17 days since design contract (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9b prior minus current bidders (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.15386639
+      },
+      {
+        "check": "13 supplier age months (partial)",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 2.73,
+          "buyers": 39.216043709200015,
+          "tender_hits": 3.34,
+          "tenders": 45.21,
+          "rate": 0.07
+        },
+        "comparison": {
+          "buyer_hits": 7.12,
+          "buyers": 756,
+          "tender_hits": 1083,
+          "tenders": 114608,
+          "rate": 0.009
+        },
+        "lr_raw": 6.916,
+        "lr_shrunk": 5.714,
+        "lr_ci": [
+          0.212,
+          11.881
+        ],
+        "lr_confident": 3.578,
+        "proposed_points": 25.1,
+        "proposed_points_ci": [
+          0.0,
+          35.7
+        ],
+        "decision_points": 0.0,
+        "range": [
+          204.0,
+          209.0
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "22 buyer missing-field share",
+        "corruption": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "fraud": {
+          "buyer_hits": 0,
+          "buyers": 0,
+          "tender_hits": 0,
+          "tenders": 0,
+          "rate": null
+        },
+        "combined": {
+          "buyer_hits": 5.66,
+          "buyers": 40.408767943200026,
+          "tender_hits": 9.05,
+          "tenders": 47.33,
+          "rate": 0.14
+        },
+        "comparison": {
+          "buyer_hits": 46.0,
+          "buyers": 759,
+          "tender_hits": 8411,
+          "tenders": 125119,
+          "rate": 0.061
+        },
+        "lr_raw": 2.289,
+        "lr_shrunk": 2.034,
+        "lr_ci": [
+          0.927,
+          3.252
+        ],
+        "lr_confident": 1.626,
+        "proposed_points": 10.2,
+        "proposed_points_ci": [
+          0.0,
+          17.0
+        ],
+        "decision_points": 0.0,
+        "range": [
+          0.10319410319410385,
+          0.12980030721966235
+        ],
+        "range_accepted": false
+      },
+      {
+        "check": "1 direct after unsuccessful procedure (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.961233
+      },
+      {
+        "check": "8 direct exclusivity ground (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.961233
+      },
+      {
+        "check": "18 shared address and reverse subcontract",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0
+      },
+      {
+        "check": "9a competition to direct (proxy)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.15386639
+      },
+      {
+        "check": "20 signing before award (partial)",
+        "skip": "fewer than 2 weighted labelled buyers or no evaluable comparisons",
+        "labelled_buyers": 0.289016
+      }
+    ],
+    "unavailable": [
+      {
+        "check": "2",
+        "skip": "No linked same-scope failed-round estimate series; BOAMP estimates alone do not establish a failed-round chain."
+      },
+      {
+        "check": "5",
+        "skip": "No item-level prices/markups or complete competing-supplier quotes (nor repeated losing-bid price vectors)."
+      },
+      {
+        "check": "10",
+        "skip": "No two lowest individual bids; BOAMP lower/higher tender amounts are extremes, not the second-lowest bid."
+      },
+      {
+        "check": "11",
+        "skip": "No complete losing-bidder identities and bids over time."
+      },
+      {
+        "check": "12",
+        "skip": "No downloaded tender specification clauses linked to the repeated single-offer contracts; objet is not a specification."
+      },
+      {
+        "check": "14",
+        "skip": "No dated French exclusion register linked to supplier IDs; no payment dates."
+      },
+      {
+        "check": "15",
+        "skip": "No cheaper bid amounts and disqualification statuses; rank and highest/lowest amounts are insufficient."
+      },
+      {
+        "check": "16",
+        "skip": "No matched tendered AND awarded line quantities; BOAMP estimated quantities alone are insufficient."
+      },
+      {
+        "check": "19",
+        "skip": "No full bidder contact/address/staff roster; BOAMP organisation contacts describe award-side parties."
+      },
+      {
+        "check": "21",
+        "skip": "No independent lot-linked upheld-complaint outcome. Appeal counts are not outcomes; using the court labels as a check would be circular."
+      }
+    ]
+  },
+  "metadata": {
+    "contracts_in_history": 1870254,
+    "buyers": 29306,
+    "known_estimate_contracts": 1978,
+    "known_date_contracts": 8221,
+    "boamp_notices_read": 470551,
+    "boamp_by_year_schema": {
+      "2015": {
+        "legacy": {
+          "notices_read": 38794,
+          "lots_parsed": 106498,
+          "amount": 46182,
+          "estimate": 10354,
+          "signed": 0,
+          "awarded": 88585,
+          "ratio": 1857,
+          "failed": 0,
+          "exclusive": 0,
+          "ground": 0,
+          "unsuccessful": 102612,
+          "subcontracting": 18226,
+          "buyer": 10997,
+          "reference": 44093,
+          "linkable_lots": 3955,
+          "notices_parsed": 36746
+        }
+      },
+      "2016": {
+        "legacy": {
+          "notices_read": 42533,
+          "lots_parsed": 116463,
+          "amount": 76873,
+          "estimate": 12810,
+          "signed": 0,
+          "awarded": 100932,
+          "ratio": 4884,
+          "failed": 809,
+          "exclusive": 809,
+          "ground": 809,
+          "unsuccessful": 111491,
+          "subcontracting": 59892,
+          "buyer": 15654,
+          "reference": 54889,
+          "linkable_lots": 6408,
+          "notices_parsed": 41124
+        }
+      },
+      "2017": {
+        "legacy": {
+          "notices_read": 41667,
+          "notices_parsed": 41014,
+          "lots_parsed": 119768,
+          "amount": 96682,
+          "estimate": 15424,
+          "signed": 0,
+          "awarded": 106114,
+          "ratio": 6908,
+          "failed": 1186,
+          "exclusive": 1186,
+          "ground": 1186,
+          "unsuccessful": 114627,
+          "subcontracting": 86386,
+          "buyer": 18708,
+          "reference": 61391,
+          "linkable_lots": 7498
+        }
+      },
+      "2018": {
+        "legacy": {
+          "notices_read": 42353,
+          "lots_parsed": 119166,
+          "amount": 96394,
+          "estimate": 14614,
+          "signed": 0,
+          "awarded": 104903,
+          "ratio": 5832,
+          "failed": 1119,
+          "exclusive": 1119,
+          "ground": 1119,
+          "unsuccessful": 114152,
+          "subcontracting": 86261,
+          "buyer": 21888,
+          "reference": 58910,
+          "linkable_lots": 7656,
+          "notices_parsed": 41699
+        }
+      },
+      "2019": {
+        "legacy": {
+          "notices_read": 44124,
+          "lots_parsed": 127915,
+          "amount": 102420,
+          "estimate": 16620,
+          "signed": 0,
+          "awarded": 110381,
+          "ratio": 5988,
+          "failed": 999,
+          "exclusive": 999,
+          "ground": 999,
+          "unsuccessful": 121511,
+          "subcontracting": 91475,
+          "buyer": 29252,
+          "reference": 59350,
+          "linkable_lots": 8326,
+          "notices_parsed": 43388
+        }
+      },
+      "2020": {
+        "legacy": {
+          "notices_read": 37109,
+          "lots_parsed": 106104,
+          "amount": 85294,
+          "estimate": 12258,
+          "signed": 0,
+          "awarded": 91755,
+          "ratio": 4491,
+          "failed": 1400,
+          "exclusive": 1400,
+          "ground": 1400,
+          "unsuccessful": 100458,
+          "subcontracting": 76795,
+          "buyer": 29199,
+          "reference": 46163,
+          "linkable_lots": 6010,
+          "notices_parsed": 36426
+        }
+      },
+      "2021": {
+        "legacy": {
+          "notices_read": 40837,
+          "lots_parsed": 120454,
+          "amount": 98175,
+          "estimate": 15289,
+          "signed": 0,
+          "awarded": 105866,
+          "ratio": 4863,
+          "failed": 1348,
+          "exclusive": 1348,
+          "ground": 1348,
+          "unsuccessful": 114538,
+          "subcontracting": 90318,
+          "buyer": 38066,
+          "reference": 67877,
+          "linkable_lots": 24747,
+          "notices_parsed": 40222
+        }
+      },
+      "2022": {
+        "legacy": {
+          "notices_read": 40802,
+          "lots_parsed": 101525,
+          "amount": 84649,
+          "estimate": 14913,
+          "signed": 0,
+          "awarded": 87054,
+          "ratio": 5084,
+          "failed": 1406,
+          "exclusive": 1406,
+          "ground": 1406,
+          "unsuccessful": 96152,
+          "subcontracting": 81342,
+          "buyer": 41154,
+          "reference": 68330,
+          "linkable_lots": 31449,
+          "notices_parsed": 34619
+        }
+      },
+      "2023": {
+        "legacy": {
+          "notices_read": 42003,
+          "lots_parsed": 106416,
+          "amount": 91105,
+          "estimate": 15883,
+          "signed": 0,
+          "awarded": 92193,
+          "ratio": 5472,
+          "failed": 1359,
+          "exclusive": 1359,
+          "ground": 1359,
+          "unsuccessful": 100640,
+          "subcontracting": 90901,
+          "buyer": 49951,
+          "reference": 77765,
+          "linkable_lots": 39154,
+          "notices_parsed": 33134
+        }
+      },
+      "2024": {
+        "legacy": {
+          "notices_read": 1913,
+          "lots_parsed": 4776,
+          "amount": 4009,
+          "estimate": 884,
+          "signed": 0,
+          "awarded": 4074,
+          "ratio": 272,
+          "failed": 84,
+          "exclusive": 84,
+          "ground": 84,
+          "unsuccessful": 4568,
+          "subcontracting": 4012,
+          "buyer": 2299,
+          "reference": 3336,
+          "linkable_lots": 1716,
+          "notices_parsed": 1582
+        },
+        "FNSimple": {
+          "notices_read": 7897,
+          "notices_parsed": 0
+        },
+        "eForms": {
+          "notices_read": 24360,
+          "lots_parsed": 56051,
+          "amount": 32263,
+          "estimate": 8252,
+          "signed": 55504,
+          "awarded": 23251,
+          "ratio": 2108,
+          "failed": 23534,
+          "exclusive": 23534,
+          "ground": 23534,
+          "unsuccessful": 0,
+          "subcontracting": 464,
+          "buyer": 46775,
+          "reference": 55257,
+          "linkable_lots": 46062,
+          "notices_parsed": 21761
+        },
+        "DSP": {
+          "notices_read": 120,
+          "lots_parsed": 123,
+          "amount": 114,
+          "estimate": 9,
+          "signed": 0,
+          "awarded": 117,
+          "ratio": 0,
+          "failed": 0,
+          "exclusive": 0,
+          "ground": 0,
+          "unsuccessful": 121,
+          "subcontracting": 0,
+          "buyer": 0,
+          "reference": 0,
+          "linkable_lots": 0,
+          "notices_parsed": 120
+        },
+        "MAPA": {
+          "notices_read": 1100,
+          "lots_parsed": 1377,
+          "amount": 939,
+          "estimate": 0,
+          "signed": 0,
+          "awarded": 0,
+          "ratio": 0,
+          "failed": 0,
+          "exclusive": 0,
+          "ground": 0,
+          "unsuccessful": 1263,
+          "subcontracting": 206,
+          "buyer": 0,
+          "reference": 0,
+          "linkable_lots": 0,
+          "notices_parsed": 1100
+        }
+      },
+      "2025": {
+        "eForms": {
+          "notices_read": 26616,
+          "lots_parsed": 66180,
+          "amount": 51095,
+          "estimate": 10645,
+          "signed": 65620,
+          "awarded": 27565,
+          "ratio": 2282,
+          "failed": 32828,
+          "exclusive": 32828,
+          "ground": 32828,
+          "unsuccessful": 0,
+          "subcontracting": 679,
+          "buyer": 40173,
+          "reference": 65546,
+          "linkable_lots": 39713,
+          "notices_parsed": 24152
+        },
+        "FNSimple": {
+          "notices_read": 8299,
+          "notices_parsed": 0
+        },
+        "MAPA": {
+          "notices_read": 1092,
+          "lots_parsed": 1329,
+          "amount": 954,
+          "estimate": 0,
+          "signed": 0,
+          "awarded": 0,
+          "ratio": 0,
+          "failed": 0,
+          "exclusive": 0,
+          "ground": 0,
+          "unsuccessful": 1247,
+          "subcontracting": 277,
+          "buyer": 0,
+          "reference": 0,
+          "linkable_lots": 0,
+          "notices_parsed": 1092
+        },
+        "DSP": {
+          "notices_read": 134,
+          "lots_parsed": 137,
+          "amount": 123,
+          "estimate": 14,
+          "signed": 0,
+          "awarded": 127,
+          "ratio": 0,
+          "failed": 0,
+          "exclusive": 0,
+          "ground": 0,
+          "unsuccessful": 135,
+          "subcontracting": 0,
+          "buyer": 0,
+          "reference": 0,
+          "linkable_lots": 0,
+          "notices_parsed": 134
+        },
+        "legacy": {
+          "notices_read": 4,
+          "notices_parsed": 0
+        }
+      },
+      "2026": {
+        "eForms": {
+          "notices_read": 21759,
+          "notices_parsed": 19971,
+          "lots_parsed": 54159,
+          "amount": 43028,
+          "estimate": 8676,
+          "signed": 53776,
+          "awarded": 17921,
+          "ratio": 1862,
+          "failed": 35625,
+          "exclusive": 35625,
+          "ground": 35625,
+          "unsuccessful": 0,
+          "subcontracting": 431,
+          "buyer": 32018,
+          "reference": 53849,
+          "linkable_lots": 31823
+        },
+        "FNSimple": {
+          "notices_read": 6112,
+          "notices_parsed": 0
+        },
+        "MAPA": {
+          "notices_read": 845,
+          "lots_parsed": 1097,
+          "amount": 758,
+          "estimate": 0,
+          "signed": 0,
+          "awarded": 0,
+          "ratio": 0,
+          "failed": 0,
+          "exclusive": 0,
+          "ground": 0,
+          "unsuccessful": 1037,
+          "subcontracting": 144,
+          "buyer": 0,
+          "reference": 0,
+          "linkable_lots": 0,
+          "notices_parsed": 845
+        },
+        "DSP": {
+          "notices_read": 74,
+          "lots_parsed": 74,
+          "amount": 72,
+          "estimate": 9,
+          "signed": 0,
+          "awarded": 72,
+          "ratio": 0,
+          "failed": 0,
+          "exclusive": 0,
+          "ground": 0,
+          "unsuccessful": 73,
+          "subcontracting": 0,
+          "buyer": 0,
+          "reference": 0,
+          "linkable_lots": 0,
+          "notices_parsed": 74
+        },
+        "legacy": {
+          "notices_read": 4,
+          "notices_parsed": 0
+        }
+      }
+    },
+    "exact_notice_reference_keys": 201577,
+    "linked_contracts": 25688,
+    "links_by_tier_schema_year": [
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2015",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2016",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2017",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2018",
+        "linked_contracts": 1,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2019",
+        "linked_contracts": 1,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2020",
+        "linked_contracts": 60,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2021",
+        "linked_contracts": 211,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2022",
+        "linked_contracts": 564,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2023",
+        "linked_contracts": 863,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "DSP",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "FNSimple",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "MAPA",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "eForms",
+        "year": "2024",
+        "linked_contracts": 3039,
+        "linked_labelled_contracts": 2
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2024",
+        "linked_contracts": 56,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "DSP",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "FNSimple",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "MAPA",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "eForms",
+        "year": "2025",
+        "linked_contracts": 1668,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "DSP",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "FNSimple",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "MAPA",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 1,
+        "schema": "eForms",
+        "year": "2026",
+        "linked_contracts": 2268,
+        "linked_labelled_contracts": 2
+      },
+      {
+        "tier": 1,
+        "schema": "legacy",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2015",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2016",
+        "linked_contracts": 3,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2017",
+        "linked_contracts": 9,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2018",
+        "linked_contracts": 32,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2019",
+        "linked_contracts": 325,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2020",
+        "linked_contracts": 221,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2021",
+        "linked_contracts": 433,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2022",
+        "linked_contracts": 663,
+        "linked_labelled_contracts": 1
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2023",
+        "linked_contracts": 835,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "DSP",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "FNSimple",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "MAPA",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "eForms",
+        "year": "2024",
+        "linked_contracts": 2261,
+        "linked_labelled_contracts": 1
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2024",
+        "linked_contracts": 100,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "DSP",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "FNSimple",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "MAPA",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "eForms",
+        "year": "2025",
+        "linked_contracts": 4965,
+        "linked_labelled_contracts": 1
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "DSP",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "FNSimple",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "MAPA",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 2,
+        "schema": "eForms",
+        "year": "2026",
+        "linked_contracts": 3172,
+        "linked_labelled_contracts": 2
+      },
+      {
+        "tier": 2,
+        "schema": "legacy",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2015",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2016",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2017",
+        "linked_contracts": 2,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2018",
+        "linked_contracts": 6,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2019",
+        "linked_contracts": 67,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2020",
+        "linked_contracts": 81,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2021",
+        "linked_contracts": 142,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2022",
+        "linked_contracts": 195,
+        "linked_labelled_contracts": 1
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2023",
+        "linked_contracts": 260,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "DSP",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "FNSimple",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "MAPA",
+        "year": "2024",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "eForms",
+        "year": "2024",
+        "linked_contracts": 951,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2024",
+        "linked_contracts": 16,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "DSP",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "FNSimple",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "MAPA",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "eForms",
+        "year": "2025",
+        "linked_contracts": 1219,
+        "linked_labelled_contracts": 1
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2025",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "DSP",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "FNSimple",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "MAPA",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      },
+      {
+        "tier": 3,
+        "schema": "eForms",
+        "year": "2026",
+        "linked_contracts": 999,
+        "linked_labelled_contracts": 1
+      },
+      {
+        "tier": 3,
+        "schema": "legacy",
+        "year": "2026",
+        "linked_contracts": 0,
+        "linked_labelled_contracts": 0
+      }
+    ],
+    "links_by_tier": [
+      {
+        "tier": 1,
+        "linked_contracts": 8731,
+        "linked_labelled_contracts": 4
+      },
+      {
+        "tier": 2,
+        "linked_contracts": 13019,
+        "linked_labelled_contracts": 5
+      },
+      {
+        "tier": 3,
+        "linked_contracts": 3938,
+        "linked_labelled_contracts": 3
+      }
+    ],
+    "known_checks_in_history": {
+      "3a award estimate distance percentage points": 1978,
+      "3b buyer mean estimate distance percentage points": 306946,
+      "4 direct price per month premium (proxy)": 1731,
+      "6 amendment change percent (proxy)": 320167,
+      "7a consecutive direct-award years": 1650380,
+      "7b same-day direct award count": 70179,
+      "8 days since open win elsewhere (partial)": 63,
+      "17 days since design contract (partial)": 503,
+      "9b prior minus current bidders (proxy)": 16920,
+      "13 supplier age months (partial)": 1772271,
+      "22 buyer missing-field share": 1870254,
+      "1 direct after unsuccessful procedure (partial)": 7414,
+      "8 direct exclusivity ground (partial)": 7414,
+      "18 shared address and reverse subcontract": 132,
+      "9a competition to direct (proxy)": 48624,
+      "20 signing before award (partial)": 8221
+    },
+    "sample_buyers": null,
+    "smoke_test": false,
+    "elapsed_seconds": 144.66,
+    "peak_rss_mib": 1153.4,
+    "notes": [
+      "Administrative irregular-award labels, not collusion/criminal findings.",
+      "Partial/proxy definitions and missing fields: france-pattern-checks-plan.md.",
+      "Buyer aggregates are attached to contracts and use the unchanged France buyer-weighted rating.",
+      "Historical checks use downloaded history; left truncation and publication delays apply."
+    ]
+  }
+}

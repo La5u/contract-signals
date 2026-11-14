@@ -17,7 +17,7 @@ function build(site, limit = 5000) {
   vm.runInContext('assessmentCache = new WeakMap()', ctx);
   const col = Object.fromEntries(meta.columns.map((k, i) => [k, i]));
   const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
-  const compare = (a, b) => (b.score ?? -1) - (a.score ?? -1) || (b.amount ?? -1) - (a.amount ?? -1) || collator.compare(a.row[col.contractNo], b.row[col.contractNo]);
+  const compare = (a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || (b.amount ?? -1) - (a.amount ?? -1) || collator.compare(a.row[col.contractNo], b.row[col.contractNo]);
   const heap = [];
   function retain(entry) {
     if (heap.length < limit) {

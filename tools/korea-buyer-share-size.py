@@ -11,7 +11,6 @@ K6 (award >= 95 % of reserve) is reported as a sensitivity, and so are the bid-l
 B5; bid features from tools/korea-bid-features.py, `--bids`). Changes no score, weight or dataset.
 """
 import argparse
-import bisect
 import json
 from collections import Counter
 from pathlib import Path
@@ -30,7 +29,7 @@ QUANTILES = (0.5, 0.8, 0.9, 0.95, 0.98, 0.99)
 NAMES = ['<p50', 'p50-80', 'p80-90', 'p90-95', 'p95-98', 'p98-99', '>=p99']
 
 
-def decision_rows(db, bids_path=None, family='collusion', court_links=None):
+def decision_rows(db, bids_path=None, family='collusion', court_links=None, keep=None):
     """The rows of 'weighted, all linked tenders, all contracts' in korea-label-checks.py (its prepare(), so the
     labels, weights and comparisons are the same), with each contract's value."""
     args = argparse.Namespace(db=db, buyer='contract', family=family,
@@ -46,7 +45,8 @@ def decision_rows(db, bids_path=None, family='collusion', court_links=None):
                 total[(c['buyer'], c['year'])] += c['amount']
                 if c['supplier']:
                     by_supplier[(c['buyer'], c['year'], c['supplier'])] += c['amount']
-        return lambda c: {**base(c), '_value': c['amount'] or None,
+        trim = (lambda d: {k: d[k] for k in keep if k in d}) if keep else (lambda d: d)
+        return lambda c: {**trim(base(c)), '_value': c['amount'] or None, '_supplier': c['supplier'], '_year': c['year'],
                           '_shares': (c['amount'], total[(c['buyer'], c['year'])],
                                       by_supplier[(c['buyer'], c['year'], c['supplier'])] if c['supplier'] else None)}
 
@@ -78,37 +78,12 @@ def main(argv=None):
     p.add_argument('--bids', type=Path, default=ko.BASE / 'bid-features-2026-11-02.sqlite')
     p.add_argument('--family', choices=('collusion', 'corruption', 'both'), default='collusion')
     p.add_argument('--court-links', type=Path, default=ko.BASE / 'prec/extract/links.jsonl')
+    p.add_argument('--checks', help='comma-separated codes (G3,N4): only checks starting with these, far less memory')
     p.add_argument('--json')
     args = p.parse_args(argv)
-    rows = decision_rows(args.db, args.bids, args.family, args.court_links)
-    values = sorted(r['value'] for r in rows if 'comparison' in r['groups'] and r['value'])
-    edges = [values[int(q * len(values))] for q in QUANTILES]
-    band = lambda v: None if not v else NAMES[bisect.bisect_right(edges, v)]
-    plain = [dict(r, band=band(r['value'])) for r in rows]
-    deflated = [deflate(r, size.INFLATION) if 'combined' in r['groups'] else r for r in plain]
-    inflated = [dict(r, band=band(r['value'])) for r in deflated]
-    out = {'edges_krw': edges, 'quantiles': QUANTILES, 'checks': {}}
-    print(f"{sum('combined' in r['groups'] for r in rows)} rigged rows, {sum('comparison' in r['groups'] for r in rows)} comparisons")
-    print(f"Comparison value edges (KRW) at {QUANTILES}: {[f'{e:,.0f}' for e in edges]}")
-    print(f"Rigged band mix: {Counter(r['band'] for r in plain if 'combined' in r['groups'])}\n")
-    print('| Basis | Hit rate, rigged | Comparisons | LR shrunk [95 %] | LR at 25th pct | Decision points |')
-    print('|---|---|---|---|---|---|')
-    for check in CHECKS:
-        res = {'unadjusted': pp.analyse(plain, check), 'size_standardised': size.standardise(plain, check, NAMES),
-               'size_standardised_inflation': dict(size.standardise(inflated, check, NAMES) or {}, inflation=size.INFLATION),
-               'size_smooth': size.standardise_smooth(plain, check),
-               'size_smooth_inflation': dict(size.standardise_smooth(deflated, check) or {}, inflation=size.INFLATION)}
-        res['within_band'] = {b: pp.analyse([r for r in plain if r['band'] == b], check) for b in NAMES}
-        out['checks'][check] = res
-        print(size.line(f'{check} unadjusted', res['unadjusted']))
-        print(size.line(f'{check} size-standardised', res['size_standardised']))
-        print(size.line(f'{check} size-standardised, rigged values / {size.INFLATION} (points basis)', res['size_standardised_inflation']))
-        print(size.line(f'{check} smooth size control (no bands)', res['size_smooth']))
-        print(size.line(f'{check} smooth, rigged values / {size.INFLATION} (points basis)', res['size_smooth_inflation']))
-        for b, r in res['within_band'].items():
-            c, k = r['combined'], r['comparison']
-            if c['buyers']:
-                print(f"| {check} within {b} | {c['tender_hits']}/{c['tenders']} ({c['buyers']} buyers) | {k['rate'] * 100:.1f}% | {r.get('lr_shrunk')} | | |")
+    wanted = [c for c in CHECKS if not args.checks or c.split()[0] in args.checks.split(',')]
+    rows = decision_rows(args.db, args.bids, args.family, args.court_links, wanted if args.checks else None)
+    out = size.size_control(rows, wanted, 'KRW', QUANTILES, NAMES, deflate=deflate)
     if args.json:
         Path(args.json).write_text(json.dumps(out, indent=1, default=list) + '\n')
 

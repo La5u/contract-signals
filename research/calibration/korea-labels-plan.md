@@ -438,3 +438,246 @@ measures: `tools/korea-new-measures.py` (writes `group/measures-y.tsv`, joined o
 Expected, stated in advance: Y1 and Y3 matter more on the corruption side (court, audit) than for cartels; Y2 for
 collusion; Y4 mostly reflects procedure type and business type, so it is rated within business type. Nothing goes on
 the site without the owner.
+
+## Cover-bid digits and out-of-region winner, fixed 2026-11-03 16:00 (owner: "sure"; no rate of any had been computed)
+
+Seen before: A7 Benford on suppliers' contract amounts (labelled firms deviate less: competitive amounts spread
+naturally), round amounts and budgets A1–A6 (no points), every result above. Same targets T, w, label families
+(collusion, court, audit), one CV-chosen range per continuous measure, bidder-count and value-band controls and
+decision rule as Y1–Y4; rated with `tools/korea-curves.py`. Firm statistics use every bid day file 2008–2026
+(`bids/bids/<type>/<day>.jsonl.gz`); a cover bid of a labelled tender counts towards its firm like any other bid.
+Only derived numbers per tender are written (no losing bidder's identity), as in `korea-bid-features.py`.
+
+| ID | Measure |
+| --- | --- |
+| Z1 COVER-BENFORD | Per firm (bidder business number): every bid it did not win (`sucsfYn` ≠ Y) with an amount ≥ 10 KRW; mean absolute deviation (Nigrini) of the first-two-digit distribution (10–99) from Benford's law; firms with ≥ 50 such bids; percentile of the MAD among firms in the same count band (50–99, 100–199, 200–499, ≥ 500). For T: the highest percentile among T's losing bidders that have one. Unknown when none has. High = cover bids unlike natural numbers. Caveat stated in advance: Korean bids are a rate times the base amount, so leading digits partly inherit the base amount's; hence Z2. |
+| Z2 COVER-LAST-DIGITS | Same firms and bids, amounts ≥ 1,000 KRW: mean absolute deviation of the last two digits (00–99) from uniform (0.01 each), percentile within the same count bands; for T the highest percentile among its losing bidders. Unknown as Z1. High = hand-picked endings. Firm-wide rounding habits are common, which the percentile against other firms absorbs. |
+| Z3 OUT-OF-REGION | Yes/no, rated as a category (no range): T's notice is region-restricted (`rgnLmtYn` = Y) with a non-empty eligible-region list (`prtcptPsblRgnNm`), w's registered region is known (the contract's supplier region), and w's province (normalised: 서울특별시 = 서울 etc.) is not among the eligible provinces. Clear when restricted and inside; unknown when not restricted, no list, or no region. Caveat stated in advance: the supplier region is the firm's current registration, so a firm that moved after T reads as outside; the share of hits where the firm's region in another contract of the same year is inside is reported. |
+
+Expected, stated in advance: Z1 and Z2 matter for collusion (cover bids), little for court or audit; Z3 for the
+corruption side. Z1–Z3 are scored only for competitive tenders with a bid opening on file (Z3: with a notice).
+Nothing goes on the site without the owner.
+
+## Term extension, firm capacity, notice changes, advance specs, procurement plans, fixed 2026-11-04 15:30 (owner: "sure do 1 2"; no rate of any had been computed)
+
+Seen before fixing: every result above; for these sources only column lists, fill rates, one example per column
+(`research/korea-new-apis-fields.md`), rows per year, link coverage by year, and, label-blind on all 2015 and 2020
+works and services contracts, how the period text compares with the dates (unchanged contracts, change order 00: 94 %
+agree within a day, 0.7 % run longer; changed contracts: 45 % run longer). Same targets T, w, R, label families
+(collusion, court, audit), one CV-chosen range per continuous measure, bidder-count and value-band controls (V1, V2
+with the value-band control as size-like), and decision rule as Y1–Y4; rated with `tools/korea-curves.py`. Sources:
+계약정보서비스 day files (`korea/contract-info`, every version of a contract appears once, as its latest change order),
+UsrInfoService firm registry, BidPublicInfoService02 change history, 사전규격 (`korea/prespec/spec-*`, `objection-*`,
+from 2002) and 발주계획 (`plan-*`, from 2008). Names and contacts of officers, objection writers and CEOs stay in
+the private tables as link fields and are never published; free-text remarks are not read.
+
+**Links.** A contract-info row joins T through its notice number (`ntceNo`, first 11 digits as `bidNtceNo`) and the
+winner (`corpList` business number). A notice joins its advance spec through the notice's `bfSpecRgstNo` or the spec's
+`bidNtceNoList`, and its plan through the notice's `orderPlanUntyNo` or the plan's `bidNtceNoList`. Both carry links
+only from 2016 (0 % before, about 50–99 % after, by kind), so S and L measures are decided on tenders noticed from
+2016-01-01; older tenders are unknown for them (no title matching). The number of labelled tenders each measure
+covers is reported before any rate, and a measure with fewer than 10 labelled buyers covered in the deciding family
+is reported, not rated.
+
+| ID | Measure |
+| --- | --- |
+| E1 TERM-EXTENSION | Works and services: (total completion date − start date + 1) − the days in the period text (`cntrctPrd` "… N 일"), as a share of N. Works: `cbgnDate`, `ttalCcmpltDate`; services: `wbgnDate`, `ttalScmpltDate`. Unknown without the text's day count or either date, or for goods. High = the term grew after signature. Rows of change order 00 are kept (mostly 0, the noise level). |
+| V1 CAPACITY | Contract amount (`totCntrctAmt`, KRW) ÷ max(1, w's employees, `emplyeNum`), as a percentile among contracts of the same business kind and year. Employees are the current registry value (closed firms missing, a firm that grew reads as larger then): the hit share among firms registered after T is reported. High = a large contract for a small firm (shell or pass-through). |
+| V2 OVERLOAD | Value of w's other contracts (all buyers, contract-info) running on T's signature date (start ≤ date ≤ total completion), ÷ max(1, w's employees), percentile as V1. Unknown without employees or with no dated contract of w. High = more work than the firm can do itself. |
+| H1 NOTICE-CHANGES | Number of distinct change times (`chgDt`) among T's change-history records (`getBidPblancListInfoChgHstry{kind}02`, all orders), leaving out records whose item (`chgItemNm`) names bidder entries (contains 사업자등록번호: bid amount and rate rows, not notice changes). 0 when the notice has none. |
+| H2 LATE-CHANGE | Days from T's last change record to its bid deadline (`bidClseDt`). Unknown without changes. Low = changed just before closing. |
+| S1 NO-PRESPEC | Yes/no: T has no advance spec. Rated within business kind and the buyer's year (only buyers with at least one advance spec that year, so rules on which buyers must publish one do not drive it). |
+| S2 COMMENT-WINDOW | Days from the spec's posting (`rcptDt`) to its comment deadline (`opninRgstClseDt`). Low = little time to object. |
+| S3 OBJECTIONS | Number of objections (`objection-*`, joined on `bfSpecRgstNo`; reply number `rplyNo` 0 only, higher numbers are replies to it) to T's spec. 0 with a spec and none. High = complaints about a restrictive spec. |
+| S4 OBJECTOR-WON | Yes/no: a firm that objected to T's spec (`mkngCorpNm` of reply-0 rows, name normalised as in `match-korea-kftc-tenders.py`) is w. Clear when objections exist and none matches; unknown without objections. |
+| L1 UNPLANNED | Yes/no: T has no procurement plan, rated as S1 (buyers with at least one plan that year). |
+| L2 PLAN-GROWTH | T's estimated price (notice `presmptPrce`, else the award amount) ÷ the plan's `sumOrderAmt`. Unknown without both. High = the purchase grew after planning. |
+| L3 METHOD-CHANGE | Yes/no: the plan's method (`cntrctMthdNm`) is open competition (일반경쟁) and T's is not (restricted, nominated or negotiated). Clear when both are open; unknown otherwise. |
+| L4 PLAN-SPLIT | Yes/no: T's plan line lists two or more notices (`bidNtceNoList`), a possible split. Clear when it lists one. |
+
+Expected, stated in advance: E1, V1, V2, S2, S4, L2 and L3 belong to the corruption side (court, audit), H1, H2 and S3
+to both, L4 and S1 mostly to corruption; for collusion only H2 and S3 may matter. Inputs still to fetch before rating:
+the full firm registry list (UsrInfoService by registration window; the 17,637 firms of the G9 sample do not cover all
+winners; about 1,000 calls) and the notice change history. The change history by date runs to 10,000–22,000 goods rows
+a day (about 60,000 calls in all), so it is fetched per notice (`inqryDiv=2`, `bidNtceNo`) for every labelled opening
+and the G7/G9 comparison sample (SHA-256 of `korea-group-sample:<notice>-<ord>` in the lowest 5 %), and H1 and H2 are
+rated on those comparisons only. Both fetchers drop personal fields. Tools: `tools/korea-new-sources.py` (tables from
+these sources), measures written to `group/measures-e.tsv`, joined on T.
+Nothing goes on the site without the owner.
+
+## DRAFT, not fixed, not rated: estimated price equals the plan amount net of VAT (2026-11-09; waits for the owner)
+
+Seen while rating L2 (results, "Procurement plans"): the cross-validation picked the single point 0.9091 = 1/1.1, for
+49 % of audited tenders against 18 % of comparisons (LR 2.4 raw, 1.44 within value bands; gate not accepted). The price
+then did not move after planning. Proposed check, to be fixed before any further rate:
+
+- **L5 plan price carried over:** the notice's `presmptPrce` × 1.1 equals the summed `sumOrderAmt` of T's plan lines,
+  within 0.01 % of it (rounding to KRW and to the thousand). Signal if equal; clear if the tender has a plan line and
+  an estimated price and they differ; unknown otherwise. Goods, services and foreign tenders only until the works plans
+  arrive.
+- **Which results count:** the idea came from the audit labels, so the audit rate is not independent evidence and is
+  reported as such. The rigging and court families have not been read for this exact equality and are the real test.
+  Report the share of comparisons that hit it per business kind first: a tax-exempt or routine kind that always copies
+  the plan would make this a kind effect, and the value-and-type control is the decision basis, as for L1–L4.
+- **Caution:** a price that matches the plan may be ordinary practice (a buyer that plans carefully). The 1.44 within
+  value bands is about 5 points before uncertainty. Nothing goes on the site without the owner.
+
+## Floor bands, bid-count bands and two merges, fixed 2026-11-09 (owner: "split indicators which are already scoring points, merge indicators which aren't"; "sure lets test")
+
+Seen before fixing: every Korean result above, including raw office-weighted rates of the three floor bands on the
+pooled labels (exact 9.5 % vs 22.5 %, near 6.9 % vs 55.9 %, above 83.6 % vs 21.6 %) and the bid-count rates. These
+are therefore checks of a shape already partly seen, not blind tests; the merges have not been seen combined.
+
+Bands (one measure each, mutually exclusive; status signal for the band, clear for the rest of the measure's known values):
+
+- **F1 exact at the floor:** FLOOR-GAP = winning rate − stated floor, 0 ≤ gap < 0.01, stated floor > 0.
+- **F2 close to the floor:** 0.01 ≤ gap < 1.01, stated floor > 0. Above it stays B12 (gap ≥ 1.01).
+- **Bid count:** the existing bins 1, 2, 3, 4–5, 6–10, 11+. No new definition.
+
+Merges (signal if any part signals; clear only if both are clear; otherwise unknown):
+
+- **M1 contract changed:** G5 3+ changes or UA-C11 price increase.
+- **M2 coordinated bids:** B4 low dispersion or B7 same-minute bids.
+
+Decision basis: pooled rigging + court labels, buyer resampling, 25th percentile, MIN_BUYERS 10. Controls: F1, F2 as B12
+(competition state × value × type × period); bid-count bins each against every other bid count (value × type × period),
+since they replace BC2's clear side rather than add to it; M1 value × type × period; M2 two bids × value × type × period.
+A band with LR below 1 earns negative points from the 75th percentile, as FLOOR-GAP's counter-range. Any new or changed points
+must also keep false points near the placebo's target (tools/korea-case-placebo.py test2). B8 and its 0.7 are replaced by F1.
+
+
+## Early termination, fixed 2026-11-10 (owner: "sure" to testing it; no rate of it had been computed)
+
+Korea has no termination field (contract-info and the open-standard contracts carry amounts, dates and change
+times, no 해지/해제 status), so Ukraine's C14 (terminated with less than 90 % paid) is read through the amounts:
+
+- **UA-C14 early termination (cut below 90 %):** within the two-year window used by UA-C13, the contract's last total
+  amount (총계약금액, else this year's amount) is below 90 % of its original amount. Clear: window complete, amounts
+  known, last ≥ 90 % of the original. Unknown: window not complete, long-term (장기) contracts (their yearly amounts
+  are not a total), or no amount. It is the deep tail of UA-C13 (any cut, no points), so a cut for a smaller quantity
+  and a terminated contract are not told apart; read it as "most of the contract was not delivered".
+- Decision basis as the 2026-11-09 bands: pooled rigging + court labels, buyer resampling, 25th percentile,
+  MIN_BUYERS 10, controlled for value × type × period (as M1). Audit family reported apart. An LR below 1 earns no
+  negative points (it is not a counter-range of a scored check).
+
+## Shopping-mall second-stage call-offs: MAS-PRICE, MAS-STEER, fixed 2026-11-10 (owner: "sure"; no rate of either had been computed)
+
+MAS-SPLIT and MAS-BUNCH (ideas of 2026-11-06) are not testable: the only call-off labels are KFTC bid rigging in
+second-stage competition (`ftc/extract/mas-links.jsonl`, `link = amount`: 572 requests, 3 cases, 204 buyers, five
+goods classes of pipes and manholes, 2011–2016), and every one of them is above the second-stage threshold by
+construction. They are tested instead on:
+
+- **Universe:** Data Hub UI-ADOXFA-190R item lines (`datahub-items/<class>/<year>.csv.gz`, the five classes,
+  2010–2016) that are delivery requests (계약납품구분 납품), MAS (MAS여부 Y) and second-stage (이단계경쟁제안서제출여부 Y),
+  original version (변경차수 00). A request = its lines summed over every class file. Labelled = the request numbers
+  in the links; comparisons = every other such request. Buyer = 수요기관코드; case = the KFTC case number.
+- **MAS-PRICE:** per line, unit price (계약납품단가) ÷ the median unit price of the same product (물품식별번호) over the
+  other second-stage requests of the same calendar year (at least 3 others, else the line is unknown); the request's
+  value is the supply-amount-weighted mean of its known lines. High = little discount won in the competition.
+- **MAS-STEER:** the request supplier's share (사업자등록번호) of the buyer's second-stage supply amount in the same
+  8-digit class and calendar year, this request left out; unknown when the buyer has no other such request.
+- **Rating:** the korea-curves machinery as for every continuous Korean measure: one CV-chosen range with the nested
+  gate, buyer resampling, 25th percentile, MIN_BUYERS 10, value-band control deciding (amounts include VAT; labels ÷ 1.3).
+  Also reported: one per case.
+- **Caution, fixed now:** three cases only, and the cartels may have held most of the second-stage market in these
+  classes and years, so comparisons are partly rigged too (which biases toward no effect). A result is evidence about
+  these three pipe cartels, not about call-offs in general; nothing goes on the site without the owner.
+
+## Investigator patterns: raw measures (owner revision, 2026-11-13)
+
+Source: [investigator-patterns-2026-11-13.md](../investigator-patterns-2026-11-13.md), rows 1–22.
+This revision replaces the numeric rules in both investigator batches. It does not alter any earlier
+country checks, public scores, labels or label weights. Already covered elsewhere: #1 = K2/K1;
+#11 = G3/B10/P1; #12 partly S1–S4; #13 = V1/V2. #4/#5a/#16 require undownloaded goods
+lines; #14 lacks historical exclusions; #18 lacks national subcontract data; #21 lacks complaints.
+These remain unavailable here, rather than being given invented zeroes or new surrogate checks.
+
+`tools/korea-pattern-checks.py` and `tools/korea-pattern-bids.py` read the existing
+`tools/korea-case-placebo.py` export (pooled rigging, court and audit labels, contracting-office
+buyers). The first eight columns, including case IDs, groups and weights, are preserved. Numeric
+columns contain raw values, with an empty cell for unknown, not zero. Only the two pure facts
+below remain s/c/u. No deciles or hand-selected intervals are emitted as checks.
+
+| Check | Measure definition (unit); applicable universe |
+| --- | --- |
+| R6a/R6b, merged | Signed percentage change from original amount to latest available amendment amount, for works. Original and latest amounts must be known and original positive. Includes unchanged and decreasing amounts. No increase prefilter or fixed follow-up window. Companion: days from original signature to latest version signature, unknown if undated. These are observed-to-date measures, not complete-lifetime outcomes. |
+| R7a | Number of consecutive calendar years, ending at this private contract's signature year, with an observed private award to the same buyer/supplier; only records through this signature date. No first-office-year minimum. Left-censored by available history. |
+| R7b | Number of observed private contracts for the buyer/supplier on the signature date, including this contract (contracts). The day is the definition of simultaneous signing, not a cutoff. |
+| R8 | Minimum absolute distance in days to a competitive original award to this supplier for this business type at another buyer, for private awards citing the specified sole-source legal grounds. No year window; unknown if no such observed award or missing supplier/type. |
+| R9 | Days since the most recent earlier competitive original contract with the same buyer and exact normalised title, for private awards. No 300–430-day window or minimum title length. Empty normalised titles are unknown; titles are hashed before spill storage. |
+| R17 | Days since the most recent earlier design service (title contains 설계) to the same buyer/supplier, for works/goods awards. No 548-day window. |
+| R19 | Minimum absolute distance in days to a different supplier's original contract at the same buyer sharing a validated phone-ID or address-ID. No 365-day window. Unknown if no observed match; contact text is neither written nor printed. Validity excludes missing strings and strings made solely of zeroes/punctuation/whitespace, without a minimum length. |
+| R20 | Binary: signed before opening, with notice and both dates known. |
+| R22 | Binary: competitive award without a notice number. |
+| R2 | Percentage change of latest notice estimate from the explicitly linked earlier notice estimate; earlier amount positive, both known. The explicit earlier-notice relation is not proof of tender failure. |
+| R3 | Winning bid rate (percent) and mean winning bid rate of this office's earlier observed openings (percent), excluding the focal date and later openings. Replaces share above 98% with the unthresholded rate distribution's mean. No calendar-year window, other-opening minimum, or complete-day-file cutoff. A missing rate is omitted from the mean; no earlier known rate means unknown. |
+| R10/R10x, merged | (Second-lowest positive bid − lowest positive bid) / lowest positive bid × 100 (percent). Two positive amounts are mathematically necessary to define the gap; the earlier three-bid minimum is removed. No deciles or 0.01% cutoff. |
+| R5b | For each focal losing bidder against the focal winner at the same buyer, over all strictly earlier observed openings: repeat count, nearest absolute loser/winner ratio difference × 100 (percentage points), and days since latest pair encounter. Contract measures are respectively maximum count, minimum ratio difference, and minimum elapsed days across focal losers. The minima can refer to different historical openings; they are separate measures, not a joint rule. No 365-day window, 0.1pp tolerance, or repeated-hit minimum. No eligible historical encounter means unknown distance/gap; a known focal losing bidder can have zero observed repeats. |
+
+Contract originals are ord 0. Business and procurement-method categories retain their source meaning.
+Title normalisation removes brackets, digits and formatting as before. Bid opening selection retains
+the previous choice: latest order with this supplier winning, else latest winning order; for the gap
+alone, a latest opening without a winner is also usable. Lots under one notice/order remain pooled;
+repeated identical bidder/amount records are deduplicated. Same-day prior bid histories are excluded
+because a reliable within-day order is not available.
+
+Rating: `--rate OUT.json` adapts these existing export rows to `korea-curves.Data`, then calls
+`cv_range` and `best_range` with the existing comparison-percentile candidate edges. Label folds
+use the existing case hash and comparison folds the buyer hash. The nested gate accepts only when
+mean held-out gain exceeds its standard error, exactly as the existing curve code. A chosen interval
+is rated through `korea-curves.rated` / the existing `propose-indicator-points.analyse`; report the
+chosen [a,b), gate result, labelled and comparison buyer-weighted shares, shrunk LR and its 95%
+interval. Raw LR and the full existing rating are also in JSON. Binary facts use that same existing
+rating. No new minimum buyer count is introduced. Unsupported measures explicitly report no range
+and the reason; the existing rating's internal statistical settings are reused unchanged. A rejected
+range receives no decision points. Only one interval per measure is tested; no second interval is
+justified by the bounded sample. Infinite bounds mean open ends.
+
+Storage and coverage: scan source SQLite tables and gzip files sequentially, never SSH or fetch;
+intermediate histories, amounts, contacts, notices and bids spill into SQLite under `--temp`
+(default `~/.cache/contract-signals/spill`, explicitly reject `/tmp`). Only IDs, hashed titles and
+numeric/category fields enter the spill, never names, phones, emails or addresses. SQLite temporary
+sorts use the same directory. Histories describe available records, not certified complete coverage.
+Missing source files/fields/matches give unknown measures; zero is reserved for an observed numeric
+zero. Day-file counts do not establish completeness and are no longer a cutoff. Exposure lengths
+and source coverage must accompany interpretation; sample results are never population calibration.
+
+Sample: `--sample N` bounds each version database and each contact table to N returned records,
+and announcement and bid streams to N records each. `--sample-year YYYY` additionally restricts
+export rows, returned versions and daily input files to that year; a SQLite source scan may read
+other years while filtering. Sample output contains only contracts encountered in the bounded
+version scan and is labelled partial. Full runs omit these two arguments. Progress JSON beside each
+output records stage, done/total (unknown totals and ETAs are null), rate, elapsed time and last error.
+The runner `tools/runs/korea-patterns-1113.sh ROWS OUTDIR [sample options]` reuses existing labels,
+writes both numeric exports and ratings, and sets a 3 GiB address-space ceiling. Override its spill
+location with `KOREA_PATTERN_TEMP`. No result is promoted to the site by this job.
+
+Bounded verification (2026-11-13, no full run): existing audit export, `--sample 100000
+--sample-year 2009`. Both exports have 5,406 rows. The final runner exited 0 in 76.99 seconds,
+peak RSS 124,704 KiB (3 GiB address-space ceiling enabled). R3 winning rate selected
+[87.99452, 97.5772), labelled/comparison shares .857/.518, shrunk LR 1.271
+[.992, 1.748]; R10 selected [.2741628079, .5480110845) percent, shares .286/.035,
+LR 2.174 [.588, 6.095]. Neither interval passed nested CV. Other numeric measures lacked
+labelled values or two scorable folds; their JSON entries state the reason and known counts.
+Binary R20: shares 0/0, LR .5 [.417, .625]; R22: 0/.243, LR .5 [.4, .625]. These are
+partial-history smoke-test results, not evidence to publish or deploy. Runtime artifacts and
+progress: `data/private/korea-pattern-sample/final/` (ignored private directory).
+
+Additional in-memory fixtures verified long distances beyond the former windows, unchanged/raw
+counts, unknown amounts/dates/history, title normalisation without a length minimum, and raw bid
+ratio differences. A separate synthetic CV fixture exercised an accepted nested range and the
+existing LR interval; it is not Korean evidence.
+
+Exact full command (not executed):
+
+```sh
+bash tools/runs/korea-patterns-1113.sh \
+  /mnt/data/contract-signals/korea/eb/audit/rows-0.tsv.gz \
+  /mnt/data/contract-signals/korea/eb/audit/continuous
+```
+
+Provisional planning estimate: 2–6 hours, peak RSS about 1–2.5 GiB (runner enforces a 3 GiB
+address-space ceiling), with disk spill potentially in the tens of GB. Full performance is not
+measured: source filtering, history sizes, network-mount throughput and indexed history queries
+can change these estimates substantially. The sample primarily verifies correctness and resource
+bounds of the execution path; it cannot establish full-run throughput or a full-population peak.

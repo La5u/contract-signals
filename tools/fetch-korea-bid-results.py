@@ -6,21 +6,21 @@
   bids     every bidder of every opening (open-standard dataset, PubDataOpnStdService
            getDataSetOpnStdScsbidInfo), by opening day and business type: rank, business number and name, bid
            amount, rate and time, reserve and base prices, disqualification reason, final winner. About 180
-           calls per working day nationwide (2 years: ~90,000, about 10 quota days). Kept fields: KEEP below (CEO names, the
-           winner's address, telephone and official are dropped: not needed, and personal).
+           calls per working day nationwide (2 years: ~90,000, about 10 quota days). Every field is kept as returned since 2026-11-04
+           (CEO names, the winner's address, telephone and official: links, never published); KEEP lists those used.
            --days FILE fetches only the listed days (one YYYY-MM-DD per line), e.g. those of labelled tenders.
-  ceos     same days and paging as bids; only notice, order, rank, business number and a keyed CEO hash.
-           The hash only supports equality checks (shared-CEO check 3); names stay out of the cache.
+  ceos     same days and paging as bids; notice, order, rank, business number, the CEO name and a keyed CEO hash
+           (the hash as before, for the shared-CEO check 3).
   openings opening dates of the notices in --notices FILE (one bidNtceNo per line; the KFTC-rigged tenders
            whose decision gives none), by notice number (inqryDiv=4), works first, then goods and services;
            appends "notice<TAB>date" to bids/openings.tsv, so a rerun skips notices already found.
   announcements every bid notice (입찰공고, BidPublicInfoService getBidPblancListInfo*) registered in [--start, --end),
            by 7-day window and kind: notice, deadline and opening dates, method, estimated price, restrictions
-           (notice period and threshold checks). About 9,000 calls for 2009-2023. The buyer official's name,
-           telephone and e-mail and the document links are dropped.
+           (notice period and threshold checks). About 9,000 calls for 2009-2023. Every field is kept, the buyer
+           official's name, telephone and e-mail and the document links included.
   opnstd-notices every bid notice of [--start, --end) by notice day from the open-standard dataset
            (getDataSetOpnStdBidPblancInfo, production quota): notice, deadline and opening dates, estimated price,
-           method, restrictions. ~2 calls a day. Officials' names, telephones and e-mails are dropped.
+           method, restrictions. ~2 calls a day. Every field is kept, officials' names, telephones and e-mails included.
   reserves the multiple reserve prices (복수예비가격, getOpengResultListInfo*PreparPcDetail: the 15 drawn prices of
            each tender) entered on the --days listed, one file per day and kind. About 16 calls per day.
   by-notice announcements and reserve prices for --notices FILE, trying works, goods, services and foreign
@@ -31,8 +31,8 @@ Private cache ~/.cache/contract-signals/korea/bids (gzipped JSONL per window or 
 by page).
 Stops on any non-00 reply and before --max-calls per operation and run (development keys: ScsbidInfoService
 1,000 calls a day, PubDataOpnStdService 10,000; production keys 1,000,000). The service key is read from
-~/.config/contract-signals/data-go-kr.key and never written anywhere. Losing bidders' identities stay in this
-private cache; CEO names are never written, and the explorer only receives derived indicators.
+~/.config/contract-signals/data-go-kr.key and never written anywhere. Losing bidders' identities, CEO names and
+officials' names and contacts stay in this private cache; the explorer only receives derived indicators.
 """
 import argparse
 import gzip
@@ -43,20 +43,18 @@ import os
 import re
 import sys
 import threading
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from korea_api import CallLimit, Client, DailyQuota, Quota as Budget, KEY_FILE, ROWS  # noqa: E402
 
 BASE = 'https://apis.data.go.kr/1230000/as/ScsbidInfoService/'
 # Version 02 since 2026-11-03 (data.go.kr notice NOTICE_0000000005128; the old URL stops 90 days later): every
 # operation takes a '02' suffix. The fields moved to separate operations (joint-contract regions, sub-trades,
 # document links) are not kept here.
 NOTICE_BASE = 'https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/'
-NOTICE_DROP = ('Ofcl', 'exctvNm', 'crdtrNm', 'DocUrl', 'FileNm')   # substrings of dropped notice fields
+NOTICE_DROP = ()   # substrings of dropped notice fields: none since 2026-11-04 (names and contacts are links)
 OPEN_STANDARD = 'https://apis.data.go.kr/1230000/ao/PubDataOpnStdService/getDataSetOpnStdScsbidInfo'
 OPEN_STANDARD_NOTICES = 'https://apis.data.go.kr/1230000/ao/PubDataOpnStdService/getDataSetOpnStdBidPblancInfo'
 BUSINESS = {1: 'goods', 2: 'foreign', 3: 'works', 5: 'services'}   # bsnsDivCd
@@ -64,67 +62,19 @@ KEEP = ('bidNtceNo', 'bidNtceOrd', 'bidNtceNm', 'bsnsDivNm', 'cntrctCnclsSttusNm
         'ntceInsttNm', 'ntceInsttCd', 'dmndInsttNm', 'dmndInsttCd', 'sucsfLwstlmtRt', 'presmptPrce', 'rsrvtnPrce', 'bssAmt',
         'opengDate', 'opengTm', 'opengRsltDivNm', 'opengRank', 'bidprcCorpBizrno', 'bidprcCorpNm', 'bidprcAmt', 'bidprcRt',
         'bidprcDate', 'bidprcTm', 'sucsfYn', 'dqlfctnRsn', 'fnlSucsfAmt', 'fnlSucsfRt', 'fnlSucsfDate', 'fnlSucsfCorpNm',
-        'fnlSucsfCorpBizrno', 'dataBssDate')
+        'fnlSucsfCorpBizrno', 'dataBssDate', 'bidprcCorpCeoNm', 'fnlSucsfCorpCeoNm', 'fnlSucsfCorpOfclNm',
+        'fnlSucsfCorpAdrs', 'fnlSucsfCorpContactTel')   # names and contacts kept since 2026-11-04 (links)
 KINDS = ('Thng', 'Servc', 'Cnstwk', 'Frgcpt')
-KEY_FILE = Path.home() / '.config/contract-signals/data-go-kr.key'
 CACHE = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'contract-signals/korea/bids'
-ROWS = 999
 
 
-class Budget(Exception):
-    pass
-
-
-class Api:
+class Api(Client):
     def __init__(self, key, max_calls):
-        self.key, self.max_calls, self.calls, self.lock = key, max_calls, {}, threading.Lock()
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-
-    def exhausted(self, operation):
-        """The server's own quota is spent: later calls of this operation stop locally, without a request."""
-        with self.lock:
-            self.calls[operation] = self.max_calls
-        raise Budget(operation)
-
-    def get(self, operation, **params):
-        """(totalCount, items) of one page; raises Budget before the per-operation call limit."""
-        with self.lock:
-            if self.calls.get(operation, 0) >= self.max_calls:
-                raise Budget(operation)
-            self.calls[operation] = self.calls.get(operation, 0) + 1
-        query = urllib.parse.urlencode(dict(serviceKey=self.key, type='json', numOfRows=ROWS, **params))
-        url = (OPEN_STANDARD if operation == 'openStandard' else OPEN_STANDARD_NOTICES if operation == 'openStandardNotices' else
-               f'{NOTICE_BASE}{operation}02' if operation.startswith('getBidPblanc') else f'{BASE}{operation}')
-        for attempt in range(8):
-            try:
-                body = self.opener.open(f'{url}?{query}', timeout=180).read().decode('utf-8', 'replace')
-                break
-            except Exception as error:
-                if isinstance(error, urllib.error.HTTPError):
-                    if 'LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR' in error.read().decode('utf-8', 'replace'):   # a bare 429 is throttling: retry
-                        self.exhausted(operation)
-                if attempt == 7:
-                    raise SystemExit(f'{operation} {params}: {type(error).__name__}: {str(error).replace(self.key, "<KEY>")[:200]}')
-                print(f'retry {attempt + 1}/7 {operation} {params}: {type(error).__name__}', file=sys.stderr, flush=True)
-                time.sleep(min(300, 15 * 2 ** attempt))
-        if 'LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR' in body:
-            self.exhausted(operation)
-        try:
-            response = json.loads(body)['response']
-        except (ValueError, KeyError):
-            raise SystemExit(f'{operation} {params}: unexpected reply (quota?): {body.replace(self.key, "<KEY>")[:300]}')
-        if response['header']['resultCode'] != '00':
-            raise SystemExit(f'{operation} {params}: {response["header"]}')
-        items = response['body'].get('items') or []
-        if isinstance(items, dict):
-            items = items.get('item', [])
-        return int(response['body'].get('totalCount') or 0), items if isinstance(items, list) else [items]
-
-    def all_pages(self, operation, **params):
-        total, rows = self.get(operation, pageNo=1, **params)
-        for page in range(2, -(-total // ROWS) + 1):
-            rows += self.get(operation, pageNo=page, **params)[1]
-        return total, rows
+        url = lambda operation: (OPEN_STANDARD if operation == 'openStandard' else OPEN_STANDARD_NOTICES if operation == 'openStandardNotices' else
+                                 f'{NOTICE_BASE}{operation}02' if operation.startswith('getBidPblanc') else f'{BASE}{operation}')
+        super().__init__(key, max_calls, url=url, key_param='serviceKey', rows=ROWS, attempts=8, backoff=15,
+                         timeout=180, per_operation=True, quota_mode='operation', retry_messages=True,
+                         unexpected='unexpected reply (quota?):')
 
 
 def windows(start, end):
@@ -167,17 +117,18 @@ def save_rows(target, rows, kind, keep=lambda row: row):
 
 def run_tasks(tasks, workers):
     """Tasks whose operation reached its call limit are skipped (left for the next run); the others go on."""
-    pool, limited = ThreadPoolExecutor(workers), set()
+    pool, limited, refused = ThreadPoolExecutor(workers), set(), False
     try:
         for future in [pool.submit(*task) for task in tasks]:
             try:
                 future.result()
             except Budget as limit:
                 limited.add(str(limit))
+                refused = refused or isinstance(limit, DailyQuota)
     finally:
         pool.shutdown(cancel_futures=True)
     if limited:
-        raise Budget(', '.join(sorted(limited)))
+        raise (DailyQuota if refused else CallLimit)(', '.join(sorted(limited)))
 
 
 def fetch_announcements(api, start, end, workers=1):
@@ -237,11 +188,12 @@ def ceo_row(row, key):
     name = re.sub(r'\([^)]*\)', '', row.get('bidprcCorpCeoNm') or '')
     name = re.sub(r'외\s*\d+\s*인.*$', '', name).strip().replace(' ', '')
     return {**{k: row.get(k) for k in ('bidNtceNo', 'bidNtceOrd', 'opengRank', 'bidprcCorpBizrno')},
-            'ceo': hmac.new(key, name.encode('utf-8'), hashlib.sha256).hexdigest()[:16] if name else None}
+            'ceo': hmac.new(key, name.encode('utf-8'), hashlib.sha256).hexdigest()[:16] if name else None,
+            'ceo_name': row.get('bidprcCorpCeoNm')}
 
 
 def fetch_bids(api, start, end, only=None, workers=1, page_workers=1, folder=None,
-               transform=lambda row: {k: row.get(k) for k in KEEP}):
+               transform=lambda row: row):   # every field as returned since 2026-11-04 (KEEP: the fields used)
     """One file per opening day and business type, newest day first, `workers` at a time. A day is saved only when
     its rows reach the totalCount of its first page (past openings no longer change). only: a set of days instead
     of the range."""
@@ -263,7 +215,7 @@ def fetch_bids(api, start, end, only=None, workers=1, page_workers=1, folder=Non
 
 
 def fetch_bid_day(api, day, code, name, target, page_workers=1,
-                  transform=lambda row: {k: row.get(k) for k in KEEP}):
+                  transform=lambda row: row):   # every field as returned since 2026-11-04 (KEEP: the fields used)
     """Each page is saved as it arrives (in <day>.pages/, with the day's totalCount), so a restart repeats only the
     pages in flight; the pages are joined into <day>.jsonl.gz once all are there."""
     stamp = day.strftime('%Y%m%d')
@@ -364,7 +316,8 @@ def fetch_by_notice(api, notices, workers=1):
                         kind_found = kind
                         break
             except Budget as limit:   # this operation's daily quota: leave the notice for a later run, go on with others
-                print(f'by-notice {notice}: call limit of {limit}; retried next run', flush=True)
+                why = 'server daily quota' if isinstance(limit, DailyQuota) else '--max-calls'
+                print(f'by-notice {notice}: {why} for {limit}; retried next run', flush=True)
                 return
             with lock:
                 for row in rows:
@@ -431,8 +384,9 @@ def main():
                 fetch_announcements(api, start, end, args.workers)
             else:
                 fetch_bids(api, start, end, workers=args.workers, page_workers=args.page_workers)
-    except Budget:
-        print(f'{args.stage}: call limit reached; rerun tomorrow to continue', flush=True)
+    except Budget as stop:
+        why = 'server daily quota spent' if isinstance(stop, DailyQuota) else '--max-calls reached (not the server quota)'
+        print(f'{args.stage}: call limit reached ({why}); rerun to continue', flush=True)   # korea-bid-results-loop.sh greps 'call limit reached'
     print('calls:', api.calls, flush=True)
 
 

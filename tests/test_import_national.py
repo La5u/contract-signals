@@ -98,7 +98,8 @@ class ProzorroTests(unittest.TestCase):
         (raw / "manifest.json").write_text(json.dumps(manifest))
         ua.save_gz(raw / "records" / f"{tender['tenderID']}.json.gz", {"data": tender})
         return patch.multiple(ua, RAW=raw, EXTRACT=directory / "extract.json",
-                              COVERAGE=directory / "coverage.json", CHANGES=directory / "changes.json")
+                              COVERAGE=directory / "coverage.json", CHANGES=directory / "changes.json",
+                              CONTRACT_RAW=directory / "contract-raw")
 
     def test_offline_merges_minimized_changes_and_preserves_unknown(self):
         with tempfile.TemporaryDirectory() as temp, self.fixture(Path(temp)):
@@ -124,6 +125,8 @@ class ProzorroTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, self.fixture(Path(temp)):
             ua.CHANGES.write_text(json.dumps({"contracts": {"a": {"changes": 0, "rationaleTypes": [],
                                                                     "changeDates": [], "status": "active"}}}))
+            ua.CONTRACT_RAW.mkdir()
+            (ua.CONTRACT_RAW / "a.json.gz").write_bytes(b"")  # raw body already cached: "a" is not refetched
             body = {"data": {"id": "b", "status": "terminated", "name": "omit", "contactPoint": {}, "documents": [],
                              "changes": [{"status": "active", "dateSigned": "2025-03-01", "rationaleTypes": ["taxRate", "priceReduction"]},
                                          {"status": "pending", "rationaleTypes": ["omit"]},

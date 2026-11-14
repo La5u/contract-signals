@@ -64,7 +64,7 @@ def rejected(tender, bid, lot):
     if any(lv.get('relatedLot') == lot and lv.get('status') in REJECTED for lv in bid.get('lotValues') or []):
         return True
     on_lot = lambda x: not lot or not tender.get('lots') or x.get('lotID') == lot
-    return any(x.get('bid_id') == bid.get('id') and x.get('status') == 'unsuccessful' and on_lot(x)
+    return any((x.get('bid_id') or x.get('bidID')) == bid.get('id') and x.get('status') == 'unsuccessful' and on_lot(x)
                for x in (tender.get('awards') or []) + (tender.get('qualifications') or []))
 
 
@@ -106,7 +106,7 @@ def awarded_lot_bids(row, tender):
         statuses = {bid.get('status'), (lv or {}).get('status')}
         if statuses & {'deleted', 'draft'}:
             continue
-        disqualified = any(x.get('bid_id') == bid.get('id') and x.get('status') == 'unsuccessful'
+        disqualified = any((x.get('bid_id') or x.get('bidID')) == bid.get('id') and x.get('status') == 'unsuccessful'
                            and (not tender.get('lots') or x.get('lotID') == lot)
                            for x in (tender.get('awards') or []) + (tender.get('qualifications') or []))
         if not (statuses & {'active', *REJECTED} or disqualified):

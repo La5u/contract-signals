@@ -70,7 +70,7 @@ def main():
     api = Judilibre(args.out / 'requests.jsonl')
     decisions = args.out / 'decisions'
     decisions.mkdir(parents=True, exist_ok=True)
-    seen = {}
+    seen, raw_hits = {}, {}   # every search hit kept whole (score, highlights; owner 2026-11-04: keep every field)
     for query, operator, *only in QUERIES:
         for jur in (only[0] if only else JURISDICTIONS):
             page, n = 0, 0
@@ -79,6 +79,7 @@ def main():
                               page_size=PAGE_SIZE, resolve_references='false')
                 for hit in res.get('results', []):
                     seen.setdefault(hit['id'], []).append([query, jur])
+                    raw_hits.setdefault(hit['id'], []).append(hit)
                     n += 1
                 if not res.get('next_page'):
                     break
@@ -86,7 +87,7 @@ def main():
             print(f'{query!r} {jur}: {n} hits (total {res.get("total")})', flush=True)
     with open(args.out / 'hits.jsonl', 'w') as f:
         for i, q in seen.items():
-            f.write(json.dumps({'id': i, 'queries': q}, ensure_ascii=False) + '\n')
+            f.write(json.dumps({'id': i, 'queries': q, 'hits': raw_hits[i]}, ensure_ascii=False) + '\n')
     todo = [i for i in seen if not (decisions / f'{i}.json').exists()]
     print(f'{len(seen)} distinct decisions, {len(todo)} to fetch', flush=True)
     for k, i in enumerate(todo, 1):

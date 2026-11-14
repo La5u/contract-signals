@@ -14,7 +14,8 @@ For each check, in this order (owner rule: hit rate decides inclusion, the compa
      (credit-scorecard convention). PDO is a scale for the owner to choose, not a fitted value;
   5. decision points (owner, 2026-10-20: fewer, more lenient safeguards; less certainty, fewer points) =
      PDO * log2 of the LR we are 75 % sure of (25th percentile of the buyer resamples, at most LR shrunk),
-     floored at 0, given at least MIN_BUYERS labelled buyers. Any check reliably above LR 1 gets some points.
+     floored at 0. Any check reliably above LR 1 gets some points. No buyer minimum beyond the two that resampling
+     needs (owner 2026-11-11; the small-sample placebo found fewer false points at 3-8 buyers than at 50).
 
 Only competitive procedures are compared: the comparison sample (Prozorro site search filtered on the
 tendering period) contains no direct-award reports or negotiated procedures, so positives of those kinds
@@ -27,6 +28,7 @@ Changes no score, weight or dataset.
 import argparse
 import json
 import math
+import os
 import random
 from collections import defaultdict
 from pathlib import Path
@@ -38,7 +40,11 @@ PDO = 10
 BOOT = 2000
 SEED = 20261012
 AMENDMENT_CHECK = 'amendments-3plus (from contract records)'
-MIN_BUYERS = 10                         # fewer evaluable positive buyers: no proposal
+# Trial 2026-11-08 (owner asked for a before/after): CASE_RESAMPLE=1 redraws labelled rows by case (rows carry 'case')
+# instead of by buyer, so one case's tenders at many buyers move together; comparisons are still redrawn by buyer.
+# With every case drawn once the statistic equals the point estimate, so only the spread changes.
+CASE_RESAMPLE = os.environ.get('CASE_RESAMPLE') == '1'
+MIN_BUYERS = 2                          # one buyer cannot be resampled (no spread); was 10 until 2026-11-11
 CONFIDENT_Q = 0.25                      # decision points use the LR at this quantile of the resamples
 NON_COMPETITIVE = ('reporting', 'negotiation', 'negotiation.quick')
 NOT_COMPARABLE = {'ua-direct-award': 'comparisons contain no direct awards', 'ua-repeated-direct': 'comparisons contain no direct awards'}
@@ -127,6 +133,37 @@ def bootstrap(rows, check, group, test=lambda c: c['status'] == 'signal', quanti
                       for b, v in per_buyer.items() if sum(w for _, w in v)}
     rng = random.Random(f'{SEED}-{check}-{group}')
     values = []
+    if CASE_RESAMPLE and any(r.get('case') for r in rows if group in r['groups']):
+        # Labelled rows per buyer with their case; buyer weight x mean case multiplicity, hits weighted by multiplicity.
+        lab = defaultdict(list)
+        for r in rows:
+            c = r['checks'].get(check)
+            if group in r['groups'] and c and c['status'] in ('signal', 'clear'):
+                lab[r['buyer']].append((bool(test(c)), r.get('weight', 1), r.get('case') or f"buyer:{r['buyer']}"))
+        cases = sorted({k for v in lab.values() for _, _, k in v})
+        ci = {k: i for i, k in enumerate(cases)}
+        lab = [(max(w for _, w, _ in v), [(h, w, ci[k]) for h, w, k in v]) for v in lab.values() if sum(w for _, w, _ in v)]
+        comp_buyers = sorted(summary['comparison'])
+        for _ in range(BOOT):
+            m = [0] * len(cases)
+            for _ in cases:
+                m[rng.randrange(len(cases))] += 1
+            h1 = n1 = 0.0
+            for bw, v in lab:
+                tw = sum(w * m[k] for _, w, k in v)
+                if tw:
+                    weight = bw * sum(m[k] for _, _, k in v) / len(v)
+                    h1 += weight * sum(w * m[k] * h for h, w, k in v) / tw
+                    n1 += weight
+            drawn = rng.choices(comp_buyers, k=len(comp_buyers))
+            h0, n0 = sum(summary['comparison'][b][1] for b in drawn), sum(summary['comparison'][b][0] for b in drawn)
+            lr = shrunk_lr(h1, n1, h0, n0)
+            if lr:
+                values.append(lr)
+        if len(values) < BOOT / 2:
+            return None
+        values.sort()
+        return tuple(values[min(len(values) - 1, int(q * len(values)))] for q in quantiles)
     for _ in range(BOOT):
         drawn = rng.choices(buyers, k=len(buyers))
         (h1, n1), (h0, n0) = ((sum(summary[g][b][1] for b in drawn if b in summary[g]), sum(summary[g][b][0] for b in drawn if b in summary[g]))
@@ -172,7 +209,7 @@ def analyse(rows, check, test=lambda c: c['status'] == 'signal'):
 
 
 def decide(res):
-    """Decision rule (owner, 2026-10-20): at least MIN_BUYERS labelled buyers; points from the LR we are 75 % sure of."""
+    """Decision rule (owner, 2026-10-20, buyer minimum dropped 2026-11-11): points from the LR we are 75 % sure of."""
     return f"{res['decision_points']:g} points" if res.get('decision_points') else 'no points'
 
 

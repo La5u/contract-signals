@@ -1,0 +1,1265 @@
+{
+ "requests": 1557,
+ "labelled": 572,
+ "measures": {
+  "MAS-PRICE": {
+   "all labelled requests (decision basis)": {
+    "labelled": 224,
+    "cases": 3,
+    "comparisons": 385,
+    "buyers": 205,
+    "cv": {
+     "2": {
+      "bins": 2,
+      "loss": 0.6832462860163909,
+      "se": 0.018552942256680582,
+      "edges": [
+       1.0
+      ]
+     },
+     "3": {
+      "bins": 3,
+      "loss": 0.660994108728921,
+      "se": 0.028712327164948318,
+      "edges": [
+       0.9931828897251399,
+       1.0009789838561558
+      ]
+     },
+     "4": {
+      "bins": 4,
+      "loss": 0.6358367166465886,
+      "se": 0.025494082548698952,
+      "edges": [
+       0.9876779336028001,
+       1.0,
+       1.0034098057738858
+      ]
+     },
+     "5": {
+      "bins": 5,
+      "loss": 0.6303861301168658,
+      "se": 0.04125876108571143,
+      "edges": [
+       0.9743051292233542,
+       0.9974164336872343,
+       1.0,
+       1.0049725518604748
+      ]
+     },
+     "6": {
+      "bins": 6,
+      "loss": 0.6433455993425635,
+      "se": 0.05078442717814781,
+      "edges": [
+       0.9625837135912712,
+       0.9931828897251399,
+       1.0,
+       1.0009789838561558,
+       1.0082155538536517
+      ]
+     },
+     "8": {
+      "bins": 8,
+      "loss": 0.6290906151069424,
+      "se": 0.024991075174438777,
+      "edges": [
+       0.9506432220746066,
+       0.9876779336028001,
+       0.9960457817910279,
+       1.0,
+       1.00003954943494,
+       1.0034098057738858,
+       1.0160300970628486
+      ]
+     },
+     "10": {
+      "bins": 9,
+      "loss": 0.6234416224881904,
+      "se": 0.03032720280370441,
+      "edges": [
+       0.93846012668311,
+       0.9743051292233542,
+       0.9902419997537054,
+       0.9974164336872343,
+       1.0,
+       1.0021345493341112,
+       1.0049725518604748,
+       1.0189982533811741
+      ]
+     },
+     "12": {
+      "bins": 11,
+      "loss": 0.6507803145694271,
+      "se": 0.04157008380268492,
+      "edges": [
+       0.9299577515419973,
+       0.9625837135912712,
+       0.9876779336028001,
+       0.9931828897251399,
+       0.9977417066798095,
+       1.0,
+       1.0009789838561558,
+       1.0034098057738858,
+       1.0082155538536517,
+       1.0229612971949344
+      ]
+     },
+     "15": {
+      "bins": 14,
+      "loss": 0.6321700471473662,
+      "se": 0.04039259207871156,
+      "edges": [
+       0.9212445247581036,
+       0.953149039565133,
+       0.9743051292233542,
+       0.9887246807813919,
+       0.9931828897251399,
+       0.9974164336872343,
+       0.9996582349575953,
+       1.0,
+       1.0009789838561558,
+       1.002669348576498,
+       1.0049725518604748,
+       1.01458909034293,
+       1.0364701327265107
+      ]
+     },
+     "20": {
+      "bins": 18,
+      "loss": 0.6446085450117365,
+      "se": 0.03437363330237981,
+      "edges": [
+       0.915418107685882,
+       0.93846012668311,
+       0.9590624478667314,
+       0.9743051292233542,
+       0.9876779336028001,
+       0.9902419997537054,
+       0.9944262980379202,
+       0.9974164336872343,
+       0.9988105559514712,
+       1.0,
+       1.0003700110737053,
+       1.0021345493341112,
+       1.0034098057738858,
+       1.0049725518604748,
+       1.01042676167591,
+       1.0189982533811741,
+       1.0536683319112827
+      ]
+     }
+    },
+    "chosen_k": 4,
+    "bins": [
+     {
+      "check": "MAS-PRICE [min, 0.9877)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 10.46,
+       "buyers": 104,
+       "tender_hits": 24,
+       "tenders": 224,
+       "rate": 0.101
+      },
+      "comparison": {
+       "buyer_hits": 47.65,
+       "buyers": 165,
+       "tender_hits": 96,
+       "tenders": 385,
+       "rate": 0.289
+      },
+      "lr_raw": 0.347,
+      "lr_shrunk": 0.404,
+      "lr_ci": [
+       0.242,
+       0.601
+      ],
+      "lr_confident": 0.339,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       -Infinity,
+       0.9876779336028001
+      ],
+      "decision": "no points"
+     },
+     {
+      "check": "MAS-PRICE [0.9877, 1)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 24.09,
+       "buyers": 104,
+       "tender_hits": 51,
+       "tenders": 224,
+       "rate": 0.232
+      },
+      "comparison": {
+       "buyer_hits": 35.02,
+       "buyers": 165,
+       "tender_hits": 90,
+       "tenders": 385,
+       "rate": 0.212
+      },
+      "lr_raw": 1.083,
+      "lr_shrunk": 1.075,
+      "lr_ci": [
+       0.746,
+       1.523
+      ],
+      "lr_confident": 0.946,
+      "proposed_points": 1.0,
+      "proposed_points_ci": [
+       0.0,
+       6.1
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       0.9876779336028001,
+       1.0
+      ],
+      "decision": "no points"
+     },
+     {
+      "check": "MAS-PRICE [1, 1.003)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 19.2,
+       "buyers": 104,
+       "tender_hits": 49,
+       "tenders": 224,
+       "rate": 0.185
+      },
+      "comparison": {
+       "buyer_hits": 43.67,
+       "buyers": 165,
+       "tender_hits": 102,
+       "tenders": 385,
+       "rate": 0.265
+      },
+      "lr_raw": 0.694,
+      "lr_shrunk": 0.721,
+      "lr_ci": [
+       0.482,
+       1.011
+      ],
+      "lr_confident": 0.638,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.2
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       1.0,
+       1.0034098057738858
+      ],
+      "decision": "no points"
+     },
+     {
+      "check": "MAS-PRICE [1.003, max)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 50.25,
+       "buyers": 104,
+       "tender_hits": 100,
+       "tenders": 224,
+       "rate": 0.483
+      },
+      "comparison": {
+       "buyer_hits": 38.67,
+       "buyers": 165,
+       "tender_hits": 97,
+       "tenders": 385,
+       "rate": 0.234
+      },
+      "lr_raw": 2.048,
+      "lr_shrunk": 1.956,
+      "lr_ci": [
+       1.526,
+       2.591
+      ],
+      "lr_confident": 1.797,
+      "proposed_points": 9.7,
+      "proposed_points_ci": [
+       6.1,
+       13.7
+      ],
+      "decision_points": 8.5,
+      "interval": [
+       1.0034098057738858,
+       Infinity
+      ],
+      "decision": "8.5 points"
+     }
+    ],
+    "range": {
+     "cv_best": [
+      0.9521701222774315,
+      Infinity
+     ],
+     "cv_loss": 0.6408844413189879,
+     "gain": 0.019388339163394257,
+     "gain_se": 0.038217614459535004,
+     "accepted": false,
+     "folds": [
+      [
+       0.9680040497544455,
+       Infinity
+      ],
+      [
+       0.9475199555096511,
+       Infinity
+      ],
+      [
+       0.9680040497544455,
+       Infinity
+      ],
+      [
+       1.0051719069505824,
+       Infinity
+      ],
+      [
+       0.9475199555096511,
+       Infinity
+      ]
+     ],
+     "bootstrap_lower_2.5_50_97.5": [
+      0.9475199555096511,
+      0.9680040497544455,
+      1.0408283202012407
+     ],
+     "bootstrap_upper_2.5_50_97.5": [
+      1.0630339855133637,
+      1.0824857276099933,
+      1.0824857276099933
+     ],
+     "bootstrap_open_lower": 0.0,
+     "bootstrap_open_upper": 0.93,
+     "size_bands": null,
+     "bidder_mix": null,
+     "rated": [
+      {
+       "check": "MAS-PRICE [0.9522, max) (cross-validated range)",
+       "corruption": {
+        "buyer_hits": 0,
+        "buyers": 0,
+        "tender_hits": 0,
+        "tenders": 0,
+        "rate": null
+       },
+       "fraud": {
+        "buyer_hits": 0,
+        "buyers": 0,
+        "tender_hits": 0,
+        "tenders": 0,
+        "rate": null
+       },
+       "combined": {
+        "buyer_hits": 103.86,
+        "buyers": 104,
+        "tender_hits": 223,
+        "tenders": 224,
+        "rate": 0.999
+       },
+       "comparison": {
+        "buyer_hits": 136.14,
+        "buyers": 165,
+        "tender_hits": 335,
+        "tenders": 385,
+        "rate": 0.825
+       },
+       "lr_raw": 1.213,
+       "lr_shrunk": 1.195,
+       "lr_ci": [
+        1.132,
+        1.275
+       ],
+       "lr_confident": 1.171,
+       "proposed_points": 2.6,
+       "proposed_points_ci": [
+        1.8,
+        3.5
+       ],
+       "decision_points": 2.3,
+       "interval": [
+        0.9521701222774315,
+        Infinity
+       ],
+       "decision": "no points (range not accepted)"
+      }
+     ],
+     "value_controlled": {
+      "observed": 103.86,
+      "expected": 87.35,
+      "buyers": 104,
+      "tenders": 224,
+      "fell_back": 24,
+      "lr": 1.172,
+      "lr_ci": [
+       1.114,
+       1.243
+      ],
+      "lr_confident": 1.151,
+      "lr_q75": 1.195,
+      "points": 2.0
+     }
+    },
+    "points": 0.0
+   },
+   "one per case (robustness)": {
+    "labelled": 0,
+    "cases": 0,
+    "comparisons": 385,
+    "buyers": 165,
+    "cv": {
+     "2": {
+      "bins": 2,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       1.0
+      ]
+     },
+     "3": {
+      "bins": 3,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.9931828897251399,
+       1.0009789838561558
+      ]
+     },
+     "4": {
+      "bins": 4,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.9876779336028001,
+       1.0,
+       1.0034098057738858
+      ]
+     },
+     "5": {
+      "bins": 5,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.9743051292233542,
+       0.9974164336872343,
+       1.0,
+       1.0049725518604748
+      ]
+     },
+     "6": {
+      "bins": 6,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.9625837135912712,
+       0.9931828897251399,
+       1.0,
+       1.0009789838561558,
+       1.0082155538536517
+      ]
+     },
+     "8": {
+      "bins": 8,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.9506432220746066,
+       0.9876779336028001,
+       0.9960457817910279,
+       1.0,
+       1.00003954943494,
+       1.0034098057738858,
+       1.0160300970628486
+      ]
+     },
+     "10": {
+      "bins": 9,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.93846012668311,
+       0.9743051292233542,
+       0.9902419997537054,
+       0.9974164336872343,
+       1.0,
+       1.0021345493341112,
+       1.0049725518604748,
+       1.0189982533811741
+      ]
+     },
+     "12": {
+      "bins": 11,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.9299577515419973,
+       0.9625837135912712,
+       0.9876779336028001,
+       0.9931828897251399,
+       0.9977417066798095,
+       1.0,
+       1.0009789838561558,
+       1.0034098057738858,
+       1.0082155538536517,
+       1.0229612971949344
+      ]
+     },
+     "15": {
+      "bins": 14,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.9212445247581036,
+       0.953149039565133,
+       0.9743051292233542,
+       0.9887246807813919,
+       0.9931828897251399,
+       0.9974164336872343,
+       0.9996582349575953,
+       1.0,
+       1.0009789838561558,
+       1.002669348576498,
+       1.0049725518604748,
+       1.01458909034293,
+       1.0364701327265107
+      ]
+     },
+     "20": {
+      "bins": 18,
+      "loss": NaN,
+      "se": NaN,
+      "edges": [
+       0.915418107685882,
+       0.93846012668311,
+       0.9590624478667314,
+       0.9743051292233542,
+       0.9876779336028001,
+       0.9902419997537054,
+       0.9944262980379202,
+       0.9974164336872343,
+       0.9988105559514712,
+       1.0,
+       1.0003700110737053,
+       1.0021345493341112,
+       1.0034098057738858,
+       1.0049725518604748,
+       1.01042676167591,
+       1.0189982533811741,
+       1.0536683319112827
+      ]
+     }
+    }
+   }
+  },
+  "MAS-STEER": {
+   "all labelled requests (decision basis)": {
+    "labelled": 363,
+    "cases": 3,
+    "comparisons": 598,
+    "buyers": 176,
+    "cv": {
+     "2": {
+      "bins": 2,
+      "loss": 0.7189354768490307,
+      "se": 0.03870578882109557,
+      "edges": [
+       0.3703429016952512
+      ]
+     },
+     "3": {
+      "bins": 3,
+      "loss": 0.706759251264773,
+      "se": 0.0327803921640283,
+      "edges": [
+       0.0,
+       1.0
+      ]
+     },
+     "4": {
+      "bins": 4,
+      "loss": 0.7156406951989309,
+      "se": 0.03831334910073415,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       1.0
+      ]
+     },
+     "5": {
+      "bins": 4,
+      "loss": 0.7131254802712155,
+      "se": 0.034738637116191545,
+      "edges": [
+       0.0,
+       0.6930171510177552,
+       1.0
+      ]
+     },
+     "6": {
+      "bins": 4,
+      "loss": 0.7156406951989309,
+      "se": 0.03831334910073415,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       1.0
+      ]
+     },
+     "8": {
+      "bins": 5,
+      "loss": 0.7161261828812311,
+      "se": 0.037309942116091066,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       0.8756838218572387,
+       1.0
+      ]
+     },
+     "10": {
+      "bins": 5,
+      "loss": 0.7170380210312349,
+      "se": 0.03702565200142651,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       0.6930171510177552,
+       1.0
+      ]
+     },
+     "12": {
+      "bins": 6,
+      "loss": 0.7244352446111154,
+      "se": 0.03807491723678968,
+      "edges": [
+       0.0,
+       0.05226160041528473,
+       0.3703429016952512,
+       0.635669271160735,
+       1.0
+      ]
+     },
+     "15": {
+      "bins": 6,
+      "loss": 0.716235128420883,
+      "se": 0.039972814674584446,
+      "edges": [
+       0.0,
+       0.2614065653098129,
+       0.4987289981389193,
+       0.6930171510177552,
+       1.0
+      ]
+     },
+     "20": {
+      "bins": 7,
+      "loss": 0.7187549716701573,
+      "se": 0.037536026411192476,
+      "edges": [
+       0.0,
+       0.2055553118135516,
+       0.3703429016952512,
+       0.5264342805472536,
+       0.6930171510177552,
+       1.0
+      ]
+     }
+    },
+    "chosen_k": 2,
+    "bins": [
+     {
+      "check": "MAS-STEER [min, 0.3703)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 48.74,
+       "buyers": 86,
+       "tender_hits": 212,
+       "tenders": 363,
+       "rate": 0.567
+      },
+      "comparison": {
+       "buyer_hits": 74.11,
+       "buyers": 159,
+       "tender_hits": 299,
+       "tenders": 598,
+       "rate": 0.466
+      },
+      "lr_raw": 1.215,
+      "lr_shrunk": 1.193,
+      "lr_ci": [
+       1.004,
+       1.412
+      ],
+      "lr_confident": 1.125,
+      "proposed_points": 2.5,
+      "proposed_points_ci": [
+       0.1,
+       5.0
+      ],
+      "decision_points": 1.7,
+      "interval": [
+       -Infinity,
+       0.3703429016952512
+      ],
+      "decision": "1.7 points"
+     },
+     {
+      "check": "MAS-STEER [0.3703, max)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 37.26,
+       "buyers": 86,
+       "tender_hits": 151,
+       "tenders": 363,
+       "rate": 0.433
+      },
+      "comparison": {
+       "buyer_hits": 84.89,
+       "buyers": 159,
+       "tender_hits": 299,
+       "tenders": 598,
+       "rate": 0.534
+      },
+      "lr_raw": 0.812,
+      "lr_shrunk": 0.831,
+      "lr_ci": [
+       0.683,
+       0.996
+      ],
+      "lr_confident": 0.778,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       0.3703429016952512,
+       Infinity
+      ],
+      "decision": "no points"
+     }
+    ],
+    "range": {
+     "cv_best": [
+      0.30148637661990135,
+      0.4834226305877097
+     ],
+     "cv_loss": 0.687367991265495,
+     "gain": -0.028484399224050622,
+     "gain_se": 0.04181872216757061,
+     "accepted": false,
+     "folds": [
+      [
+       0.30148637661990135,
+       0.4834226305877097
+      ],
+      [
+       -Infinity,
+       0.8098115718336879
+      ],
+      [
+       -Infinity,
+       0.4834226305877097
+      ],
+      [
+       -Infinity,
+       0.4957330307308919
+      ],
+      [
+       -Infinity,
+       0.8909670349473708
+      ]
+     ],
+     "bootstrap_lower_2.5_50_97.5": [
+      0.1018929895090839,
+      0.30148637661990135,
+      0.709967849482595
+     ],
+     "bootstrap_upper_2.5_50_97.5": [
+      0.3703429016952512,
+      0.4834226305877097,
+      0.8909670349473708
+     ],
+     "bootstrap_open_lower": 0.645,
+     "bootstrap_open_upper": 0.01,
+     "size_bands": null,
+     "bidder_mix": null,
+     "rated": [
+      {
+       "check": "MAS-STEER [0.3015, 0.4834) (cross-validated range)",
+       "corruption": {
+        "buyer_hits": 0,
+        "buyers": 0,
+        "tender_hits": 0,
+        "tenders": 0,
+        "rate": null
+       },
+       "fraud": {
+        "buyer_hits": 0,
+        "buyers": 0,
+        "tender_hits": 0,
+        "tenders": 0,
+        "rate": null
+       },
+       "combined": {
+        "buyer_hits": 5.4,
+        "buyers": 86,
+        "tender_hits": 30,
+        "tenders": 363,
+        "rate": 0.063
+       },
+       "comparison": {
+        "buyer_hits": 3.77,
+        "buyers": 159,
+        "tender_hits": 18,
+        "tenders": 598,
+        "rate": 0.024
+       },
+       "lr_raw": 2.353,
+       "lr_shrunk": 2.212,
+       "lr_ci": [
+        1.204,
+        4.501
+       ],
+       "lr_confident": 1.787,
+       "proposed_points": 11.5,
+       "proposed_points_ci": [
+        2.7,
+        21.7
+       ],
+       "decision_points": 8.4,
+       "interval": [
+        0.30148637661990135,
+        0.4834226305877097
+       ],
+       "decision": "no points (range not accepted)"
+      }
+     ],
+     "value_controlled": {
+      "observed": 5.4,
+      "expected": 3.42,
+      "buyers": 86,
+      "tenders": 363,
+      "fell_back": 41,
+      "lr": 1.518,
+      "lr_ci": [
+       0.909,
+       2.912
+      ],
+      "lr_confident": 1.264,
+      "lr_q75": 1.878,
+      "points": 3.4
+     }
+    },
+    "points": 0.0
+   },
+   "one per case (robustness)": {
+    "labelled": 2,
+    "cases": 2,
+    "comparisons": 598,
+    "buyers": 159,
+    "cv": {
+     "2": {
+      "bins": 2,
+      "loss": 0.9085939105898071,
+      "se": 0.03445773224845566,
+      "edges": [
+       0.3703429016952512
+      ]
+     },
+     "3": {
+      "bins": 3,
+      "loss": 0.9264681921160869,
+      "se": 0.022167301921685475,
+      "edges": [
+       0.0,
+       1.0
+      ]
+     },
+     "4": {
+      "bins": 4,
+      "loss": 0.9713413037059138,
+      "se": 0.0032146538879134763,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       1.0
+      ]
+     },
+     "5": {
+      "bins": 4,
+      "loss": 0.9688625256664424,
+      "se": 0.03236739971780256,
+      "edges": [
+       0.0,
+       0.6930171510177552,
+       1.0
+      ]
+     },
+     "6": {
+      "bins": 4,
+      "loss": 0.9713413037059138,
+      "se": 0.0032146538879134763,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       1.0
+      ]
+     },
+     "8": {
+      "bins": 5,
+      "loss": 0.9970650683464868,
+      "se": 0.001938379707646598,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       0.8756838218572387,
+       1.0
+      ]
+     },
+     "10": {
+      "bins": 5,
+      "loss": 1.0112038140599162,
+      "se": 0.004813930792486376,
+      "edges": [
+       0.0,
+       0.3703429016952512,
+       0.6930171510177552,
+       1.0
+      ]
+     },
+     "12": {
+      "bins": 6,
+      "loss": 1.0705885021078045,
+      "se": 0.012414863970519717,
+      "edges": [
+       0.0,
+       0.05226160041528473,
+       0.3703429016952512,
+       0.635669271160735,
+       1.0
+      ]
+     },
+     "15": {
+      "bins": 6,
+      "loss": 1.059423445645951,
+      "se": 0.016073182744647193,
+      "edges": [
+       0.0,
+       0.2614065653098129,
+       0.4987289981389193,
+       0.6930171510177552,
+       1.0
+      ]
+     },
+     "20": {
+      "bins": 7,
+      "loss": 1.0990099758142469,
+      "se": 0.019661204291113843,
+      "edges": [
+       0.0,
+       0.2055553118135516,
+       0.3703429016952512,
+       0.5264342805472536,
+       0.6930171510177552,
+       1.0
+      ]
+     }
+    },
+    "chosen_k": 2,
+    "bins": [
+     {
+      "check": "MAS-STEER [min, 0.3703)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 1.0,
+       "buyers": 2,
+       "tender_hits": 1,
+       "tenders": 2,
+       "rate": 0.5
+      },
+      "comparison": {
+       "buyer_hits": 74.11,
+       "buyers": 159,
+       "tender_hits": 299,
+       "tenders": 598,
+       "rate": 0.466
+      },
+      "lr_raw": 1.072,
+      "lr_shrunk": 1.012,
+      "lr_ci": [
+       0.769,
+       1.251
+      ],
+      "lr_confident": 0.909,
+      "proposed_points": "too few (2 buyers)",
+      "proposed_points_ci": null,
+      "decision_points": 0.0,
+      "interval": [
+       -Infinity,
+       0.3703429016952512
+      ],
+      "decision": "no points"
+     },
+     {
+      "check": "MAS-STEER [0.3703, max)",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 1.0,
+       "buyers": 2,
+       "tender_hits": 1,
+       "tenders": 2,
+       "rate": 0.5
+      },
+      "comparison": {
+       "buyer_hits": 84.89,
+       "buyers": 159,
+       "tender_hits": 299,
+       "tenders": 598,
+       "rate": 0.534
+      },
+      "lr_raw": 0.937,
+      "lr_shrunk": 0.989,
+      "lr_ci": [
+       0.769,
+       1.199
+      ],
+      "lr_confident": 0.909,
+      "proposed_points": "too few (2 buyers)",
+      "proposed_points_ci": null,
+      "decision_points": 0.0,
+      "interval": [
+       0.3703429016952512,
+       Infinity
+      ],
+      "decision": "no points"
+     }
+    ],
+    "range": {
+     "cv_best": [
+      -Infinity,
+      1.0
+     ],
+     "cv_loss": Infinity,
+     "gain": -0.23802486354931301,
+     "gain_se": 0.014106602942531575,
+     "accepted": false,
+     "folds": [
+      [
+       1.0,
+       Infinity
+      ],
+      [
+       -Infinity,
+       0.0831860202271754
+      ],
+      [
+       -Infinity,
+       0.0831860202271754
+      ],
+      [
+       -Infinity,
+       0.0831860202271754
+      ],
+      [
+       -Infinity,
+       0.0831860202271754
+      ]
+     ],
+     "bootstrap_lower_2.5_50_97.5": [
+      0.8098115718336879,
+      1.0,
+      1.0
+     ],
+     "bootstrap_upper_2.5_50_97.5": [
+      0.0831860202271754,
+      0.0831860202271754,
+      0.0831860202271754
+     ],
+     "bootstrap_open_lower": 0.59,
+     "bootstrap_open_upper": 0.41,
+     "size_bands": null,
+     "bidder_mix": null,
+     "rated": [
+      {
+       "check": "MAS-STEER [min, 1) (cross-validated range)",
+       "corruption": {
+        "buyer_hits": 0,
+        "buyers": 0,
+        "tender_hits": 0,
+        "tenders": 0,
+        "rate": null
+       },
+       "fraud": {
+        "buyer_hits": 0,
+        "buyers": 0,
+        "tender_hits": 0,
+        "tenders": 0,
+        "rate": null
+       },
+       "combined": {
+        "buyer_hits": 1.0,
+        "buyers": 2,
+        "tender_hits": 1,
+        "tenders": 2,
+        "rate": 0.5
+       },
+       "comparison": {
+        "buyer_hits": 89.69,
+        "buyers": 159,
+        "tender_hits": 378,
+        "tenders": 598,
+        "rate": 0.564
+       },
+       "lr_raw": 0.887,
+       "lr_shrunk": 0.981,
+       "lr_ci": [
+        0.769,
+        1.162
+       ],
+       "lr_confident": 0.909,
+       "proposed_points": "too few (2 buyers)",
+       "proposed_points_ci": null,
+       "decision_points": 0.0,
+       "interval": [
+        -Infinity,
+        1.0
+       ],
+       "decision": "no points (range not accepted)"
+      }
+     ],
+     "value_controlled": {
+      "observed": 1.0,
+      "expected": 1.13,
+      "buyers": 2,
+      "tenders": 2,
+      "fell_back": 2,
+      "lr": 0.981,
+      "lr_ci": [
+       0.769,
+       1.178
+      ],
+      "lr_confident": 0.909,
+      "lr_q75": 1.065,
+      "points": 0.0
+     }
+    },
+    "points": 0.0
+   }
+  }
+ }
+}

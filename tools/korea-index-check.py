@@ -37,8 +37,9 @@ def site_points(index='rigging'):
     js = json.loads(subprocess.run(['node', '-e', READ_JS, str(ROOT / 'checks-national.js')], check=True,
                                    capture_output=True, text=True).stdout)
     name = dict(zip(js['KR_CHECK_ORDER'], site.SITE_CHECKS))
-    return {name[k['code']]: (k['family'], k['points'].get(index, 0), k['clearPoints'].get(index, 0))
-            for k in js['KR_CHECKS']}
+    # One index since 2026-11-03 (numbers); before, { index: points } per check.
+    get = lambda v: v if isinstance(v, (int, float)) else (v or {}).get(index, 0)
+    return {name[k['code']]: (k['family'], get(k['points']), get(k['clearPoints'])) for k in js['KR_CHECKS']}
 
 
 # Raw (uncontrolled) points of 2026-10-26, for comparison: check name -> (family, signal points, clear points).

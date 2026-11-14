@@ -25,3 +25,40 @@ Each AMCU case's judgment texts (cached) are classified for the evidence cited: 
 - Same split for K3 shared document, K4 close submission and R1-related parties where the features exist, since the AMCU also relies on file metadata and submission times.
 
 Reading: the "none cited" estimate is still an upper bound (a judgment may omit evidence the decision used), so it is the most the AMCU cohort can support.
+
+## Amendment 2026-10-30: a smooth size control next to the value bands (not adopted; no score changed)
+
+Owner, 2026-10-30: replace arbitrary cutoffs with gradual ones where possible. `standardise_smooth()` in
+`tools/ukraine-buyer-share-size.py` replaces the value bands with a smooth curve, and the Ukrainian, Colombian,
+Romanian and Korean tools print it next to the banded result:
+- The comparisons' rate of the check is a local-linear kernel regression on log value. At each value the kernel is
+  as wide as needed to cover a set comparison weight, in buyers; that weight is chosen by leave-one-out likelihood.
+- Each comparison row is weighted by 1 / its buyer's kernel-weighted number of rows near its value, the smooth
+  analogue of "each buyer once per band".
+- The curve is read at each positive row's value (divided by 1.3).
+
+Three versions were discarded along the way:
+- Plain kernel averaging is biased downward where comparisons are denser at lower values.
+- Fixed widths left the rate at 0 where comparisons were sparse.
+- Choosing the width with weights that themselves depended on the width always picked the widest kernel.
+
+Decision points, value / 1.3 basis (bands → smooth):
+
+| Check | Bands | Smooth |
+| --- | --- | --- |
+| UA R1 buyer share | 2.2 | 6.3 |
+| CO CO4 buyer share | 7.7 (fine bands 4.7) | 4.7 |
+| RO RO2 buyer share | 2.0 | 0.0 |
+| RO N4 supplier dependence | 3.4 | 0.0 |
+| KR G3 buyer share | 8.4 | 10.0 |
+| KR N4 supplier dependence | 9.2 | 9.5 |
+| KR K6 award near reserve | 12.7 | 13.9 |
+| KR B2 two or three bids | 13.4 | 13.8 |
+| KR B4 low bid dispersion | 0.6 | 1.8 |
+| KR B5 large first gap | 12.1 | 12.1 |
+
+Korea agrees within about 1.5 points. For Romania (31 buyers) and Colombia (10 buyers), the result moved by up to
+6 points between the reasonable variants tried. The Ukrainian buyer share came out at 5.3–8.7 points in every smooth
+variant, against 2.2 with bands. Not adopted: before the smooth control replaces the bands, it needs a check
+against a known answer, either a simulation with a planted size effect and no true effect, or a third method such
+as a logistic model in log value with buyer effects. Published points are unchanged.

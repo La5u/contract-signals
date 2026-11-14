@@ -751,7 +751,7 @@ _NEW_EXACT = [
     ("Explore published procurement records.", "Explore registros publicados de contratación pública.", "Explorez les données publiées de la commande publique."),
     ("Skip to results", "Ir a los resultados", "Aller aux résultats"),
     ("How to read · Method", "Cómo leer · Método", "Comment lire · Méthode"),
-    ("Theme:", "Tema:", "Thème :"),
+    ("Theme", "Tema", "Thème"), ("Colour theme", "Tema de color", "Thème de couleur"),
     ("Auto", "Auto", "Auto"), ("Light", "Claro", "Clair"), ("Dark", "Oscuro", "Sombre"),
     ("Signals only", "Solo señales", "Signaux uniquement"),
     ("Import a dataset", "Importar un conjunto de datos", "Importer un jeu de données"),
@@ -1204,6 +1204,9 @@ EXACT += [
     ("Dependence", "Dependencia", "Dépendance"),
     ("At floor", "En el umbral", "Au seuil"),
     ("Near floor", "Cerca del umbral", "Près du seuil"),
+    ("Price raised", "Precio aumentado", "Prix relevé"),
+    ("3+ changes", "3+ modificaciones", "3+ modifications"),
+    ("Same minute", "Mismo minuto", "Même minute"),
     ("The tender’s bid opening (개찰결과) was not found: not assessable.", "No se encontró la apertura de ofertas (개찰결과) de la licitación: no evaluable.", "L’ouverture des offres (개찰결과) de l’appel d’offres est introuvable : non évaluable."),
     ("Large gap between the two lowest bids", "Gran diferencia entre las dos ofertas más bajas", "Grand écart entre les deux offres les plus basses"),
     ("The gap between the two lowest valid bids is within the usual range.", "La diferencia entre las dos ofertas válidas más bajas está dentro de lo habitual.", "L’écart entre les deux offres valides les plus basses est dans la norme."),
@@ -1253,6 +1256,8 @@ EXACT += [
      "Priorité trie par (multiplicateur − 1) × montant, l’enjeu supplémentaire : un gros marché avec un signal passe avant un petit avec le même signal. Les montants ne sont comparés que dans une même devise."),
     ("×1.0 · no threshold crossed in evaluated checks", "×1.0 · ningún umbral superado en las verificaciones evaluadas", "×1.0 · aucun seuil franchi dans les contrôles évalués"),
     ("×1.0 · signals without measured weight", "×1.0 · señales sin peso medido", "×1.0 · signaux sans poids mesuré"),
+    ("below ×1.0 · less frequent among proven cases, not low risk", "menos de ×1.0 · menos frecuente entre los casos probados, no es bajo riesgo", "moins de ×1.0 · moins fréquent parmi les cas avérés, pas un faible risque"),
+    ("Partly checked · nothing found, but some checks could not run", "Revisado en parte · nada encontrado, pero algunas verificaciones no pudieron hacerse", "Vérifié en partie · rien trouvé, mais certains contrôles n’ont pas pu être faits"),
     ("×1.0 · signals offset by evidence against", "×1.0 · señales compensadas por evidencia en contra", "×1.0 · signaux compensés par des éléments contraires"),
     ("below ×1.5", "menos de ×1.5", "moins de ×1.5"), ("×1.5–3", "×1.5–3", "×1.5–3"), ("×3–6", "×3–6", "×3–6"),
     ("×6 and more", "×6 o más", "×6 et plus"), ("×1.5+", "×1.5+", "×1.5+"), ("×2+", "×2+", "×2+"), ("×4+", "×4+", "×4+"),
@@ -1262,6 +1267,8 @@ EXACT += [
      "Cuánto más frecuentes son los registros con estas señales entre los casos probados que entre los demás contratos de los mismos compradores; no es una probabilidad",
      "Combien de fois plus fréquents sont les enregistrements présentant ces signaux parmi les cas avérés que parmi les autres marchés des mêmes acheteurs ; pas une probabilité"),
     ("Signals without measured weight", "Señales sin peso medido", "Signaux sans poids mesuré"),
+    ("Evidence against, not added: a heavier one of its family already counts.", "Evidencia en contra, no sumada: ya cuenta una más pesada de su familia.", "Élément à décharge, non ajouté : un plus lourd de sa famille compte déjà."),
+    ("Less frequent among proven cases", "Menos frecuente entre los casos probados", "Moins fréquent parmi les cas avérés"),
     ("Slightly more frequent among proven cases", "Algo más frecuente entre los casos probados", "Un peu plus fréquent parmi les cas avérés"),
     ("More frequent among proven cases", "Más frecuente entre los casos probados", "Plus fréquent parmi les cas avérés"),
     ("Much more frequent among proven cases", "Mucho más frecuente entre los casos probados", "Beaucoup plus fréquent parmi les cas avérés"),
@@ -1272,7 +1279,9 @@ PATTERNS += [
     ("{a}: how much more frequent such records are among proven cases than among the same buyers’ other contracts. Not a probability.",
      "{a}: cuánto más frecuentes son estos registros entre los casos probados que entre los demás contratos de los mismos compradores. No es una probabilidad.",
      "{a} : combien de fois plus fréquents sont ces enregistrements parmi les cas avérés que parmi les autres marchés des mêmes acheteurs. Pas une probabilité."),
-    ("Evidence against: {a} points subtracted from the index. {b}", "Evidencia en contra: se restan {a} puntos del índice. {b}", "Élément à décharge : {a} points retranchés de l’indice. {b}"),
+    ("Evidence against: {a} points ({b}). Open the row for details.", "Evidencia en contra: {a} puntos ({b}). Abra la fila para ver los detalles.", "Élément à décharge : {a} points ({b}). Ouvrez la ligne pour le détail."),
+    ("{a}: {b} points ({c}). Open the row for details.", "{a}: {b} puntos ({c}). Abra la fila para ver los detalles.", "{a} : {b} points ({c}). Ouvrez la ligne pour le détail."),
+    ("{a}: {b} points ({c}). Not added: a heavier signal of its family already counts.", "{a}: {b} puntos ({c}). No sumada: ya cuenta una señal más pesada de su familia.", "{a} : {b} points ({c}). Non ajouté : un signal plus lourd de sa famille compte déjà."),
     ("Against: {a}", "En contra: {a}", "À décharge : {a}"),
     ("Index: {a} as frequent among proven cases.", "Índice: {a} de frecuencia entre los casos probados.", "Indice : {a} de fréquence parmi les cas avérés."),
     ("· {a} ({b} pts), {c}", "· {a} ({b} pts), {c}", "· {a} ({b} pts), {c}"),
@@ -1295,9 +1304,9 @@ PATTERNS += [
 # South Korea, one index and controlled points (2026-11-03). A signal's reason is built by checks-national.js
 # krSignalReason: the fact, the evidence sentence with its ratio, then the caveat. The ratio is a slot, so a
 # recalibration keeps the translation (numbers stay as published).
-_KR_EVID = ("Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {r} times as frequent as among the same contracting offices’ other contracts, {h}.",
-            "Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {r} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, {h}.",
-            "Parmi les appels d’offres jugés truqués par la Commission de la concurrence (KFTC) et les contrats liés à des condamnations pour corruption, ce cas était {r} fois plus fréquent que parmi les autres contrats des mêmes entités contractantes, {h}.")
+_KR_EVID = ("Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {r} times that of the same contracting offices’ other contracts, {h}.",
+            "Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {r} veces la de los demás contratos de las mismas entidades contratantes, {h}.",
+            "Parmi les appels d’offres jugés truqués par la Commission de la concurrence (KFTC), les contrats liés à des condamnations pour corruption et ceux mis en cause par le Bureau d’audit et d’inspection (BAI), sa fréquence était {r} fois celle des autres contrats des mêmes entités contractantes, {h}.")
 _KR_HOW = {
     "at equal contract value": ("a igual importe del contrato", "à montant égal"),
     "at equal contract value, business type and period": ("a igual importe del contrato, tipo de actividad y periodo", "à montant, type d’activité et période égaux"),
@@ -1344,6 +1353,27 @@ _KR_SIGNALS = [
       "Este proveedor obtuvo al menos el 60 % de los contratos de la entidad contratante de este tipo de actividad en el año de firma (10 contratos o más).",
       "Ce fournisseur a remporté au moins 60 % des contrats de l’entité contractante de ce type d’activité pendant l’année de signature (10 contrats ou plus)."),
      ("", "", "")),
+    ('at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest)',
+     ('The winning bid is within 0.01 percentage points of the tender’s lower award limit (낙찰하한율), as when the winner knows the reserve price in advance.', 'La oferta ganadora está a menos de 0,01 puntos porcentuales del límite inferior de adjudicación de la licitación (낙찰하한율), como cuando el ganador conoce de antemano el precio de reserva.', 'L’offre gagnante est à moins de 0,01 point de pourcentage du seuil inférieur d’attribution de l’appel d’offres (낙찰하한율), comme lorsque le gagnant connaît d’avance le prix de réserve.'),
+     ('Many bidders aim at the floor, and some land on it by chance.', 'Muchos licitadores apuntan al límite y algunos lo alcanzan por azar.', 'Beaucoup de soumissionnaires visent le seuil et certains l’atteignent par hasard.')),
+    ('at equal contract value, business type and period',
+     ('Awarded by restricted (제한경쟁) or nominated (지명경쟁) competition, which limits who may bid.', 'Adjudicado por competencia restringida (제한경쟁) o por invitación (지명경쟁), que limita quién puede licitar.', 'Attribué par mise en concurrence restreinte (제한경쟁) ou sur invitation (지명경쟁), ce qui limite qui peut soumissionner.'),
+     ('Restrictions are often lawful (region, licence, performance record).', 'Las restricciones suelen ser lícitas (región, licencia, experiencia).', 'Les restrictions sont souvent licites (région, licence, références).')),
+    ('at equal contract value, business type and period',
+     ('A later version of the contract raised its amount (within two years of signing).', 'Una versión posterior del contrato aumentó su importe (en los dos años siguientes a la firma).', 'Une version ultérieure du contrat en a augmenté le montant (dans les deux ans suivant la signature).'),
+     ('Prices also rise lawfully with added work or indexation.', 'Los precios también suben de forma lícita por trabajos adicionales o indexación.', 'Les prix augmentent aussi licitement avec des travaux supplémentaires ou l’indexation.')),
+    ('at equal contract value, business type and period',
+     ('The contract was changed three or more times within two years of signing.', 'El contrato se modificó tres o más veces en los dos años siguientes a la firma.', 'Le contrat a été modifié trois fois ou plus dans les deux ans suivant la signature.'),
+     ('Long works are often amended lawfully.', 'Las obras largas suelen modificarse de forma lícita.', 'Les travaux longs sont souvent modifiés licitement.')),
+    ('at equal contract value, business type and period',
+     ('At least two bids in this tender (2 to 20 bids) were submitted in the same minute, as when one party enters several bids.', 'Al menos dos ofertas de esta licitación (de 2 a 20 ofertas) se presentaron en el mismo minuto, como cuando una misma parte presenta varias ofertas.', 'Au moins deux offres de cet appel d’offres (2 à 20 offres) ont été déposées dans la même minute, comme lorsqu’une même partie dépose plusieurs offres.'),
+     ('Bids also bunch lawfully before a deadline.', 'Las ofertas también se concentran de forma lícita antes del plazo.', 'Les offres se concentrent aussi licitement avant la date limite.')),
+    ('at equal contract value, business type and period',
+     ('The valid bids are unusually close to one another (coefficient of variation below the 10th percentile for this business type and year).', 'Las ofertas válidas están inusualmente próximas entre sí (coeficiente de variación por debajo del percentil 10 para este tipo de actividad y año).', 'Les offres valides sont inhabituellement proches les unes des autres (coefficient de variation sous le 10e centile pour ce type d’activité et cette année).'),
+     ('Korean bids cluster near the lower award limit by design, so this is a weak signal.', 'En Corea las ofertas se agrupan por diseño cerca del límite inferior de adjudicación, así que es una señal débil.', 'En Corée, les offres se regroupent par construction près du seuil inférieur d’attribution : c’est donc un signal faible.')),
+    ('at equal contract value, business type and period',
+     ('Only one bid was opened in this tender (개찰결과).', 'En esta licitación se abrió una sola oferta (개찰결과).', 'Une seule offre a été ouverte dans cet appel d’offres (개찰결과).'),
+     ('Rigging needs cover bids, so lone bids were rarely rigged; a lone bid can still mean competitors were kept out.', 'Un amaño necesita ofertas de cobertura, por lo que las ofertas únicas rara vez estaban amañadas; aun así, una oferta única puede indicar que se excluyó a competidores.', 'Une entente a besoin d’offres de couverture, si bien les offres uniques étaient rarement truquées ; une offre unique peut toutefois signifier que des concurrents ont été écartés.')),
 ]
 
 
@@ -1363,12 +1393,20 @@ EXACT += [
      "L’ouverture des offres (개찰결과) est introuvable ou n’indique pas quelles offres étaient valides : non évaluable."),
     ("Winning bid exactly at the lower award limit", "Oferta ganadora justo en el límite inferior de adjudicación", "Offre gagnante exactement au seuil inférieur d’attribution"),
     ("The winning bid is not at the lower award limit.", "La oferta ganadora no está en el límite inferior de adjudicación.", "L’offre gagnante n’est pas au seuil inférieur d’attribution."),
-    ("The winning bid is within 1.01 percentage points of the tender’s lower award limit (낙찰하한율), where competitive bids cluster. Rigged tenders were rarely this close to the floor, so this lowers the index by 11 points.",
-     "La oferta ganadora está a menos de 1,01 puntos porcentuales del límite inferior de adjudicación de la licitación (낙찰하한율), donde se agrupan las ofertas competitivas. Las licitaciones amañadas rara vez estaban tan cerca del límite, por lo que esto resta 11 puntos al índice.",
-     "L’offre gagnante est à moins de 1,01 point de pourcentage du seuil inférieur d’attribution de l’appel d’offres (낙찰하한율), où se regroupent les offres concurrentielles. Les appels d’offres truqués étaient rarement aussi proches du seuil : l’indice perd donc 11 points."),
+    ("The winning bid is within 1.01 percentage points of the tender’s lower award limit (낙찰하한율), where competitive bids cluster. Rigged tenders were rarely this close to the floor, so this lowers the index by 5.8 points.",
+     "La oferta ganadora está a menos de 1,01 puntos porcentuales del límite inferior de adjudicación de la licitación (낙찰하한율), donde se agrupan las ofertas competitivas. Las licitaciones amañadas rara vez estaban tan cerca del límite, por lo que esto resta 5,8 puntos al índice.",
+     "L’offre gagnante est à moins de 1,01 point de pourcentage du seuil inférieur d’attribution de l’appel d’offres (낙찰하한율), où se regroupent les offres concurrentielles. Les appels d’offres truqués étaient rarement aussi proches du seuil : l’indice perd donc 5,8 points."),
     ("Few bids (exactly two)", "Pocas ofertas (exactamente dos)", "Peu d’offres (exactement deux)"),
     ("Two bids", "Dos ofertas", "Deux offres"), ("One valid bid", "Una oferta válida", "Une offre valide"),
     ("At award floor", "En el umbral de adjudicación", "Au seuil d’attribution"),
+    ('Contract price increased', 'Precio del contrato aumentado', 'Prix du contrat augmenté'),
+    ('No price increase in the two years after signing.', 'Sin aumento de precio en los dos años siguientes a la firma.', 'Aucune hausse de prix dans les deux ans suivant la signature.'),
+    ('A long-term contract (장기계속, yearly tranches), or signed less than two years ago with no increase so far: not assessable.', 'Un contrato plurianual (장기계속, tramos anuales), o firmado hace menos de dos años sin aumento hasta ahora: no evaluable.', 'Un marché pluriannuel (장기계속, tranches annuelles), ou signé il y a moins de deux ans sans hausse à ce jour : non évaluable.'),
+    ('Three or more contract changes', 'Tres o más modificaciones del contrato', 'Trois modifications du contrat ou plus'),
+    ('Fewer than three changes in the two years after signing.', 'Menos de tres modificaciones en los dos años siguientes a la firma.', 'Moins de trois modifications dans les deux ans suivant la signature.'),
+    ('A long-term contract (장기계속, yearly tranches), or signed less than two years ago with fewer than three changes so far: not assessable.', 'Un contrato plurianual (장기계속, tramos anuales), o firmado hace menos de dos años con menos de tres modificaciones hasta ahora: no evaluable.', 'Un marché pluriannuel (장기계속, tranches annuelles), ou signé il y a moins de deux ans avec moins de trois modifications à ce jour : non évaluable.'),
+    ('Single bid', 'Oferta única', 'Offre unique'),
+    ('Two or more bids were opened.', 'Se abrieron dos o más ofertas.', 'Deux offres ou plus ont été ouvertes.'),
 ]
 # ---- Dataset sources: open APIs used (Korea, 2026-11-04) ----
 EXACT += [
@@ -1428,4 +1466,17 @@ PATTERNS += [
      "Importe del contrato en su última versión del periodo; el contrato original era de {a} ({b} versiones).",
      "Montant du marché dans sa dernière version de la période ; le marché initial était de {a} ({b} versions)."),
     ("Contract {a} · Buyer {b} · KR-BRN {c}", "Contrato {a} · Comprador {b} · KR-BRN {c}", "Marché {a} · Acheteur {b} · KR-BRN {c}"),
+]
+EXACT += [
+    ("Partly checked", "Revisado en parte", "Vérifié en partie"),
+    ("Index not shown: some checks could not run on this record.", "Índice no mostrado: algunas comprobaciones no pudieron aplicarse a este registro.",
+     "Indice non affiché : certains contrôles n’ont pas pu s’appliquer à cet enregistrement."),
+]
+PATTERNS += [
+    ("Nothing found in the checks that could run; no {a} check could run on this record, so no index is shown.",
+     "Nada encontrado en las comprobaciones que pudieron aplicarse; ninguna comprobación de {a} pudo aplicarse a este registro, por lo que no se muestra índice.",
+     "Rien trouvé dans les contrôles applicables ; aucun contrôle de {a} n’a pu s’appliquer à cet enregistrement, donc aucun indice n’est affiché."),
+    ("No index shown: nothing found in the checks that ran, but no {a} check could run on this record.",
+     "Índice no mostrado: nada encontrado en las comprobaciones aplicadas, pero ninguna comprobación de {a} pudo aplicarse a este registro.",
+     "Indice non affiché : rien trouvé dans les contrôles effectués, mais aucun contrôle de {a} n’a pu s’appliquer à cet enregistrement."),
 ]

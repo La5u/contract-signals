@@ -143,7 +143,12 @@ def iso_dates(values):
 
 
 def signed(r):
-    """Contract date: ISO up to 2018, mm/dd/yyyy from 2019. 1 January is a placeholder in 2017-2018 exports: unknown."""
+    """Contract date: ISO or mm/dd/yyyy; missing/incomplete/invalid dates are unknown.
+
+    Raw SEAP exports contain sparse, fully specified 1 January dates, including
+    in 2017-2018; there is no evidence for treating that calendar day as unknown.
+    Year-only values do not match either full-date format below.
+    """
     import datetime
     v = str(r.get('contract_date') or '')
     m = re.match(r'(20\d\d)-(\d\d)-(\d\d)', v) or None
@@ -155,7 +160,7 @@ def signed(r):
             d = datetime.date(int(m.group(3)), int(m.group(1)), int(m.group(2))) if m else None
     except ValueError:
         d = None
-    return None if d is None or (d.month == 1 and d.day == 1) else d
+    return d
 
 
 def name_words(s):

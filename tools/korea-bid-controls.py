@@ -21,8 +21,11 @@ results: whether a check adds to the price slot or repeats it).
 controls the court-conviction labels the same way.
 """
 import argparse
+import hashlib
 import importlib.util
 import json
+import math
+import os
 import random
 import sqlite3
 from collections import Counter, defaultdict
@@ -130,12 +133,25 @@ def analyse(units, check, factors, rng_seed):
                 lab_key.append(k)
                 break
     lab_buyer = np.array([bidx[u[0]] for u in labels])
+    # CASE_RESAMPLE=1 (trial, see propose-indicator-points.py): labels redrawn by case (unit[5]), comparisons by buyer.
+    by_case = os.environ.get('CASE_RESAMPLE') == '1' and all(len(u) > 5 and u[5] is not None for u in labels)
+    if by_case:
+        case_ids = sorted({str(u[5]) for u in labels})
+        lab_case = np.array([case_ids.index(str(u[5])) for u in labels])
     lab_w = np.array([u[2] for u in labels])
     lab_hit = np.array([u[3] == 'signal' for u in labels], float)
     lab_level, lab_key = np.array(lab_level), np.array(lab_key)
     fell_back = int((lab_level > 0).sum())
 
-    def stat(mult):
+    # Per labelled buyer, once (was a mask over all labels per buyer in every draw): its labels' positions, weights,
+    # largest weight, weighted hits and weight sum. Same arrays, same order, so the same sums as before.
+    groups = []
+    for b in np.unique(lab_buyer):
+        s = np.flatnonzero(lab_buyer == b)
+        w0 = lab_w[s]
+        groups.append((b, s, w0, w0.max(), (w0 * lab_hit[s]).sum(), w0.sum()))
+
+    def stat(mult, cmult=None):
         e = np.empty(len(labels))
         for li, (lev, keys, R, P, N) in enumerate(cells):
             sel = lab_level == li
@@ -143,14 +159,22 @@ def analyse(units, check, factors, rng_seed):
                 rate = (mult @ R + 0.5) / (mult @ P + 1)
                 e[sel] = rate[lab_key[sel]]
         O = E = W = 0.0
-        for b in np.unique(lab_buyer):
-            s = lab_buyer == b
-            if not mult[b]:
-                continue
-            ws = lab_w[s]
-            bw = ws.max() * mult[b]
-            O += bw * (ws * lab_hit[s]).sum() / ws.sum()
-            E += bw * (ws * e[s]).sum() / ws.sum()
+        for b, s, w0, wmax, o0, wsum in groups:
+            if cmult is None:
+                if not mult[b]:
+                    continue
+                ws = w0
+                bw = wmax * mult[b]
+                O += bw * o0 / wsum
+                E += bw * (ws * e[s]).sum() / wsum
+            else:   # by case: hits weighted by their case's multiplicity, buyer weight x mean multiplicity
+                mc = cmult[lab_case[s]]
+                if not (w0 * mc).sum():
+                    continue
+                bw = wmax * mc.mean()
+                ws = w0 * mc
+                O += bw * (ws * lab_hit[s]).sum() / ws.sum()
+                E += bw * (ws * e[s]).sum() / ws.sum()
             W += bw
         if not W or not E:
             return None
@@ -161,13 +185,18 @@ def analyse(units, check, factors, rng_seed):
     if not full:
         return None
     O, E, W, lr = full
+    raw_draws = []   # unshrunk ln(O/E) per resample, for the empirical-Bayes rating (tools/korea-eb-rating.py)
     rng = random.Random(f'{rng_seed}-{check}')
     draws = []
     for _ in range(pp.BOOT):
         mult = np.bincount([rng.randrange(len(buyers)) for _ in buyers], minlength=len(buyers)).astype(float)
-        r = stat(mult)
+        cmult = (np.bincount([rng.randrange(len(case_ids)) for _ in case_ids], minlength=len(case_ids)).astype(float)
+                 if by_case else None)
+        r = stat(mult, cmult)
         if r:
             draws.append(r[3])
+            h = 0.5 * r[1] / r[2]
+            raw_draws.append(math.log((r[0] + h) / (r[1] + h)))
     draws.sort()
     q = lambda p: draws[min(len(draws) - 1, int(p * len(draws)))]
     n_lab_buyers = len({u[0] for u in labels})
@@ -175,7 +204,10 @@ def analyse(units, check, factors, rng_seed):
     return {'observed': round(O, 2), 'expected': round(E, 2), 'buyers': n_lab_buyers, 'tenders': len(labels),
             'fell_back': fell_back, 'lr': round(lr, 3), 'lr_ci': [round(q(0.025), 3), round(q(0.975), 3)],
             'lr_confident': round(conf, 3), 'lr_q75': round(max(q(1 - pp.CONFIDENT_Q), lr), 3),  # cautious bound for a counter-range
-            'points': pp.points(conf) if n_lab_buyers >= pp.MIN_BUYERS else 0.0}
+            'points': pp.points(conf) if n_lab_buyers >= pp.MIN_BUYERS else 0.0,
+            # Unshrunk ln LR (half a buyer at LR 1 keeps a check with no labelled hit finite) and its buyer-resampled SE.
+            'ln_lr_raw': round(math.log((O + 0.5 * E / W) / (E + 0.5 * E / W)), 4),
+            'ln_lr_se': round(float(np.std(raw_draws, ddof=1)), 4) if len(raw_draws) > 1 and n_lab_buyers >= pp.MIN_BUYERS else None}
 
 
 def main():
@@ -191,8 +223,15 @@ def main():
                    help='comma-separated check prefixes to run (B also covers BID-COUNT and BID-VALID)')
     p.add_argument('--clear', default='', help='comma-separated check prefixes also rated on their clear side '
                    '(a counter-range: B12 clear carries negative points)')
+    p.add_argument('--case-folds', type=int, default=0,
+                   help='also rate each check on N folds of labelled cases (sha256 of the case id mod N; fold 0 is the '
+                   'frozen 20 %% holdout when N = 5, fixed 2026-11-11) and on all folds but 0; comparisons stay whole')
+    p.add_argument('--fold-models', default='raw (no control)|two bids x value x type x period|value x type x period',
+                   help='|-separated models rated per fold')
+    p.add_argument('--models', help='|-separated models to rate (default all)')
     p.add_argument('--json', type=Path)
     args = p.parse_args()
+    models = {k: v for k, v in MODELS.items() if not args.models or k in args.models.split('|')}
 
     bids = lc.Bids(args.bids, args.history)
     k7, b12 = lc.PRICE_CHECKS
@@ -236,9 +275,10 @@ def main():
                     profile[(f, 'labelled' if lab else 'comparison')][strata_of[key][f]] += 1
         strata = strata_of[key]
         for k in wanted:
-            per_check[k].append((c['buyer'], lab, r.get('weight', 1.0), ch[k]['status'], strata))
+            per_check[k].append((c['buyer'], lab, r.get('weight', 1.0), ch[k]['status'], strata, r.get('case') if lab else None))
         for k in clear_side:
-            per_check[f'{k} (clear)'].append((c['buyer'], lab, r.get('weight', 1.0), flip[ch[k]['status']], strata))
+            per_check[f'{k} (clear)'].append((c['buyer'], lab, r.get('weight', 1.0), flip[ch[k]['status']], strata,
+                                              r.get('case') if lab else None))
     print('\nProfile of contracts with an opening (share of labelled / comparison):')
     for f in ('bidders', 'value', 'winner'):
         r, k = profile[(f, 'labelled')], profile[(f, 'comparison')]
@@ -247,17 +287,32 @@ def main():
         print(f'  {f}: ' + ', '.join(f'{x}: {r[x] / tr * 100:.0f}/{k[x] / tk * 100:.0f}' for x in keys))
 
     out = {'buyer': key_col, 'family': args.family, 'models': {}}
-    print('\n| Check | ' + ' | '.join(MODELS) + ' |')
-    print('|---|' + '---|' * len(MODELS))
+    print('\n| Check | ' + ' | '.join(models) + ' |')
+    print('|---|' + '---|' * len(models))
     for k in wanted + [f'{k} (clear)' for k in clear_side]:
         cellsout = []
-        for name, factors in MODELS.items():
+        for name, factors in models.items():
             res = analyse(per_check[k], k, factors, pp.SEED)
             out['models'].setdefault(name, {})[k] = res
             cellsout.append('NA' if not res else f"{res['observed']:.1f}/{res['expected']:.1f} = {res['lr']:.2f} "
                             f"[{res['lr_ci'][0]:.2f}, {res['lr_ci'][1]:.2f}] → {res['points']:g}"
                             + (f" ({res['fell_back']} coarser)" if res['fell_back'] else ''))
         print(f'| {k} | ' + ' | '.join(cellsout) + ' |', flush=True)
+    if args.case_folds:
+        fold = lambda u: int(hashlib.sha256(str(u[5]).encode()).hexdigest(), 16) % args.case_folds
+        sets = {f'fold {f}': (lambda u, f=f: fold(u) == f) for f in range(args.case_folds)}
+        sets['all folds but 0'] = lambda u: fold(u) != 0
+        print('\nCase folds (labelled tenders kept by case; comparisons whole):')
+        for k in wanted + [f'{k} (clear)' for k in clear_side]:
+            for name in args.fold_models.split('|'):
+                for sname, keep in sets.items():
+                    units = [u for u in per_check[k] if not u[1] or keep(u)]
+                    res = analyse(units, k, MODELS[name], pp.SEED)
+                    out.setdefault('folds', {}).setdefault(k, {}).setdefault(name, {})[sname] = res
+                    print(f'| {k} | {name} | {sname} | ' + ('NA' if not res else
+                          f"{res['observed']:.1f}/{res['expected']:.1f} = {res['lr']:.2f} [{res['lr_ci'][0]:.2f}, "
+                          f"{res['lr_ci'][1]:.2f}] → {res['points']:g} ({res['buyers']} buyers, {res['tenders']} tenders, "
+                          f"{len({str(u[5]) for u in units if u[1]})} cases)") + ' |', flush=True)
     if args.json:
         args.json.write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n')
 

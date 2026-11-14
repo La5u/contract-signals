@@ -24,18 +24,18 @@ Korea results are the collusion family unless noted ([korea-collusion-results.md
 | Concept | Korea | Ukraine | Romania | Colombia |
 |---|---|---|---|---|
 | Single offer | B1 no | `ua-single-offer` ~ (1 point after calibration) | no | – (no offers table) |
-| Two or three bids | B2 pts; UA-C1 exactly two **pts (15–16, uncontrolled)** | C1 two-bidders no | · | – |
+| Two or three bids | B2 pts; UA-C1 exactly two **pts (15–16, uncontrolled)** | C1 two-bidders no; B2 2–3 bids: AMCU **pts (1.6–1.8)**, convictions ~ (1 one per case, 0 all) [ukraine-round-amend.md](ukraine-round-amend.md) | · | – |
 | Award close to the reserve / expected price | K6 pts; UA-C9 ≥ 98 % pts (6–7) | C9 small-price-drop no | · | · |
-| Restricted or invited competition | K5 pts (courts too) | · | · | · |
+| Restricted or invited competition | K5 pts (courts too) | – (no restricted procedure type among competitive tenders) | · | · |
 | Direct / private contract | G2 no; UA-D2 no | D1 no; D2 ≥ UAH 200k pts | no | no |
-| Repeated direct awards to one supplier | U2 no | · | no | no |
+| Repeated direct awards to one supplier | U2 no | – (needs supplier per tender for the buyer-years) | no | no |
 | Better-ranked bidders disqualified | B6 no | C3 ~ | · | – |
 | Short notice or tender period | N6 no | C4 no | · | · |
 | Just below a threshold | K3 no, N7 no | C10 no; R3 ~ (not valid) | · | · |
-| Split contracts | K4 no | · | · | · |
+| Split contracts | K4 no | – (as above) | · | · |
 | Complaint filed | – | C5 no | · | · |
 | Late change of tender documents | – | C6 no | · | · |
-| Fast signature after award | · | C8 no | · | · |
+| Fast signature after award | Y4 no (value × business type, all and one/case) | C8 no | · | · |
 | Only one valid bid among several | UA-C2 **pts (10–13, uncontrolled)** | C2 only-qualified-bidder no | · | – |
 
 
@@ -45,10 +45,12 @@ Korea results are the collusion family unless noted ([korea-collusion-results.md
 |---|---|---|---|---|
 | Low bid dispersion / tight bids | B4 pts (live; ~0 under controls); UA-K5 CV < 3 % no | K5 tight-bids see | · | – |
 | Large first gap / close runner-up | B5 pts (stopgap; ≤ 2 controlled) | K6 close-runner-up see | · | – |
-| All bids near the expected value | · | K7 see | · | – |
+| All bids near the expected value | Y2 ~ (0 all; one/case collusion 15.1, audit 9.0 at the low end) | K7 see | · | – |
 | Bids just above the lower limit | B3 no | · | · | – |
 | Exact floor hit | B8 no | · | · | – |
 | Bids submitted close in time | B7 no (0–2) | K4 close-submission see | · | – |
+| Winner submits close to deadline | Y3 ~ (audit 2.8 all / 2.9 one/case; published timestamp quality problem; collusion/court 0) | · | · | – (no offers table) |
+| Winner submits last, ties included | Y3 yes/no ~ (0 all; collusion one/case 3.6) | · | · | – (no offers table) |
 | Shared CEO / contact / address / owner | B9 shared CEO no | K1 contact, K2 address see; R1 shared owner ~ (AMCU only) | · | – |
 | Shared documents | – | K3 see | – | – |
 | Empty cover bid | – | K8 see | – | – |
@@ -60,11 +62,11 @@ Korea results are the collusion family unless noted ([korea-collusion-results.md
 | Concept | Korea | Ukraine | Romania | Colombia |
 |---|---|---|---|---|
 | Buyer share ≥ 5 % of yearly procurement | G3 pts (size-like) | R1 pts | ~ (passes; not adopted, framework ceilings) | pts |
-| Supplier dependence ≥ 25 % | N4 pts | · | ~ (passes; not adopted) | no |
-| Concentration (one supplier wins most) | G4 pts | `ua-concentration` · | no | no |
-| First-time supplier | N5 no (audit pilot 2–6) | · | no | no |
+| Supplier dependence ≥ 25 % | N4 pts | – (census has no supplier; ~19 h fetch) | ~ (passes; not adopted) | no |
+| Concentration (one supplier wins most) | G4 pts | `ua-concentration` – (as above) | no | no |
+| First-time supplier | N5 no (audit pilot 2–6) | – (as above) | no | no |
 | Individual (sole-trader) supplier | UA-C15 no | C15 no | · | · |
-| Young winner (registered < 1 year) | · (firm-info founding date) | R3 young-winner no | · | · |
+| Young winner (registered < 1 year) | Y1 no (continuous business age; registry selection bias) | R3 young-winner no | · | · |
 | Buyer official owns the winner | – | R2 official-owner no (never fires) | – | – |
 
 ## Timing and execution
@@ -73,29 +75,90 @@ Korea results are the collusion family unless noted ([korea-collusion-results.md
 |---|---|---|---|---|
 | December signature | N1 no | C7 no | no | no |
 | Weekend signature | N2 no | · | no | no |
-| Three or more amendments | G5 no (2.6 one per case earlier) | `ua-contract-amendments` · | – | – |
-| Amount increase > 20 % | G6 no; UA-C11 any increase no | C11 price change no; R2 near the 10 % cap no | – | · |
+| Three or more amendments | G5 no (2.6 one per case earlier) | `ua-contract-amendments` **pts**: convictions 4.1 all / 8.3 one per case, AMCU 3.1 / 4.0 (same as the `propose-indicator-points` tables) | – | – |
+| Amount increase > 20 % | G6 no; UA-C11 any increase no | C11 price change no; R2 near the 10 % cap no; G6 > 20 % no (0/249 convictions; AMCU 1 %, ≤ 0.2) | – | · |
 | Term extension | – (`period` empty in ~97 % of versions) | C12 pts | – | `secop2-term-extension` · |
 | Quantity cut | UA-C13 amount cut no | C13 no | – | – |
-| Early termination | · | C14 no | – | · |
+| Early termination | UA-C14 cut below 90 % no (no termination field; read through amounts) | C14 no | – | · |
 | Published long after the contract | – | – | `late-publication` · | – |
 
 ## Round numbers and digits (A, owner idea 2026-10-24; definitions in [untested-checks-plan.md](untested-checks-plan.md))
 
 | Concept | Korea | Ukraine | Romania | Colombia |
 |---|---|---|---|---|
-| A1 round-percentage increase | no (too rare) | · | – | · |
-| A2 same step repeated | no (2 tenders) | · | – | · |
-| A3/A4 round contract amount | no | · | · | · |
-| A5/A6 round budget | no (within buyer: ×1.07 cartel, ×0.2–0.5 courts) | · (`value.amount`) | · | · |
-| A7 Benford deviation per supplier | no (labelled firms deviate less) | · | · | · |
+| A1 round-percentage increase | no (too rare) | no (0–3 labels; signed → final only); A1b any whole percent ~ (AMCU one per case 1.9, all 0) | – | · |
+| A2 same step repeated | no (2 tenders) | – (no amount per contract version) | – | · |
+| A3/A4 round contract amount | no | no (rarer among labels, ×0.4–1.0) | · | · |
+| A5/A6 round budget | no (within buyer: ×1.07 cartel, ×0.2–0.5 courts) | no (rarer among labels: ×0.3–0.9) | · | · |
+| A7 Benford deviation per supplier | no (labelled firms deviate less) | – (needs ≥ 50 amounts per supplier) | · | · |
+
+## From the owner's investigations and the case reading (2026-11-13; [investigator-patterns-2026-11-13.md](../investigator-patterns-2026-11-13.md))
+
+Numbers are the rows of that file. Ukraine, Romania, Colombia and France filled 2026-11-13 by tools/<country>-pattern-checks.py (results in research/calibration/<country>-pattern-checks-results.md; LR [95 %]; "0 labelled hits" = too little data, not evidence against). Ukraine/Romania/Colombia/France cells: raw measures, one CV-chosen range each (owner 2026-11-13: no fixed cut-offs); "CV yes" = range accepted by cross-validation. Korean cells: same method on all pooled labels (804,491 rows, 2026-11-13 night), holdout (fold 0) confirmation 2026-11-14 in korea-collusion-results.md: only #6 holds. France: all BOAMP award notices 2015–2026 (470,551) joined to DECP by exact keys (reference; buyer + winner SIREN + amount; + date; unique both sides): 25,688 contracts linked but only 12 labelled ones, so the BOAMP-based checks (1, 3a, 8, 9a, 18, 20) stay "too few labelled buyers"; the French admin-court labels rarely reach BOAMP-published awards. "· (fields?)" means the field list still has to be checked before testing.
+
+| Concept | Korea | Ukraine | Romania | Colombia | France |
+|---|---|---|---|---|---|
+| 1 Failed tender(s), then private/direct contract to a past bidder | K2 no (ground 국가 제27조①/지방 제26조①: 7 of 738 pooled labels, as common as in comparisons); K1 no; "to a past bidder" · | – (no field) | – (no field) | – (no field) | too few labelled buyers |
+| 2 Estimate raised between failed rounds | change [0, ∞): 1.01, CV no | – (no field) | – | – (no field) | – (no field) |
+| 3 Awards ≈ 100 % of estimate, per buyer | winner rate ≥ 92.1 %: 3.07, CV yes, but holdout 1.40 [0.80, 2.16] (≈ existing PRICE-RATIO); buyer prior mean [93.4, 95.3): 2.16, CV no | **award ÷ estimate [0.947, 1.000): 1.36 [1.29, 1.44], CV yes, also one per case 1.31**; buyer exact-ceiling share: one per case 1.70 [1.53, 1.87] (CV yes), all 1.02 | award ÷ estimate [47 %, 119 %): 1.10, CV no | award below estimate [−0.54, −0.0004) pp: 4.5 [2.0, 8.3], CV no (10 labelled); buyer mean gap [0.75, 2.6): 1.39 [1.15, 1.66] | too few labelled buyers |
+| 4 Same supplier, same item, dearer without competition (unit price) | no (goods lines 2002–2025, tools/korea-line-checks.py: private-contract unit price ÷ nearest earlier competitive price, own supplier (116 labelled) or any supplier (191): no range accepted, holdout ≈ 1.0) | no values: needs supplier history anywhere in Prozorro (no free source; 2026-11-14) | – (no field) | 0 labelled hits | too few labelled buyers |
+| 5a Same % markup on every line / across suppliers | no (spread of line log ratios to the item's yearly median, 220 labelled: not accepted, holdout 0.83; mean log ratio holdout 0.56) | · (0 known) | – | – | – (no field) |
+| 5b Cover bids at a fixed % above the winner, repeated | days since pair [210, 331): 1.81 [1.09, 2.63], CV no; ratio gap, repeats ≈ 1.0 | **ratio repeats [2, 13): 4.8 [2.7, 8.9], CV yes**; one per case 2.2 [0.8, 4.6], CV no | – | – | – (no field) |
+| 6 Amendment just under a cap or crossing a review rule | **last amendment ≥ 336 days after signing: 3.06 [2.15, 4.15], CV yes; holdout 3.10 [1.29, 6.18]; single-year contracts only 2.08 [1.11, 3.19]; within the top amount quartile 2.12, single-year there 1.57 [0.92, 2.30] (mostly size/duration)**; change [0.26 %, 9.7 %): 1.54, CV no | – (no field) | – | 0 labelled hits | change ≥ −20 %: 1.08, CV no |
+| 7a Same pair, direct awards year after year | years [7, 15): 1.32, CV no | counter-direction: < 2 years 1.23, CV no (feed index, provisional) | years < 1: 1.11, CV no | 0 labelled hits | ≥ 1 year: 1.28, CV no |
+| 7b Same-day direct awards just under a threshold | ≈ 1.0, CV no | counter-direction: < 2 same-day 1.53, CV yes, one per case no (provisional) | – (no field) | – (no field) | same-day count [2, 3]: 1.98 [1.03, 3.0], CV no |
+| 8 "No other supplier" while it wins open tenders elsewhere | competes elsewhere [49, 121) days: 3.08, CV yes, but holdout 0 labelled hits | no values: needs supplier history; no sole-source cause found | – (no field) | 0 labelled hits | too few labelled buyers |
+| 9 Recurring service: competition → direct, or bidders 5 → 1 | [10, 168) days after a competitive award: 2.40 [1.52, 3.29], CV no | competition → direct 0 of 289; offers drop [11, 18): 1.2, CV no | drop / days: ≈ 1.0, CV no; transition 0 labelled hits | 0 labelled hits | too few labelled buyers |
+| 10 Two lowest bids nearly identical | gap ≥ 0.49 %: 1.44 [1.31, 1.58], CV no | gap [0.004 %, 5.9 %): 1.14 [1.09, 1.19], CV yes; one per case CV no | – | – | – (no field) |
+| 11 Persistent cover bidder, then rotation | ~ (G3 COVER no, B10 rotation no, P1 no) | prior cover losses [2, 6): 1.61 [0.89, 2.93], CV no; one per case 2.73 [1.25, 5.39], CV no (absent = 0 since 2026-11-14) | – (no field) | – | – (no field) |
+| 12 Repeated single bids + restrictive clauses | ~ (S1–S4, SPEC-AUTHOR/TEMPLATE); clause scan 2026-11-14 (2.28M spec texts, 397 labelled with text): total density ≥ 7/10k CV yes but holdout 1.22 [0.88, 1.56]; single-bid sole-supplier wording 2.8 on 8 holdout labels, CV no → no | – (no field) | – (no field) | – (no field) | – (no field) |
+| 13 Supplier far bigger than its record | V1 ~ (court 3.7, audit 1.8, rigging 0), V2 no; N5, Y1 no | age < 7,316 days: 1.08, CV no | – (no field) | – (no field) | age [235, 240] months: 3.9 [0.9, 7.6], CV no |
+| 14 Debarred supplier signing or paid | – (debarment list holds only current debarments: 580 from 2022 on) | – (no field) | – (no field) | – (no field) | – (no field) |
+| 15 Highest bid wins after cheaper ones disqualified | B6 no | ≥ 3 cheaper bids rejected (highest wins): 2.31 [1.46, 3.77], CV no (after the 2026-11-14 definition fix; the earlier 2.46 was an artefact); 3-bid tenders 1.46, CV yes, per case no | – (no field) | – | – (no field) |
+| 16 Awarded quantity above tendered | no (awarded ÷ notice quantity, single-product notices, 470 labelled: not accepted, holdout 0.91 [0.78, 1.03]) | 0 labelled hits | – | – | – (no field) |
+| 17 Design contract, then production to same supplier | [2,047, 3,224) days: 2.04 [0.77, 4.0], CV no | too little data (3 of 784) | 0 labelled hits | 0 labelled hits | 0 labelled hits |
+| 18 Related subcontractor | – (no national subcontract data; only a few agencies' yearly files) | – (no field) | – (no field) | – | too few labelled buyers |
+| 19 Bidders share phone/e-mail/address | [588, 692) days: 1.85 [0.92, 2.99], CV no | **yes: 13.8 [9.7, 21.6]** (= K1/K2) | – (no field) | – | – (no field) |
+| 20 Dates in the wrong order | yes/no: 0.04 (0 labelled hits) | 0 labelled hits | 0 labelled hits | – (no field) | too few labelled buyers |
+| 21 Upheld complaint on the lot | – (no complaint field; advance-spec objections S3/S4 tested) | 0 labelled hits | – (no field) | – (no field) | – (no field) |
+| 22 Missing key fields per buyer | yes/no: 0.80 [0.57, 1.05] | missing share < 25 %: 1.03, CV yes (negligible) | not estimable | 0 labelled hits | [0.110, 0.130): 1.71 [0.95, 2.49], CV no |
 
 ## Next tests, by expected value
 
 1. Ukraine: K6 award close to expected price is already C9 (no); test B2-style "2–3 bids" on court labels, the A
    series (expected values set by hand), K5-like restricted procedures if Prozorro has one, N4/N5 supplier checks.
 2. Korea: done 2026-10-24 for C1, C2, C9, C11, C13, C15, D2, K5 (`korea-collusion-results.md`); C1/C2 need the
-   bidder-count controls; still open: R3 young winner (firm-info API), C12 (needs another period source).
+   bidder-count controls; Y1–Y4 tested 2026-11-03 (research only, see the new-indicator section in [Korea results](korea-collusion-results.md)); still open: C12 (needs another period source).
    Ukraine next: Korea's winners B2-style counts are C1 there (no); test K5 restricted procedures, B5 gap, A series.
 3. Romania and Colombia: B2/B4/B5/K6 need bids or reserve prices (SEAP offer counts for Romania), the A series.
 4. United States, once labels exist: every row with data.
+
+### Investigator patterns: where they stand (2026-11-14, owner decides adoption)
+
+Candidates for the site, strongest first (Korea #6 downgraded 05:05 by the amount control) (nothing changed on the site):
+- Ukraine #15 (highest bid wins after cheaper bids are rejected): **no longer a candidate**. Definition bug fixed
+  2026-11-14 (absent pattern was unknown, not 0); now ≥ 3 rejected: 2.31 [1.46, 3.77], CV not accepted; inside
+  3–5-bid tenders ~1.5, not robust per case. Details in ukraine-pattern-checks-results.md.
+- **Korea #6**, last amendment ≥ 343 days after signing (works): holds on the frozen holdout, 3.10 [1.29, 6.18]. Partly
+  explained by duration: single-year contracts only 2.08 [1.11, 3.19] (holdout 2.24 [0.63, 5.16]); signed ≥ 3 years
+  before the data end 2.81. **Amount control (2026-11-14 05:05): mostly size/duration.** Labelled hits sit almost only
+  in the top amount quartile (quartiles 1–3: LR 0.17–1.14); inside the top quartile 2.12 [1.57, 2.75], holdout 2.03
+  [1.06, 3.33]; single-year top quartile 1.57 [0.92, 2.30]. At most a weak review-priority signal for large works,
+  not a scored check.
+- **Ukraine #3**, award ÷ estimate in [0.947, 1.000): 1.36 [1.29, 1.44], CV yes, one per case 1.31. Small; overlaps C9
+  (award close to the expected price), which was "no" with a fixed cut-off. Worth re-rating C9 with this range.
+- Ukraine #19 is the existing K1/K2.
+
+No site candidate remains from the investigator patterns so far (2026-11-14 05:25); the rest above are at most
+review-priority hints. Not candidates: Ukraine #5b (one per case 2.2 [0.8, 4.6], CV no: carried by a few multi-contract cases); Ukraine #10
+(1.14, negligible); Korea #3 (holdout 1.40 [0.80, 2.16], ≈ PRICE-RATIO) and #8 (0 holdout hits); Romania, Colombia and
+France: label-limited (no range accepted; France reaches 12 labelled BOAMP awards).
+
+Ukraine #7a/#7b: tested through the CDB feed index, counter-direction (provisional until the full index); #4/#8: no values, need supplier history (see ukraine-pattern-checks-results.md); Korea #4/#5a/#16
+from the goods lines were tested 2026-11-14: nothing (few labelled goods contracts); then a French cartel-label source (Autorité de la
+concurrence decisions) to get past the 12 labelled awards.
+
+Pipeline faults checked 2026-11-14: Ukraine bid_id/bidID (0 rejections added); Romania 1 January dates (no change);
+Colombia duplicate UIDs (one file per buyer-year; 177 in-file duplicates, the only labelled one is 6 identical copies, so
+no label changes); shrunk LR below 1 when neither side has a hit is display-only (signal points are floored at 0);
+the France SIRENE link points to data moved to the Drive archive (needed only to rerun france-label-checks.py).

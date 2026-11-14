@@ -44,6 +44,7 @@ def load(name, file):
     return module
 
 
+run_beside = load('common', 'common.py').run_beside
 bh = load('korea_bid_history', 'korea-bid-history.py')
 BASE = bh.BASE
 GROUP = BASE / 'group'
@@ -392,19 +393,46 @@ def contact_keys(path_firms, fallback):
     return {b: {k for k in ks if holders[k] <= 3} for b, ks in keys.items()}, keys.keys()
 
 
+# Runs where the raw contracts are (common.run_beside): bizno list on stdin, {bizno: [address, telephone]} as JSON out,
+# the last record in sorted file order winning, as before. The 4.1 GB through sshfs is ~4 min of transfer alone; on
+# the server, one core parsing every record took over 10 min, so files are read in parallel and only wanted firms parsed.
+WINNER_CONTACTS = r'''
+import gzip, json, re, sys
+import multiprocessing
+from pathlib import Path
+BIZ = re.compile(r'"rprsntCorpBizrno": "([^"\\]*)"')
+
+
+def one(p):
+    out = {}
+    with gzip.open(p, 'rt', encoding='utf-8') as f:
+        for line in f:
+            if '"rprsntCorpBizrno"' not in line:
+                continue
+            m = BIZ.search(line)
+            # Only wanted firms are parsed; an unusual spelling (escape, spacing) falls back to the full parse.
+            if m and re.sub(r'\D', '', m.group(1)) not in wanted:
+                continue
+            r = json.loads(line)
+            b = re.sub(r'\D', '', r.get('rprsntCorpBizrno') or '')
+            if b in wanted and (r.get('rprsntCorpAdrs') or r.get('rprsntCorpContactTel')):
+                out[b] = (r.get('rprsntCorpAdrs'), r.get('rprsntCorpContactTel'))
+    return out
+
+
+wanted = set(sys.stdin.read().split())
+out = {}
+with multiprocessing.get_context('fork').Pool(12) as pool:   # fork: workers see `wanted`; -c code cannot be re-imported
+    for part in pool.imap(one, sorted(Path(sys.argv[1]).glob('*.jsonl.gz'))):   # file order kept: the last record wins
+        out.update(part)
+sys.stdout.write(json.dumps(out, ensure_ascii=False))
+'''
+
+
 def winner_contacts(wanted):
     """Winner address and telephone from the raw open-standard contracts, for business numbers in `wanted`."""
-    out = {}
-    for p in sorted((BASE / 'opnstd-contracts').glob('*.jsonl.gz')):
-        with gzip.open(p, 'rt', encoding='utf-8') as f:
-            for line in f:
-                if '"rprsntCorpBizrno"' not in line:
-                    continue
-                r = json.loads(line)
-                b = re.sub(r'\D', '', r.get('rprsntCorpBizrno') or '')
-                if b in wanted and (r.get('rprsntCorpAdrs') or r.get('rprsntCorpContactTel')):
-                    out[b] = (r.get('rprsntCorpAdrs'), r.get('rprsntCorpContactTel'))
-    return out
+    got = json.loads(run_beside(BASE / 'opnstd-contracts', WINNER_CONTACTS, stdin='\n'.join(wanted).encode()))
+    return {b: tuple(v) for b, v in got.items()}
 
 
 RIVAL_COLUMNS = ('g1', 'g3', 'g5', 'futile', 'pick', 'contact', 'joint')

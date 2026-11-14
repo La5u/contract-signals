@@ -113,15 +113,16 @@ button.ghost:hover { background: var(--surface-3); color: var(--ink); }
 
 /* Top bar */
 .topbar { max-width: 1480px; margin: 0 auto; padding: 12px 24px 10px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line-strong); }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 0 12.5em; }
 h1 { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 700; }
 .tagline { margin: 1px 0 0; font-size: 12.5px; color: var(--ink-3); }
-.topbar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; flex: 0 1 auto; }
+/* Fixed two-by-two layout (language and theme, then import and help) so nothing moves when a choice changes. */
+.topbar-actions { display: grid; grid-template-columns: auto auto; justify-items: end; align-items: center; gap: 6px 14px; flex: 0 0 auto; }
 /* Country and source sit in the top bar, next to the title. */
 .topbar-sources { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
 .topbar-sources label { display: flex; flex-direction: row; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; min-width: 0; white-space: nowrap; }
 .topbar-sources select { text-overflow: ellipsis; }
-.topbar-sources .country-selector select { width: 170px; }
+.topbar-sources .country-selector select { font-size: 18px; padding: 2px 6px; width: auto; }
 .topbar-sources .dataset-selector { flex: 1 1 320px; max-width: 560px; }
 .topbar-sources .dataset-selector select { width: 100%; }
 
@@ -150,27 +151,31 @@ main { max-width: 1480px; margin: 0 auto; padding: 14px 24px 32px; }
 .notice-box { border-left: 4px solid var(--mod-fg); background: var(--surface-2); padding: 4px 14px; margin-top: 12px; font-size: 13px; }
 
 /* One-line dataset overview */
-/* Second row: institution box, Dataset, Sources, Advanced filters. An opened panel takes the full width below. */
+/* Second row: institution box, Dataset, Sources, Advanced filters. An opened panel shows below the whole row, so the
+   toggles never move: an open <details> lays out its summary and body as items of the row (display: contents). */
 .picker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0; font-size: 13px; color: var(--ink-2); }
 .picker-row .korea-search-label input { width: 280px; }
 .picker-row .korea-search-label[hidden] { display: none; }
-.picker-row > .filter-panel[open] { flex-basis: 100%; order: 11; }
+.picker-row > details[open], .picker-row > details[open]::details-content { display: contents; }
+.picker-row > details[open] > :not(summary) { flex-basis: 100%; width: 100%; order: 20; min-width: 0; box-sizing: border-box; }
+/* The same arrow on all three toggles. */
+.picker-row > details > summary { list-style: none; cursor: pointer; }
+.picker-row > details > summary::-webkit-details-marker { display: none; }
+.picker-row > details > summary::before { content: "▸ "; color: var(--ink-3); text-decoration: none; display: inline-block; margin-right: 4px; }
+.picker-row > details[open] > summary::before { content: "▾ "; }
 .korea-results { margin: -4px 0 10px; }
 .dataset-details { font-size: 13px; min-width: 0; }
 .dataset-details > summary { color: var(--link); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
-.dataset-details[open] { flex-basis: 100%; order: 10; border-left: 4px solid var(--line-strong); padding: 2px 0 2px 12px; margin: 6px 0; }
+.dataset-details .details-body { border-left: 4px solid var(--line-strong); padding: 2px 0 2px 12px; margin: 0; }
 .dataset-note { font-size: 13px; color: var(--ink-2); margin: 6px 0; }
 .dataset-note ul { padding-left: 20px; }
 
 /* Workspace: collapsible filter sidebar + results */
 /* Filters open above the table, laid out across the full width. */
-.filter-panel { border: 1px solid var(--line); background: var(--surface); }
-.filter-panel:not([open]) { position: static; width: fit-content; border: 0; overflow: visible; }
-.filter-panel > summary { display: flex; align-items: center; gap: 6px; padding: 8px 12px; list-style: none; font-weight: 600; font-size: 13px; color: var(--link); background: var(--surface-2); border-bottom: 1px solid var(--line); }
-.filter-panel:not([open]) > summary { border: 1px solid var(--line-strong); background: var(--surface); }
-.filter-panel > summary::-webkit-details-marker { display: none; }
-.filter-panel > summary::before { content: "▸"; color: var(--ink-3); }
-.filter-panel[open] > summary::before { content: "▾"; }
+.filter-panel { width: fit-content; }
+.filter-panel > .controls { border: 1px solid var(--line); background: var(--surface); }
+.filter-panel > summary { display: flex; align-items: center; gap: 6px; padding: 0; list-style: none; font-size: 13px; color: var(--link); cursor: pointer; }
+.filter-panel > summary .filter-toggle-label { text-decoration: underline; text-underline-offset: 3px; font-weight: 400; }
 .count-pill:not(:empty) { font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .controls { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
 .controls fieldset { border: 0; margin: 0; padding: 0 0 12px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 9px 14px; align-items: end; min-width: 0; }
@@ -225,7 +230,7 @@ th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align
    bid ratio, signals, index) shrink to their content (width: 1% with no wrapping); the free-text columns share the rest. */
 .main-table > thead > tr > th:nth-child(1), .main-table > thead > tr > th.col-procedure, .main-table > thead > tr > th.numeric,
 .main-table > thead > tr > th.col-signals { width: 1%; }
-.contract-row > td.col-procedure, .contract-row > td.numeric, .contract-row > td.col-signals { white-space: nowrap; }
+.contract-row > td.col-procedure, .contract-row > td.numeric { white-space: nowrap; }
 .contract-row > td.col-extra .provenance, .contract-row > td.col-index .provenance, .contract-row > td.col-procedure .provenance { white-space: nowrap; }
 .col-procedure .procedure-name { display: block; max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
 .main-table.no-extra .col-extra, .main-table.no-sector .col-sector, .main-table.no-offers .col-offers, .main-table.no-procedure .col-procedure { display: none; }
@@ -267,9 +272,10 @@ th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align
 /* Index and signals are plain text: weight marks the level, the words say what it is. */
 .score-chip, .badge { display: inline; font-size: 12.5px; line-height: 1.4; font-weight: 400; }
 .score-chip { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.contract-row td.col-signals .badge { display: block; white-space: nowrap; }
+.contract-row td.col-signals { min-width: 9em; max-width: 15em; }
+.contract-row td.col-signals .badge { white-space: nowrap; }
 .badge.not-counted, .badge.context, .badge.offset { color: var(--ink-3); }
-.level-none, .level-context, .level-offset, .level-unknown, .severity-low { color: var(--ink-3); }
+.level-none, .level-below, .level-context, .level-offset, .level-unknown, .severity-low { color: var(--ink-3); }
 .level-moderate, .severity-moderate { font-weight: 500; }
 .level-high, .severity-high, .level-extreme, .severity-extreme, .badge.official { font-weight: 650; }
 

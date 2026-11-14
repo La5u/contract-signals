@@ -341,7 +341,7 @@ Weighting by probability therefore slightly undercounts linked labels; it does n
 ## Note 2026-10-30 (evening): class per ruling by Dawid–Skene; DeepSeek reads every ruling (no rate of any check computed yet)
 
 Owner, 2026-10-30: replace the settling rules with graded evidence and have DeepSeek read every ruling (OpenCode Go;
-7,537 rulings, 6 workers, about 12 hours; `~/.local/share/contract-signals/france-deepseek-full.sh`, rerun to resume).
+7,537 rulings, 6 workers, about 12 hours; `tools/runs/france-deepseek-full.sh`, rerun to resume).
 The old rules were: Terra's reading wins; else a majority; else a single reading.
 
 The class of each ruling now comes from Dawid–Skene. EM estimates each reader's confusion matrix (true class → class
@@ -386,3 +386,18 @@ Expected rulings: A1 273, A2 66, A3 471, C 667. Expected labelled links: A1 41, 
 41, 107. The estimated prior that a named contract is in DECP is 0.25 if signed and 0.38 if not stated, so linking, not
 reading, now limits the family. The 351 tribunal judgments Luna read as X have no second reading. Of 703 rulings Luna
 read as X that Terra also read, Terra moved 3 (A1 2, A3 1), so at that rate those 351 hide about 1 or 2; they stay out.
+
+## Competition-authority (Autorité de la concurrence) collusion labels, tried 2026-11-14
+
+Source: the authority's open full-text export on data.gouv.fr ("Décisions publiées par l'Autorité de la concurrence
+depuis 1988", 6,715 publications). tools/extract-france-adlc-tenders.py had DeepSeek (via mistral) list the tenders each
+contentious decision finds rigged, for the 37 decisions from 2015 on that discuss public tenders at length (>= 10
+mentions): 168 tenders in 23 decisions (7 sanctions with no individually named tender, 6 no-sanction, 4 commitments).
+Only ~45 are dated 2015 or later or undated; of these, the 21-D-09 ones are private retailers' tenders, 24-D-06 private
+building sites, and most 23-D-08 ones call-offs under one CEA framework (no award notice of their own). Decisions come
+6–8 years after the tenders, so most named tenders predate BOAMP (March 2015) and DECP (2018/19).
+
+BOAMP award notices that match a named tender (buyer + object + date): 3 (two hospital patient-transport awards of 2015
+in decision 22-D-04, one waste lot of 2017 in 22-D-08). Not enough to change the French results (12 labelled BOAMP
+awards -> 15), so not added yet. Worth revisiting in a few years, when decisions reach the 2018+ tenders that DECP covers.
+Extraction output (with firm names) stays in ~/.cache/contract-signals/france-adlc/tenders/.

@@ -119,7 +119,8 @@ const KIND_SHORT = {
   'supplier-dependence': 'Dependence', 'few-bidders': 'Two bids', 'one-valid-bid': 'One valid bid', 'floor-hit': 'At floor', 'bid-pattern': 'Bid pattern',
 };
 // Table chips for clear checks that subtract points (evidence against).
-const KIND_AGAINST_SHORT = { 'kr-floor-gap': 'Near floor' };
+const KIND_AGAINST_SHORT = { 'kr-floor-gap': 'Near floor', 'kr-single-bid': 'Single bid', 'kr-price-increase': 'Price raised',
+  'kr-amendments': '3+ changes', 'kr-same-minute': 'Same minute', 'kr-restricted-competition': 'Restricted', 'kr-exact-floor': 'At floor' };
 // Where a kind matches a red flag in a framework auditors already use (docs/indicators.md).
 const KIND_REFERENCES = {
   'contract-amendments': 'StateWatch/Prozorro risk indicator ARI 1-1 (three or more contract amendments)',
@@ -145,7 +146,7 @@ const KIND_OF_CHECK = {
   'secop2-buyer-share': 'buyer-share', 'ua-direct-contract': 'direct-award', 'ro-buyer-share': 'buyer-share', 'ro-supplier-dependence': 'supplier-dependence',
   'kr-award-near-reserve': 'award-near-reserve', 'kr-supplier-dependence': 'supplier-dependence', 'kr-buyer-share': 'buyer-share',
   'kr-concentration': 'concentration', 'kr-restricted-competition': 'restricted-competition',
-  'kr-two-bids': 'few-bidders', 'kr-one-valid-bid': 'one-valid-bid', 'kr-exact-floor': 'floor-hit',
+  'kr-two-bids': 'few-bidders', 'kr-single-bid': 'single-offer', 'kr-one-valid-bid': 'one-valid-bid', 'kr-exact-floor': 'floor-hit',
   'kr-price-increase': 'amount-increase', 'kr-amendments': 'contract-amendments', 'kr-bid-gap': 'bid-pattern', 'kr-bid-dispersion': 'bid-pattern', 'kr-same-minute': 'bid-pattern',
   'kr-floor-gap': 'floor-gap',
   'short-bidding-period': 'short-bidding-period', 'late-publication': 'late-publication', 'notice-late-change': 'late-notice-change',
@@ -181,6 +182,7 @@ function scoreLevel(score, incomplete = false, signals = 0, weighted = signals) 
   if (score === 0 && signals) return { id: 'offset', label: 'Signals offset by evidence against' };
   if (score === 0) return incomplete ? { id: 'unknown', label: 'Partial data' } : { id: 'none', label: 'No signal triggered' };
   const m = indexMultiplier(score);
+  if (score < 0) return { id: 'below', label: 'Less frequent among proven cases' };
   if (m < 1.5) return { id: 'low', label: 'Slightly more frequent among proven cases' };
   if (m < 3) return { id: 'moderate', label: 'More frequent among proven cases' };
   if (m < 6) return { id: 'high', label: 'Much more frequent among proven cases' };
@@ -214,7 +216,7 @@ const EDITORIAL_MAX = 30;
 const MEASURED_CHECKS = new Set(['ua-single-offer', 'ua-direct-award', 'ua-direct-contract', 'ua-better-bid-disqualified',
   'ua-contract-amendments', 'ua-term-extension', 'ua-buyer-share', 'secop2-buyer-share', 'secop2-repeated-plurality',
   'kr-award-near-reserve', 'kr-supplier-dependence', 'kr-buyer-share', 'kr-concentration', 'kr-restricted-competition',
-  'kr-two-bids', 'kr-one-valid-bid', 'kr-bid-gap', 'kr-bid-dispersion', 'kr-same-minute', 'kr-floor-gap', 'kr-exact-floor',
+  'kr-two-bids', 'kr-single-bid', 'kr-one-valid-bid', 'kr-bid-gap', 'kr-bid-dispersion', 'kr-same-minute', 'kr-floor-gap', 'kr-exact-floor',
   'kr-price-increase', 'kr-amendments']);
 const MEASURED_CHECKS_BY_COUNTRY = { ROU: new Set(['ted-repeated-direct', 'ted-concentration', 'ro-buyer-share', 'ro-supplier-dependence']) };
 
@@ -235,22 +237,24 @@ const MEASURED_OVERRIDES = {
 // Points each labelled country measured for a kind of check, on its own labels. A country without its own
 // measurement borrows the lowest: where the countries disagree, the check is not known to carry over.
 // Kinds measured nowhere (late publication, long duration, low competition rate) are absent.
+// South Korea: the site's points (checks-national.js, empirical Bayes of 2026-11-11). Negative points stay in
+// their country: a borrowed value is never below 0.
 const MEASURED_KIND_POINTS = {
-  'single-offer': { UKR: 1, ROU: 0 },
+  'single-offer': { UKR: 1, ROU: 0, KOR: -5.9 },
   'direct-award': { UKR: 10, ROU: 0, COL: 0 },
   'repeated-single-offer': { ROU: 0 },
   'repeated-direct': { ROU: 0, COL: 0 },
-  'concentration': { KOR: 7.7, ROU: 0, COL: 0 },
-  'amount-increase': { UKR: 0, KOR: 0 },
-  'contract-amendments': { UKR: 4, KOR: 0 },
+  'concentration': { KOR: 4.1, ROU: 0, COL: 0 },
+  'amount-increase': { UKR: 0, KOR: -4.4 },
+  'contract-amendments': { UKR: 4, KOR: -4.4 },
   'term-extension': { UKR: 4, COL: 1.2 },
   'disqualified-better-bid': { UKR: 4, KOR: 0 },
-  'buyer-share': { UKR: 2.2, ROU: 2, COL: 4.7, KOR: 8.4 },
-  'supplier-dependence': { KOR: 9.2, COL: 0 },
+  'buyer-share': { UKR: 2.2, ROU: 2, COL: 4.7, KOR: 6.1 },
+  'supplier-dependence': { KOR: 9, COL: 0 },
 };
 const BORROWED_KIND_POINTS = Object.fromEntries(Object.entries(MEASURED_KIND_POINTS).map(([kind, byCountry]) => {
   const [from, points] = Object.entries(byCountry).reduce((low, x) => x[1] < low[1] ? x : low);
-  return [kind, { points, from, countries: Object.keys(byCountry) }];
+  return [kind, { points: Math.max(0, points), from, countries: Object.keys(byCountry) }];
 }));
 const COUNTRY_NAMES = { UKR: 'Ukraine', ROU: 'Romania', COL: 'Colombia', KOR: 'South Korea' };
 // Datasets whose records carry no country code.
@@ -273,16 +277,17 @@ function checkPoints(c, r) {
   }
   return { basis: 'context', points: 0, note: 'never measured on labelled cases: context, no weight' };
 }
-// South Korea's points are 10 x log2 of the shrunk ratio at the 25th percentile of buyer resamples (checks-national.js), so they sit
-// below 10 x log2 of the ratio each signal quotes.
-const KR_POINTS_NOTE = 'measured on South Korea’s labelled cases; points use a cautious bound (the ratio shrunk and taken at the 25th percentile of buyer resamples), so they are lower than the ratio quoted suggests';
+// South Korea's points are empirical Bayes (checks-national.js): 10 x log2 of the ratio each signal quotes.
+const KR_POINTS_NOTE = 'measured on South Korea’s labelled cases; each ratio is pulled toward the typical ratio of Korea’s checks by as much as it is uncertain';
 function pointsBasis(c, id) { return checkPoints(c, { id, weight: null }).basis; }
 const BASIS_NOTE = { measured: 'measured on labelled cases', borrowed: 'measured elsewhere', context: 'not measured: context, no weight', editorial: 'editorial, not measured' };
 // The index as a multiplier of how frequent such records are among proven cases; null when not assessed.
 function indexMultiplier(points) { return points == null ? null : 2 ** (points / 10); }
 function formatMultiplier(points) {
   const m = indexMultiplier(points);
-  return m == null ? 'Not assessed' : `×${m < 10 ? m.toFixed(1) : Math.round(m)}`;
+  if (m == null) return 'Not assessed';
+  // Below 1 (net evidence against): two decimals where one would round back up to ×1.0.
+  return `×${m < 1 && m.toFixed(1) === '1.0' ? m.toFixed(2) : m < 10 ? m.toFixed(1) : Math.round(m)}`;
 }
 function graduated(value, start, end, low, high) {
   return Math.round((low + (high - low) * Math.min(1, Math.max(0, (value - start) / (end - start)))) * 10) / 10;
@@ -423,7 +428,7 @@ function computeAssessment(c) {
   const base = browse ? { checks: [], excludedReason: 'Browse-only import: no jurisdiction or scoring eligibility has been established.' } : getAssessmentLocal(c);
   const checks = [...base.checks, ...(browse ? [] : [latePublicationCheck(c, base.excludedReason)]), ...getAdditionalIndicatorChecks(c, base.excludedReason)]
     .map(r => {
-      // Negative evidence (South Korea's FLOOR-GAP) and clear checks keep their own weights.
+      // Clear checks (including South Korea's FLOOR-GAP clear, negative) keep their own weights.
       if (r.status !== 'signal') return { ...r, basis: pointsBasis(c, r.id) };
       const p = checkPoints(c, r);
       const severity = indicatorSeverity(p.points);
@@ -435,7 +440,7 @@ function computeAssessment(c) {
     unknown: checks.filter(r => r.applicability === 'yes' && r.status === 'unknown').length,
     unknownApplicability: checks.filter(r => r.applicability === 'unknown').length,
     notApplicable: checks.filter(r => r.status === 'not-applicable').length,
-    signals: checks.filter(r => r.status === 'signal').length,
+    signals: checks.filter(r => r.status === 'signal' && !(r.weight < 0)).length,
     weighted: checks.filter(r => r.status === 'signal' && r.weight > 0).length };
 }
 
@@ -503,26 +508,49 @@ function supplierProceedingNote(x) {
   return `${x.wording} ${PROCEEDING_CAVEATS[x.stage]} ${PROCEEDING_SCOPE} Source: ${x.sourceLabel} (${x.publishedAt}); checked ${x.verifiedAt}.`;
 }
 function getIndicators(contract) {
-  return getAssessment(contract).checks.filter(r => r.status === 'signal').map(r => ({ ...r, kind: indicatorKind(r.id), kindLabel: INDICATOR_KINDS[indicatorKind(r.id)] || r.label }));
+  // Signals with negative points (South Korea) are evidence against, not indicators.
+  return getAssessment(contract).checks.filter(r => r.status === 'signal' && !(r.weight < 0)).map(r => ({ ...r, kind: indicatorKind(r.id), kindLabel: INDICATOR_KINDS[indicatorKind(r.id)] || r.label }));
+}
+// Checks with negative points (South Korea: a signal or a clear check), heaviest first; per family only the heaviest counts.
+function evidenceAgainst(contract) {
+  const seen = new Set();
+  return getAssessment(contract).checks.filter(r => (r.status === 'signal' || r.status === 'clear') && r.weight < 0)
+    .sort((a, b) => a.weight - b.weight).map(r => { const counts = !seen.has(r.family); seen.add(r.family); return { ...r, counts }; });
 }
 // One index from the checks' points (weightOf: a check's points under that index).
 function indexTotals(assessment, weightOf) {
   const families = { competition: 0, execution: 0, transparency: 0 };
   // Other families (South Korea: price, concentration) are added when a check names them.
-  for (const r of assessment.checks) if (r.status === 'signal') families[r.family] = Math.max(families[r.family] || 0, weightOf(r) || 0);
-  // A clear check with negative points (South Korea's FLOOR-GAP) subtracts from the total: it is the only price check
-  // when it is clear (K7 is then out of scope), so its family holds just the negative points. The index stays >= 0.
-  for (const r of assessment.checks) if (r.status === 'clear' && weightOf(r) < 0) families[r.family] = (families[r.family] || 0) + weightOf(r);
+  // Per family, the heaviest positive signal plus the heaviest negative points (South Korea: a signal or a clear check
+  // that is evidence against, such as a single bid or FLOOR-GAP clear). No floor (owner 2026-11-13): a negative total
+  // shows as a multiplier below 1, "less frequent among proven cases", never "low risk".
+  const up = {}, down = {};
+  for (const r of assessment.checks) {
+    const w = weightOf(r) || 0;
+    if (r.status === 'signal' && w >= 0) up[r.family] = Math.max(up[r.family] || 0, w);
+    if ((r.status === 'signal' || r.status === 'clear') && w < 0) down[r.family] = Math.min(down[r.family] || 0, w);
+  }
+  for (const f of new Set([...Object.keys(up), ...Object.keys(down)])) families[f] = Math.round(((up[f] || 0) + (down[f] || 0)) * 10) / 10;
   const total = Object.values(families).reduce((sum, v) => sum + v, 0);
   // No ceiling since 4.0: the points add up to the log2 of the multiplier.
-  const score = assessment.evaluated ? Math.round(Math.max(0, total) * 10) / 10 : null;
+  const score = assessment.evaluated ? Math.round(total * 10) / 10 : null;
   return { families, score };
+}
+// Families with checks on this record where none could run (unknown or not applicable). Owner
+// 2026-11-13: never show ×1.0 when checks did not run, e.g. a Korean private contract has no bid checks.
+function uncheckedFamilies(assessment) {
+  const ran = new Set(assessment.checks.filter(r => r.status === 'signal' || r.status === 'clear').map(r => r.family));
+  // Only families that can carry points here: a family of context checks (never measured, no weight) does not count.
+  return [...new Set(assessment.checks.filter(r => r.basis !== 'context').map(r => r.family))].filter(f => f && !ran.has(f));
 }
 function getScoreBreakdown(contract) {
   const assessment = getAssessment(contract);
   const { families, score } = indexTotals(assessment, r => r.weight);
-  return { ...families, families, score, multiplier: indexMultiplier(score), assessment };
+  const unchecked = uncheckedFamilies(assessment);
+  return { ...families, families, score, multiplier: indexMultiplier(score), assessment, unchecked, partlyChecked: score === 0 && unchecked.length > 0 };
 }
+// The index as shown: "Partly checked" instead of ×1.0 when nothing was found but some families could not be checked.
+function formatIndex(breakdown) { return breakdown.partlyChecked ? 'Partly checked' : formatMultiplier(breakdown.score); }
 function getVigilanceScore(contract) { return getScoreBreakdown(contract).score; }
 
 function getAmountEvolution(contract) {

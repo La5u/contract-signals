@@ -15,7 +15,7 @@ function pageSummaryForCopy(rows, { dataset, page, totalPages, totalResults }) {
     lines.push(`[${index + 1}] ${c.id}`, `Buyer: ${c.buyer}`, `Supplier: ${c.supplier || 'not specified'}${names.length ? ` (current register name: ${names.join('; ')})` : ''}`,
       `Subject: ${c.description}`, `Date (source field; see record for meaning): ${c.date || 'unknown'}`,
       `Declared amount: ${c.amount == null ? 'unknown' : c.amount === 0 ? 'declared 0 (likely undisclosed)' : `${c.amount} ${recordCurrency(c) || '(currency unknown)'}`} (not an audited payment)`,
-      `Index: ${formatMultiplier(score)} · Heuristic signals: ${signals.length ? signals.map(i => i.kindLabel).join('; ') : score == null ? 'not assessed' : 'none among assessed checks'}`,
+      `Index: ${formatIndex(getScoreBreakdown(c))} · Heuristic signals: ${signals.length ? signals.map(i => i.kindLabel).join('; ') : score == null ? 'not assessed' : 'none among assessed checks'}`,
       `Audit finding: ${c.officialFinding === true ? 'documented, separate from index' : 'not linked in this extract'} · Reported investigation: ${hasReportedInvestigation(c) ? 'reported at the time; current status unknown' : 'not linked in this extract'}`,
       `Record source: ${source || 'not available'}`);
     for (const link of verificationLinks(c)) if (link.url !== source && link.url !== safeSource(c.reportUrl)) lines.push(`Verify: ${link.label} · ${link.url}`);
@@ -174,7 +174,7 @@ function exportRecord(c) {
     description: c.description, cpv: c.cpv ?? null, sector: getSector(c).label, procedure: c.procedure ?? null,
     amount: c.amount ?? null, amountLow: c.verification?.amountRange?.[0] ?? c.amount ?? null, amountHigh: c.verification?.amountRange?.[1] ?? c.amount ?? null,
     amountVerification: c.verification?.status ?? null, currency: c.amount == null ? null : recordCurrency(c), offers: c.offers ?? null, durationMonths: c.durationMonths ?? null,
-    index: score, multiplier: score == null ? null : Math.round(indexMultiplier(score) * 100) / 100, indexStatus: score == null ? 'not assessed' : 'assessed', signals: getIndicators(c).map(i => i.kindLabel).join('; ') || null,
+    index: score, multiplier: score == null || getScoreBreakdown(c).partlyChecked ? null : Math.round(indexMultiplier(score) * 100) / 100, indexStatus: score == null ? 'not assessed' : getScoreBreakdown(c).partlyChecked ? 'partly checked' : 'assessed', signals: getIndicators(c).map(i => i.kindLabel).join('; ') || null,
     signalPoints: getIndicators(c).map(i => `${i.kindLabel}: ${i.weight} (${i.basis}${i.checkWeight !== i.weight && i.checkWeight != null ? `; check weight ${i.checkWeight} not used` : ''})`).join('; ') || null,
     context: contextLabels(c).map(l => l.short).join('; ') || null,
     officialFinding: c.officialFinding === true, investigationReported: hasReportedInvestigation(c), dataStatus: c.dataStatus,
@@ -425,15 +425,21 @@ function publicLinkEvidenceLabel(p) {
 
 // Keep dataset IDs as the unit of loading and URL state. Country is only navigation:
 // no combined country dataset, and no extra country parameter in shared links.
+const COUNTRY_CODES = { France: 'FR', Chile: 'CL', Colombia: 'CO', Czechia: 'CZ', Paraguay: 'PY', Portugal: 'PT', Romania: 'RO',
+  'United Kingdom': 'GB', 'South Korea': 'KR', Ukraine: 'UA' };
 function setupDatasetSelection(countrySelect, datasetSelect, onChange) {
   const options = [...datasetSelect.options];
   const remembered = new Map();
   const countries = [...new Set(options.map(option => option.dataset.country))];
+  // Compact menu: flag and ISO code (FR, KR…); the full name is the option's tooltip and accessible name.
+  const doc = countrySelect.ownerDocument;
   for (const country of countries) {
-    const option = countrySelect.ownerDocument.createElement('option');
+    const option = doc.createElement('option');
+    const code = COUNTRY_CODES[country] || country.slice(0, 2).toUpperCase();
     option.value = country;
-    const flag = options.find(item => item.dataset.country === country).textContent.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u)?.[0];
-    option.textContent = `${flag ? flag + ' ' : ''}${country}`;
+    option.title = country;
+    option.setAttribute('aria-label', country);
+    option.textContent = `${String.fromCodePoint(...[...code].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65))} ${code}`;
     countrySelect.append(option);
   }
   function sync() {
@@ -441,6 +447,7 @@ function setupDatasetSelection(countrySelect, datasetSelect, onChange) {
     if (!selected) return;
     const country = selected.dataset.country;
     countrySelect.value = country;
+    countrySelect.title = country;
     remembered.set(country, selected.value);
     // Reuse the option nodes: preserve their IDs, metadata and translated text.
     datasetSelect.replaceChildren(...options.filter(option => option.dataset.country === country));

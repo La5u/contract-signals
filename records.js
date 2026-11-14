@@ -454,7 +454,7 @@ function selectContracts(contracts, { country = '', dateFrom = '', dateTo = '', 
   const scores = new Map();
   const increases = new Map();
   const scoreFor = c => { if (!scores.has(c)) scores.set(c, getVigilanceScore(c)); return scores.get(c); };
-  // Priority (score 4.0): the extra stake, (multiplier - 1) x amount; 0 without a weighted signal.
+  // Priority (score 4.0): the extra stake, (multiplier - 1) x amount; 0 without a weighted signal, below 0 with net evidence against.
   const priorityFor = c => scoreFor(c) == null || !(c.amount > 0) ? null : (indexMultiplier(scoreFor(c)) - 1) * c.amount;
   const increaseFor = c => {
     if (!increases.has(c)) { const change = getAmountEvolution(c); increases.set(c, change.status === 'available' ? change.percentage : null); }
@@ -518,6 +518,6 @@ function selectContracts(contracts, { country = '', dateFrom = '', dateTo = '', 
     if (field === 'sector' && av === 'Sector not specified' && bv !== av) return 1;
     if (field === 'sector' && bv === 'Sector not specified' && av !== bv) return -1;
     const comparison = typeof av === 'string' ? collator.compare(av, bv) : av === bv ? 0 : av > bv ? 1 : -1;
-    return comparison * direction || ((scoreFor(b) ?? -1) - (scoreFor(a) ?? -1)) || (strengthFor(b)[0] - strengthFor(a)[0]) || (strengthFor(b)[1] - strengthFor(a)[1]) || collator.compare(a.id, b.id);
+    return comparison * direction || ((scoreFor(b) ?? -Infinity) - (scoreFor(a) ?? -Infinity)) || (strengthFor(b)[0] - strengthFor(a)[0]) || (strengthFor(b)[1] - strengthFor(a)[1]) || collator.compare(a.id, b.id);
   });
 }

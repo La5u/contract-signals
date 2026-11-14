@@ -108,6 +108,7 @@ class Fetcher:
         self.state_path = self.dir / 'state.json'
         self.state = json.loads(self.state_path.read_text()) if self.state_path.exists() else {'requests': prior, 'throttled': 0}
         self.start = self.state['requests']
+        # Kept empty for callers that still clear it: no caller reads it, and holding every body cost GBs (2026-11-13).
         self.responses = {}
 
     @property
@@ -153,7 +154,6 @@ class Fetcher:
         """Response dict, or None when the URL is not cached and the network is disabled."""
         hit = self._read(url)
         if hit is not None:
-            self.responses[url] = hit
             return hit
         if not self.network:
             return None
@@ -196,7 +196,6 @@ class Fetcher:
             (self.dir / (k + '.gz')).write_bytes(gzip.compress(body, mtime=0))
         (self.dir / (k + '.meta.json')).write_text(json.dumps(meta))
         resp = {**meta, 'body': body, 'cached': False}
-        self.responses[url] = resp
         return resp
 
 

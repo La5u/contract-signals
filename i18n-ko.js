@@ -543,7 +543,8 @@ window.I18N_DICTS.ko = {
   "Explore published procurement records.": "공개된 조달 레코드를 살펴보세요.",
   "Skip to results": "결과로 바로 이동",
   "How to read · Method": "읽는 방법 · 방법론",
-  "Theme:": "테마:",
+  "Theme": "테마",
+  "Colour theme": "색상 테마",
   "Auto": "자동",
   "Light": "밝게",
   "Dark": "어둡게",
@@ -863,6 +864,9 @@ window.I18N_DICTS.ko = {
   "Dependence": "의존",
   "At floor": "낙찰하한율과 일치",
   "Near floor": "낙찰하한율에 근접",
+  "Price raised": "계약금액 증액",
+  "3+ changes": "3회 이상 변경",
+  "Same minute": "같은 분 투찰",
   "The tender’s bid opening (개찰결과) was not found: not assessable.": "입찰의 개찰결과를 찾을 수 없어 평가 불가.",
   "Large gap between the two lowest bids": "최저가 유효 투찰 두 건 사이의 큰 차이",
   "The gap between the two lowest valid bids is within the usual range.": "최저가 유효 투찰 두 건 사이의 차이가 통상적인 범위에 있습니다.",
@@ -887,6 +891,8 @@ window.I18N_DICTS.ko = {
   "Priority sorts by (multiplier − 1) × amount, the extra stake: a large contract with a signal comes before a small one with the same signal. Amounts are compared only within one currency.": "우선순위는 추가 금액인 (배수 − 1) × 금액을 기준으로 정렬합니다. 같은 신호가 있다면 큰 계약이 작은 계약보다 먼저 표시됩니다. 금액은 같은 통화 내에서만 비교합니다.",
   "×1.0 · no threshold crossed in evaluated checks": "×1.0 · 평가한 점검 항목에서 기준을 초과하지 않음",
   "×1.0 · signals without measured weight": "×1.0 · 측정된 가중치가 없는 신호",
+  "below ×1.0 · less frequent among proven cases, not low risk": "×1.0 미만 · 입증된 사례에서 덜 자주 나타남, 낮은 위험이라는 뜻은 아님",
+  "Partly checked · nothing found, but some checks could not run": "일부만 점검 · 발견된 것은 없으나 일부 점검을 할 수 없었음",
   "×1.0 · signals offset by evidence against": "×1.0 · 반대 근거로 상쇄된 신호",
   "below ×1.5": "×1.5 미만",
   "×1.5–3": "×1.5–3",
@@ -899,6 +905,8 @@ window.I18N_DICTS.ko = {
   "Priority · extra stake first": "우선순위 · 추가 금액이 큰 순",
   "How much more frequent records with these signals are among proven cases than among the same buyers’ other contracts; not a probability": "이러한 신호가 있는 레코드가 동일 발주기관의 다른 계약보다 입증된 사례에서 얼마나 더 자주 나타나는지 나타냅니다; 확률이 아닙니다",
   "Signals without measured weight": "측정된 가중치가 없는 신호",
+  "Evidence against, not added: a heavier one of its family already counts.": "반대 근거, 추가되지 않음: 같은 계열의 더 큰 반대 근거가 이미 반영됨.",
+  "Less frequent among proven cases": "입증된 사례에서 덜 자주 나타남",
   "Slightly more frequent among proven cases": "입증된 사례에서 약간 더 자주 나타남",
   "More frequent among proven cases": "입증된 사례에서 더 자주 나타남",
   "Much more frequent among proven cases": "입증된 사례에서 훨씬 더 자주 나타남",
@@ -911,11 +919,19 @@ window.I18N_DICTS.ko = {
   "The bid opening (개찰결과) was not found or does not say which bids were valid: not assessable.": "개찰결과를 찾을 수 없거나 유효한 투찰이 무엇인지 표시되지 않아 평가 불가.",
   "Winning bid exactly at the lower award limit": "낙찰 투찰률이 낙찰하한율과 정확히 일치",
   "The winning bid is not at the lower award limit.": "낙찰 투찰률이 낙찰하한율과 일치하지 않습니다.",
-  "The winning bid is within 1.01 percentage points of the tender’s lower award limit (낙찰하한율), where competitive bids cluster. Rigged tenders were rarely this close to the floor, so this lowers the index by 11 points.": "낙찰 투찰률이 해당 입찰의 낙찰하한율 (낙찰하한율)에서 1.01 %포인트 이내에 있으며, 이 구간에는 경쟁적인 투찰이 집중됩니다. 담합 입찰에서는 하한율에 이처럼 근접한 경우가 드물었으므로 지수를 11점 낮춥니다.",
+  "The winning bid is within 1.01 percentage points of the tender’s lower award limit (낙찰하한율), where competitive bids cluster. Rigged tenders were rarely this close to the floor, so this lowers the index by 5.8 points.": "낙찰 투찰률이 해당 입찰의 낙찰하한율 (낙찰하한율)에서 1.01 %포인트 이내에 있으며, 이 구간에는 경쟁적인 투찰이 집중됩니다. 담합 입찰에서는 하한율에 이처럼 근접한 경우가 드물었으므로 지수를 5.8점 낮춥니다.",
   "Few bids (exactly two)": "적은 투찰 수 (정확히 2건)",
   "Two bids": "투찰 2건",
   "One valid bid": "유효 투찰 1건",
   "At award floor": "낙찰하한율과 일치",
+  "Contract price increased": "계약금액 증액",
+  "No price increase in the two years after signing.": "계약 체결 후 2년 동안 증액이 없었습니다.",
+  "A long-term contract (장기계속, yearly tranches), or signed less than two years ago with no increase so far: not assessable.": "장기계속계약 (장기계속, 연차별 계약)이거나 체결 후 2년이 지나지 않았고 아직 증액이 없습니다: 평가할 수 없습니다.",
+  "Three or more contract changes": "계약 변경 3회 이상",
+  "Fewer than three changes in the two years after signing.": "계약 체결 후 2년 동안 변경이 3회 미만입니다.",
+  "A long-term contract (장기계속, yearly tranches), or signed less than two years ago with fewer than three changes so far: not assessable.": "장기계속계약 (장기계속, 연차별 계약)이거나 체결 후 2년이 지나지 않았고 아직 변경이 3회 미만입니다: 평가할 수 없습니다.",
+  "Single bid": "단독 투찰",
+  "Two or more bids were opened.": "투찰 2건 이상이 개찰되었습니다.",
   "Open APIs shown on this site": "이 사이트에 표시되는 공공데이터 Open API",
   "Open APIs used in the research behind the indicators": "지표 연구에 활용하는 공공데이터 Open API",
   "Contracts, change orders and every bidder's offer: the table, offers, bid ratios and award floors": "계약, 변경계약, 모든 투찰업체의 투찰 내역: 목록, 투찰 수, 투찰률, 낙찰하한율",
@@ -953,7 +969,9 @@ window.I18N_DICTS.ko = {
   "concentration": "집중도",
   "price": "가격",
   "all contracting institutions — contracts · KONEPS": "전체 발주기관 — 계약 · 나라장터(KONEPS)",
-  "Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.": "날짜 범위는 시작일과 종료일을 포함하며, 공통 계약 체결일이 아니라 각 출처가 표시하는 레코드 날짜를 기준으로 합니다. 날짜를 알 수 없는 레코드는 날짜 범위가 설정되면 표시되지 않습니다. 수록 범위는 공개된 시점의 데이터로 한정됩니다."
+  "Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.": "날짜 범위는 시작일과 종료일을 포함하며, 공통 계약 체결일이 아니라 각 출처가 표시하는 레코드 날짜를 기준으로 합니다. 날짜를 알 수 없는 레코드는 날짜 범위가 설정되면 표시되지 않습니다. 수록 범위는 공개된 시점의 데이터로 한정됩니다.",
+  "Partly checked": "일부만 점검",
+  "Index not shown: some checks could not run on this record.": "지수 미표시: 이 기록에는 일부 점검을 적용할 수 없었습니다."
  },
  "patterns": [
   [
@@ -1685,8 +1703,16 @@ window.I18N_DICTS.ko = {
    "{a}: 이러한 레코드가 동일 발주기관의 다른 계약보다 입증된 사례에서 얼마나 더 자주 나타나는지 나타냅니다. 확률이 아닙니다."
   ],
   [
-   "Evidence against: {a} points subtracted from the index. {b}",
-   "반대 근거: 지수에서 {a}점 차감. {b}"
+   "Evidence against: {a} points ({b}). Open the row for details.",
+   "반대 근거: {a}점 ({b}). 자세한 내용은 행을 여세요."
+  ],
+  [
+   "{a}: {b} points ({c}). Open the row for details.",
+   "{a}: {b}점 ({c}). 자세한 내용은 행을 여세요."
+  ],
+  [
+   "{a}: {b} points ({c}). Not added: a heavier signal of its family already counts.",
+   "{a}: {b}점 ({c}). 추가되지 않음: 같은 계열의 더 큰 신호가 이미 반영됨."
   ],
   [
    "Against: {a}",
@@ -1733,36 +1759,64 @@ window.I18N_DICTS.ko = {
    "전체 계약 {b}건 중 점수가 가장 높은 {a}건; 기관을 선택하면 해당 기관의 모든 계약을 볼 수 있습니다."
   ],
   [
-   "Exactly two bids were opened in this tender (개찰결과). Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type and period. Specialised or small markets often draw few bidders lawfully.",
-   "이 입찰 (개찰결과)에서 투찰이 정확히 2건 개찰되었습니다. 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 전문 시장이나 작은 시장에서는 적법하게 투찰업체가 적은 경우가 많습니다."
+   "Exactly two bids were opened in this tender (개찰결과). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Specialised or small markets often draw few bidders lawfully.",
+   "이 입찰 (개찰결과)에서 투찰이 정확히 2건 개찰되었습니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 전문 시장이나 작은 시장에서는 적법하게 투찰업체가 적은 경우가 많습니다."
   ],
   [
-   "Two or more bids were opened but only one was valid (the others rejected or invalid), as when cover bids are entered to be thrown out. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type and period. Bids are also rejected for honest mistakes.",
-   "투찰 2건 이상이 개찰되었지만 유효한 투찰은 1건뿐이었습니다 (나머지는 거부되거나 무효). 이는 탈락을 목적으로 들러리 투찰을 제출하는 경우에도 나타납니다. 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 선의의 실수로 투찰이 거부되기도 합니다."
+   "Two or more bids were opened but only one was valid (the others rejected or invalid), as when cover bids are entered to be thrown out. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Bids are also rejected for honest mistakes.",
+   "투찰 2건 이상이 개찰되었지만 유효한 투찰은 1건뿐이었습니다 (나머지는 거부되거나 무효). 이는 탈락을 목적으로 들러리 투찰을 제출하는 경우에도 나타납니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 선의의 실수로 투찰이 거부되기도 합니다."
   ],
   [
-   "The winning bid is at least 1.01 percentage points (of the reserve price) above the tender’s lower award limit (낙찰하한율), where Korean bids usually cluster. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). A bidder may also simply price higher.",
-   "낙찰 투찰률이 해당 입찰의 낙찰하한율 (낙찰하한율)보다 예정가격 대비 1.01 %포인트 이상 높습니다. 한국에서는 통상 투찰이 낙찰하한율 부근에 집중됩니다. 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액, 업종, 기간 및 투찰 수 관련 결과 (정확히 2건 투찰, 최저가 투찰 두 건 사이의 큰 차이)는 동일하게 비교했습니다. 투찰업체가 단순히 더 높은 가격을 제시했을 수도 있습니다."
+   "The winning bid is at least 1.01 percentage points (of the reserve price) above the tender’s lower award limit (낙찰하한율), where Korean bids usually cluster. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). A bidder may also simply price higher.",
+   "낙찰 투찰률이 해당 입찰의 낙찰하한율 (낙찰하한율)보다 예정가격 대비 1.01 %포인트 이상 높습니다. 한국에서는 통상 투찰이 낙찰하한율 부근에 집중됩니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종, 기간 및 투찰 수 관련 결과 (정확히 2건 투찰, 최저가 투찰 두 건 사이의 큰 차이)는 동일하게 비교했습니다. 투찰업체가 단순히 더 높은 가격을 제시했을 수도 있습니다."
   ],
   [
-   "The contract amount is between 92.2 % and 100 % of the reserve price (예정가격). Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). Lawful awards also come close to the reserve price.",
-   "계약금액이 예정가격 (예정가격)의 92.2 % 이상 100 % 이하입니다. 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액, 업종, 기간 및 투찰 수 관련 결과 (정확히 2건 투찰, 최저가 투찰 두 건 사이의 큰 차이)는 동일하게 비교했습니다. 적법한 낙찰도 예정가격에 근접할 수 있습니다."
+   "The contract amount is between 92.2 % and 100 % of the reserve price (예정가격). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). Lawful awards also come close to the reserve price.",
+   "계약금액이 예정가격 (예정가격)의 92.2 % 이상 100 % 이하입니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종, 기간 및 투찰 수 관련 결과 (정확히 2건 투찰, 최저가 투찰 두 건 사이의 큰 차이)는 동일하게 비교했습니다. 적법한 낙찰도 예정가격에 근접할 수 있습니다."
   ],
   [
-   "The gap between the two lowest valid bids is large against the spread of the other valid bids (above the 90th percentile for this business type and year), the pattern cover bids placed above an agreed winner leave. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type and period. It also arises by chance.",
-   "최저가 유효 투찰 두 건 사이의 차이가 다른 유효 투찰의 분포에 비해 큽니다 (해당 업종과 연도의 90백분위 초과). 이는 사전에 정한 낙찰자보다 높은 가격으로 들러리 투찰을 제출할 때 나타나는 양상입니다. 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 우연히 나타날 수도 있습니다."
+   "The gap between the two lowest valid bids is large against the spread of the other valid bids (above the 90th percentile for this business type and year), the pattern cover bids placed above an agreed winner leave. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. It also arises by chance.",
+   "최저가 유효 투찰 두 건 사이의 차이가 다른 유효 투찰의 분포에 비해 큽니다 (해당 업종과 연도의 90백분위 초과). 이는 사전에 정한 낙찰자보다 높은 가격으로 들러리 투찰을 제출할 때 나타나는 양상입니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 우연히 나타날 수도 있습니다."
   ],
   [
-   "This supplier’s contracts make up at least 25 % of the contracting office’s contract amount for the signing year. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value. A sole specialist supplier is often lawful.",
-   "이 계약상대자의 계약이 계약 체결 연도에 해당 계약기관의 계약금액 중 25 % 이상을 차지합니다. 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액은 동일하게 비교했습니다. 전문 공급업체 한 곳과의 계약은 적법한 경우가 많습니다."
+   "This supplier’s contracts make up at least 25 % of the contracting office’s contract amount for the signing year. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value. A sole specialist supplier is often lawful.",
+   "이 계약상대자의 계약이 계약 체결 연도에 해당 계약기관의 계약금액 중 25 % 이상을 차지합니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액은 동일하게 비교했습니다. 전문 공급업체 한 곳과의 계약은 적법한 경우가 많습니다."
   ],
   [
-   "This contract alone is at least 5 % of the contracting office’s contract amount for its signing year. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value. Large purchases are often lawful.",
-   "이 계약 하나가 계약 체결 연도에 해당 계약기관의 계약금액 중 5 % 이상을 차지합니다. 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액은 동일하게 비교했습니다. 대규모 구매는 적법한 경우가 많습니다."
+   "This contract alone is at least 5 % of the contracting office’s contract amount for its signing year. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value. Large purchases are often lawful.",
+   "이 계약 하나가 계약 체결 연도에 해당 계약기관의 계약금액 중 5 % 이상을 차지합니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액은 동일하게 비교했습니다. 대규모 구매는 적법한 경우가 많습니다."
   ],
   [
-   "This supplier won at least 60 % of the contracting office’s contracts of this business type in the signing year (10 or more contracts). Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value.",
-   "이 계약상대자가 계약 체결 연도에 해당 계약기관의 이 업종 계약 중 60 % 이상을 낙찰받았습니다 (계약 10건 이상). 공정거래위원회가 담합으로 판단한 입찰과 부패 유죄 판결에 연관된 계약에서는 동일 계약기관의 다른 계약보다 이 경우가 {a}배 자주 나타났으며, 계약금액은 동일하게 비교했습니다."
+   "This supplier won at least 60 % of the contracting office’s contracts of this business type in the signing year (10 or more contracts). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value.",
+   "이 계약상대자가 계약 체결 연도에 해당 계약기관의 이 업종 계약 중 60 % 이상을 낙찰받았습니다 (계약 10건 이상). 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액은 동일하게 비교했습니다."
+  ],
+  [
+   "The winning bid is within 0.01 percentage points of the tender’s lower award limit (낙찰하한율), as when the winner knows the reserve price in advance. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). Many bidders aim at the floor, and some land on it by chance.",
+   "낙찰 투찰률이 해당 입찰의 낙찰하한율 (낙찰하한율)과 0.01 %포인트 이내로 일치합니다. 낙찰자가 예정가격을 미리 아는 경우에 나타나는 양상입니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종, 기간 및 투찰 수 관련 결과 (정확히 2건 투찰, 최저가 투찰 두 건 사이의 큰 차이)는 동일하게 비교했습니다. 많은 투찰업체가 하한을 노리며, 우연히 일치하는 경우도 있습니다."
+  ],
+  [
+   "Awarded by restricted (제한경쟁) or nominated (지명경쟁) competition, which limits who may bid. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Restrictions are often lawful (region, licence, performance record).",
+   "제한경쟁 (제한경쟁) 또는 지명경쟁 (지명경쟁)으로 낙찰되어 입찰 참가자가 제한되었습니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 제한은 적법한 경우가 많습니다 (지역, 면허, 실적)."
+  ],
+  [
+   "A later version of the contract raised its amount (within two years of signing). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Prices also rise lawfully with added work or indexation.",
+   "계약 체결 후 2년 이내의 변경 계약에서 계약금액이 증액되었습니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 추가 공사나 물가 변동으로 적법하게 증액되기도 합니다."
+  ],
+  [
+   "The contract was changed three or more times within two years of signing. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Long works are often amended lawfully.",
+   "계약 체결 후 2년 이내에 계약이 3회 이상 변경되었습니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 장기 공사는 적법하게 변경되는 경우가 많습니다."
+  ],
+  [
+   "At least two bids in this tender (2 to 20 bids) were submitted in the same minute, as when one party enters several bids. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Bids also bunch lawfully before a deadline.",
+   "이 입찰 (투찰 2~20건)에서 투찰 2건 이상이 같은 분에 제출되었습니다. 한 당사자가 여러 투찰을 제출하는 경우에 나타나는 양상입니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 마감 직전에는 적법하게 투찰이 몰리기도 합니다."
+  ],
+  [
+   "The valid bids are unusually close to one another (coefficient of variation below the 10th percentile for this business type and year). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Korean bids cluster near the lower award limit by design, so this is a weak signal.",
+   "유효 투찰 금액이 이례적으로 서로 가깝습니다 (변동계수가 해당 업종과 연도의 10백분위 미만). 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 한국에서는 제도상 투찰이 낙찰하한율 부근에 몰리므로 약한 신호입니다."
+  ],
+  [
+   "Only one bid was opened in this tender (개찰결과). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Rigging needs cover bids, so lone bids were rarely rigged; a lone bid can still mean competitors were kept out.",
+   "이 입찰 (개찰결과)에서 투찰이 1건만 개찰되었습니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액, 업종 및 기간은 동일하게 비교했습니다. 담합에는 들러리 투찰이 필요하므로 단독 투찰은 담합인 경우가 드물었습니다. 다만 단독 투찰은 경쟁자가 배제되었음을 뜻할 수도 있습니다."
   ],
   [
    "{a} versions in all",
@@ -1791,6 +1845,14 @@ window.I18N_DICTS.ko = {
   [
    "Contract {a} · Buyer {b} · KR-BRN {c}",
    "계약 {a} · 발주기관 {b} · 사업자등록번호 {c}"
+  ],
+  [
+   "Nothing found in the checks that could run; no {a} check could run on this record, so no index is shown.",
+   "적용 가능한 점검에서는 발견된 것이 없습니다. 이 기록에는 {a} 점검을 적용할 수 없어 지수를 표시하지 않습니다."
+  ],
+  [
+   "No index shown: nothing found in the checks that ran, but no {a} check could run on this record.",
+   "지수 미표시: 수행된 점검에서는 발견된 것이 없지만, 이 기록에는 {a} 점검을 적용할 수 없었습니다."
   ]
  ]
 };

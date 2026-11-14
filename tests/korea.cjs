@@ -26,16 +26,17 @@ assert.match(person.dateNote, /first change in the data/);
 assert.equal(person.notes, 'Requesting institution (수요기관): 서울특별시 강남구 보건소. Joint contract (공동계약).');
 const prepared = run('prepareContracts', rows);
 // G3, N4, K5, K6, K7 and B2 signal, G4 and B4 unknown, B5 clear, B12 clear (win near the stated floor); BC2-C11 are
-// missing (a file built before 2026-11-02), so unknown. One index (2026-11-03): concentration N4 10.3 (G3 7 in the
-// same family), price B12 -11 -> 0 (floored).
+// missing (a file built before 2026-11-02), so unknown. Empirical-Bayes points (2026-11-11): concentration N4 9 (G3 6.1
+// in the same family), price B12 clear -5.8, competition K5 signal -0.8 (evidence against): 9 - 5.8 - 0.8 = 2.4.
 const checks = run('computeAssessment', prepared[0]).checks;
 const by = Object.fromEntries(checks.map(r => [r.id, r]));
 const bd = run('getScoreBreakdown', prepared[0]);
-assert.equal(bd.score, 0); assert.equal(bd.indices, undefined);
-assert.deepEqual(['kr-supplier-dependence', 'kr-buyer-share', 'kr-floor-gap'].map(id => by[id].weight), [10.3, 7, -11]);
+assert.equal(bd.score, 2.4); assert.equal(bd.indices, undefined);
+assert.deepEqual(['kr-supplier-dependence', 'kr-buyer-share', 'kr-floor-gap'].map(id => by[id].weight), [9, 6.1, -5.8]);
 assert.deepEqual(['kr-two-bids', 'kr-concentration', 'kr-bid-gap', 'kr-floor-gap', 'kr-award-near-reserve'].map(id => by[id].status), ['unknown', 'unknown', 'clear', 'clear', 'not-applicable']);
-assert.ok(!by['kr-exact-floor'], 'B8 has no points since the indices merged');
-assert.ok(!by['kr-restricted-competition'], 'checks without points are not shown');
+assert.equal(by['kr-restricted-competition'].weight, -0.8, 'a negative signal is shown and counts against');
+assert.equal(run('getIndicators', prepared[0]).filter(r => r.id === 'kr-restricted-competition').length, 0, 'evidence against is not an indicator');
+assert.equal(by['kr-exact-floor'].status, 'unknown');
 assert.equal(by['kr-award-near-reserve'].weight, null);
 assert.deepEqual(['kr-two-bids', 'kr-supplier-dependence', 'kr-floor-gap'].map(id => by[id].family), ['competition', 'concentration', 'price']);
 assert.ok(checks.filter(r => r.id.startsWith('kr-')).every(r => r.basis === 'measured'));
@@ -43,7 +44,7 @@ for (const id of Object.keys(by).filter(id => id.startsWith('kr-'))) assert.ok(r
 // FLOOR-GAP has its own kind, so its chip and filter do not read "near reserve price" (review 2026-10-29).
 assert.equal(run('indicatorKind', 'kr-floor-gap'), 'floor-gap');
 assert.notEqual(run('indicatorKind', 'kr-floor-gap'), run('indicatorKind', 'kr-award-near-reserve'));
-assert.match(run('checkPoints', prepared[0], by['kr-supplier-dependence']).note, /cautious bound/);
+assert.match(run('checkPoints', prepared[0], by['kr-supplier-dependence']).note, /pulled toward/);
 // The business type stands in for the sector; the bid count fills Offers once the shards carry it.
 assert.deepEqual(JSON.parse(JSON.stringify(run('getSector', prepared[0]))), { code: 'kr-services', label: 'Services (용역)' });
 assert.equal(prepared[0].offers, null, 'shards built before the bids column: no offer count');
@@ -54,14 +55,21 @@ const withLetters = (letters, i = 0) => run('prepareContracts', run('koreaRecord
   ['3220000', '서울특별시 강남구', '지방자치단체', 1, 0]))[i];
 const base = 'csuuuccsucccccsscsuucuc';
 const rig = letters => run('getVigilanceScore', withLetters(letters));
-assert.equal(rig(base + 'ss' + 'suuu'), 28.6, 'two bids 11.7 + win well above the floor 6.6 + N4 10.3; K7 out of scope');
-assert.equal(rig(base + 'su' + 'suuu'), 25, 'no stated floor: K7 3 scores the price');
-assert.equal(rig(base + 'cu' + 'suuu'), 22, 'no floor, below 92.2 %: no price points');
-assert.equal(run('getVigilanceScore', withLetters('c'.repeat(23) + 'cc')), 0, 'negative points alone: the index is floored at 0');
-// B5 alone (6.6) offset by B12 (-11): index 0, yet a signal, labelled as offset rather than "no signal".
+assert.equal(rig(base + 'ss' + 'suuu'), 24, 'two bids 9.4 - restricted 0.8 + win well above the floor 6.4 + N4 9; K7 out of scope');
+assert.equal(rig(base + 'su' + 'suuu'), 21.7, 'no stated floor: K7 4.1 scores the price');
+assert.equal(rig(base + 'cu' + 'suuu'), 17.6, 'no floor, below 92.2 %: no price points');
+// Per family only the heaviest negative counts: single bid -5.9 with restricted competition -0.8 gives -5.9.
+const single = withLetters('c'.repeat(14) + 's' + 'c' + 's' + 'c'.repeat(6) + 'cs' + 'cuuu');
+assert.deepEqual({ ...run('getScoreBreakdown', single).families }, { competition: -5.9, execution: 0, transparency: 0, price: 6.4 });
+assert.equal(run('evidenceAgainst', single).filter(r => r.counts).length, 1);
+assert.equal(run('getVigilanceScore', withLetters('c'.repeat(23) + 'cc')), -5.8, 'negative points alone: no floor since 2026-11-13');
+assert.equal(run('scoreLevel', -5.8).label, 'Less frequent among proven cases');
+// B5 (5.2) with B12 (-5.8): net -0.6, shown below 1 with two decimals rather than a rounded ×1.0.
 const offset = withLetters('c'.repeat(20) + 's' + 'cc' + 'cc');
-assert.equal(run('getVigilanceScore', offset), 0);
+assert.equal(run('getVigilanceScore', offset), -0.6);
+assert.equal(run('formatMultiplier', -0.6), '×0.96');
 assert.equal(run('getIndicators', offset).length, 1);
+// An exact 0 with a signal is still labelled as offset rather than "no signal".
 assert.equal(run('scoreLevel', 0, false, run('getScoreBreakdown', offset).assessment.signals).label, 'Signals offset by evidence against');
 assert.equal(run('getVigilanceScore', withLetters(base)), null, 'a row from a build without the price slot is not assessed');
 assert.equal(run('getVigilanceScore', prepared[1]), null, 'a row without computed checks is not assessed');

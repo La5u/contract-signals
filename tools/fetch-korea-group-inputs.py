@@ -3,89 +3,64 @@
 
   picks   --notices FILE ("notice<TAB>ord" lines): every bidder's two 복수예비가격 picks of each opening
           (낙찰정보서비스 getOpengResultListInfoOpengCompt, one call per opening) -> group/picks.jsonl
-          (notice, ord, clsfc, rbid, bizno, rank, picks); firm and CEO names are dropped.
+          (notice, ord, clsfc, rbid, bizno, rank, picks, and every raw field: firm and CEO names kept as links).
   firms   --biznos FILE (one business number per line): KONEPS firm registry (사용자정보서비스
-          getPrcrmntCorpBasicInfo02) -> group/firms.jsonl (bizno, telephone, fax, address, registration dates);
-          the CEO name is dropped; firms not found are recorded as such.
+          getPrcrmntCorpBasicInfo02) -> group/firms.jsonl (every registry field, plus short names: bizno, telephone, fax, address, registration dates, CEO name);
+          firms not found are recorded as such.
+  registry --start --end (registration months, end inclusive): the whole firm registry by registration date
+          (getPrcrmntCorpBasicInfo02, inqryDiv=1, one window per month, from 1980) -> group/registry/registry.jsonl,
+          every row with every field as returned (CEO, telephone, fax, address: links) plus the window `month`.
+          group/registry/done.txt lists finished months.
+  changes --notices FILE ("notice<TAB>ord[<TAB>Kind,Kind]" lines): notice change history (BidPublicInfoService02
+          getBidPblancListInfoChgHstry{kind}02, inqryDiv=2 by notice, every order), the listed kinds first, then the
+          others until one has records -> group/changes/changes.jsonl (every field as returned, plus `notice` and
+          `kind`; bidder-entry items, 사업자등록번호^…, included); a notice with none in any kind is recorded
+          as such (foreign supply has no such operation: notices known only as foreign are recorded as unsupported). group/changes/done.txt lists finished notices.
   joint   --start --end (contract dates, end exclusive): contracts with two or more members (계약정보서비스
           getCntrctInfoList{Thng,Servc,Cnstwk,Frgcpt}, by day) -> group/joint/joint.jsonl (kind, contract, date, notice,
           members as [bizno, share]); group/joint/done.tsv records every finished kind-day, joint contracts or not.
+  contracts --start --end: the same daily lists, every row with every field as returned (start, completion dates,
+          periods, change dates, officers' names and contacts, CEO names in corpList: useful as links)
+          -> korea/contract-info/<kind>/<year>/<day>.jsonl.gz, one file per kind-day (empty days included),
+          written whole so a stop loses nothing; contract-info/done.tsv as for joint.
+  lines   --start --end: goods contract lines (getCntrctInfoListThngDetail: item, quantity, unit price), the same way
+          -> korea/contract-lines/Thng/<year>/<day>.jsonl.gz, done in contract-lines/done.tsv.
 
-Private cache ~/.cache/contract-signals/korea/group (raw replies are not kept). Each stage resumes from its done file
+Private cache ~/.cache/contract-signals/korea/group (raw replies are not kept, except by `contracts`). Each stage resumes from its done file
 and stops on the server's quota reply (LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR) or after --max-calls; rerun
 the next day. The key is read from ~/.config/contract-signals/data-go-kr.key and never written anywhere.
 """
 import argparse
+import gzip
 import json
 import os
 import re
 import sys
 import threading
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from korea_api import Client as ApiClient, CallLimit, DailyQuota, Quota, KEY_FILE, API, ROWS, QUOTA  # noqa: E402
 
-KEY_FILE = Path.home() / '.config/contract-signals/data-go-kr.key'
 CACHE = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'contract-signals/korea/group'
-API = 'https://apis.data.go.kr/1230000/'
 PICKS = 'as/ScsbidInfoService/getOpengResultListInfoOpengCompt'
 FIRMS = 'ao/UsrInfoService02/getPrcrmntCorpBasicInfo02'
 JOINT = 'ao/CntrctInfoService/getCntrctInfoList'
+CHANGES = 'ad/BidPublicInfoService02/getBidPblancListInfoChgHstry{}02'
+CHANGE_KINDS = ('Cnstwk', 'Thng', 'Servc')   # no Frgcpt operation
 KINDS = ('Thng', 'Servc', 'Cnstwk', 'Frgcpt')
-ROWS = 999
-QUOTA = 'LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR'
 
 
-class Quota(Exception):
-    pass
-
-
-class Client:
+class Client(ApiClient):
     def __init__(self, key, max_calls):
-        self.key, self.max_calls, self.calls, self.lock, self.spent = key, max_calls, 0, threading.Lock(), False
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        super().__init__(key, max_calls, base=API, rows=ROWS, default_rows=False, quota_mode='spent', pages_total=False)
 
     def get(self, path, **params):
-        """(totalCount, items) of one page."""
-        with self.lock:
-            if self.spent or self.calls >= self.max_calls:
-                raise Quota(path)
-            self.calls += 1
-        query = urllib.parse.urlencode(dict(ServiceKey=self.key, type='json', **params))
-        for attempt in range(6):
-            try:
-                body = self.opener.open(f'{API}{path}?{query}', timeout=120).read().decode('utf-8', 'replace')
-                break
-            except Exception as error:
-                if isinstance(error, urllib.error.HTTPError) and QUOTA in error.read().decode('utf-8', 'replace'):
-                    body = QUOTA
-                    break
-                if attempt == 5:
-                    raise SystemExit(f'{path} {params}: {type(error).__name__}: {str(error).replace(self.key, "<KEY>")[:200]}')
-                time.sleep(min(300, 10 * 2 ** attempt))
-        if QUOTA in body:
-            self.spent = True
-            raise Quota(path)
-        try:
-            response = json.loads(body)['response']
-        except (ValueError, KeyError):
-            raise SystemExit(f'{path} {params}: unexpected reply: {body.replace(self.key, "<KEY>")[:300]}')
-        if response['header']['resultCode'] != '00':
-            raise SystemExit(f'{path} {params}: {response["header"]}')
-        items = response['body'].get('items') or []
-        if isinstance(items, dict):
-            items = items.get('item', [])
-        return int(response['body'].get('totalCount') or 0), items if isinstance(items, list) else [items]
+        return super().get(path, **params)
 
     def all_pages(self, path, **params):
-        total, rows = self.get(path, pageNo=1, numOfRows=ROWS, **params)
-        for page in range(2, -(-total // ROWS) + 1):
-            rows += self.get(path, pageNo=page, numOfRows=ROWS, **params)[1]
-        return rows
+        return super().all_pages(path, **params)
 
 
 def done_set(path):
@@ -108,16 +83,22 @@ def run(items, work, out, done, workers):
                 count[0] += 1
                 if count[0] % 500 == 0:
                     print(f'  {count[0]} of {len(items)}', flush=True)
+        stopped = None
         with ThreadPoolExecutor(workers) as pool:
-            futures = [pool.submit(one, i) for i in items]
-            stopped = False
-            for f in futures:
-                try:
-                    f.result()
-                except Quota:
-                    stopped = True
+            # Submit in small chunks and stop at the first quota stop: queuing every item at once kept one
+            # Future (and, after a stop, one exception) per item in memory.
+            chunk = workers * 25
+            for start in range(0, len(items), chunk):
+                for f in [pool.submit(one, i) for i in items[start:start + chunk]]:
+                    try:
+                        f.result()
+                    except Quota as stop:
+                        stopped = stopped if isinstance(stopped, DailyQuota) else stop
+                if stopped:
+                    break
             if stopped:
-                print(f'quota or --max-calls reached after {count[0]} items; rerun later to resume', flush=True)
+                why = 'server daily quota spent' if isinstance(stopped, DailyQuota) else '--max-calls reached (not the server quota)'
+                print(f'{why} after {count[0]} items; rerun later to resume', flush=True)
     return count[0]
 
 
@@ -137,7 +118,7 @@ def picks(client, args):
     def work(item):
         notice, order = item.split(' ')
         rows = client.all_pages(PICKS, bidNtceNo=notice, bidNtceOrd=order.zfill(3))
-        return [{'notice': notice, 'ord': order.zfill(3), 'clsfc': r.get('bidClsfcNo'), 'rbid': r.get('rbidNo'),
+        return [{**r, 'notice': notice, 'ord': order.zfill(3), 'clsfc': r.get('bidClsfcNo'), 'rbid': r.get('rbidNo'),
                  'bizno': re.sub(r'\D', '', r.get('prcbdrBizno') or ''), 'rank': r.get('opengRank'),
                  'picks': [n for n in (num(r.get('drwtNo1')), num(r.get('drwtNo2'))) if n is not None]} for r in rows]
     return run(items, work, folder / 'picks.jsonl', done, args.workers)
@@ -155,11 +136,53 @@ def firms(client, args):
         _, rows = client.get(FIRMS, inqryDiv=3, bizno=bizno, pageNo=1, numOfRows=10)
         if not rows:
             return [{'bizno': bizno, 'found': False}]
-        return [{'bizno': bizno, 'found': True, 'tel': r.get('telNo'), 'fax': r.get('faxNo'), 'zip': r.get('zip'),
+        return [{**r, 'bizno': bizno, 'found': True, 'tel': r.get('telNo'), 'fax': r.get('faxNo'), 'zip': r.get('zip'),
                  'adrs': r.get('adrs'), 'dtl': r.get('dtlAdrs'), 'region': r.get('rgnCd'), 'opened': r.get('opbizDt'),
                  'registered': r.get('rgstDt'), 'changed': r.get('chgDt'), 'office': r.get('hdoffceDivNm'),
-                 'employees': r.get('emplyeNum')} for r in rows]
+                 'employees': r.get('emplyeNum'), 'ceo': r.get('ceoNm')} for r in rows]
     return run(items, work, folder / 'firms.jsonl', done, args.workers)
+
+
+def registry(client, args):
+    folder = CACHE / 'registry'
+    done = folder / 'done.txt'
+    seen = done_set(done)
+    months, y, m = [], args.start.year, args.start.month
+    while (y, m) <= (args.end.year, args.end.month):
+        months.append(f'{y:04d}{m:02d}')
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    items = [i for i in months if i not in seen]
+    print(f'{len(items)} registration months to fetch', flush=True)
+
+    def work(ym):
+        last = (date(int(ym[:4]) + (ym[4:] == '12'), int(ym[4:]) % 12 + 1, 1) - timedelta(days=1)).strftime('%Y%m%d')
+        rows = client.all_pages(FIRMS, inqryDiv=1, inqryBgnDt=f'{ym}010000', inqryEndDt=f'{last}2359')
+        return [dict(r, month=ym) for r in rows]
+    return run(items, work, folder / 'registry.jsonl', done, args.workers)
+
+
+def changes(client, args):
+    wanted = {}
+    for line in args.notices.open(encoding='utf-8'):
+        f = line.rstrip('\n').split('\t')
+        if f[0]:
+            listed = [k for k in (f[2].split(',') if len(f) > 2 else []) if k in KINDS]
+            first = [k for k in listed if k in CHANGE_KINDS]
+            # foreign supply has no change-history operation (HTTP 400): a notice known only as foreign is unknown
+            wanted.setdefault(f[0], [] if listed and not first else first + [k for k in CHANGE_KINDS if k not in first])
+    folder = CACHE / 'changes'
+    done = folder / 'done.txt'
+    seen = done_set(done)
+    items = [n for n in wanted if n not in seen]
+    print(f'{len(items)} notices to fetch', flush=True)
+
+    def work(notice):
+        for kind in wanted[notice]:
+            rows = client.all_pages(CHANGES.format(kind), inqryDiv=2, bidNtceNo=notice)
+            if rows:
+                return [dict(r, notice=notice, kind=kind) for r in rows]
+        return [{'notice': notice, 'kind': None, 'unsupported': not wanted[notice]}]
+    return run(items, work, folder / 'changes.jsonl', done, args.workers)
 
 
 def members(text):
@@ -200,9 +223,48 @@ def joint(client, args):
     return run(items, work, folder / 'joint.jsonl', done, args.workers)
 
 
+def lines(client, args):
+    """Goods contract lines (getCntrctInfoListThngDetail: item, quantity, unit price per line), by day, every field as
+    returned -> korea/contract-lines/Thng/<year>/<day>.jsonl.gz (investigator patterns #4, #5a, #16, 2026-11-13)."""
+    return contracts(client, args, folder=CACHE.parent / 'contract-lines', op=JOINT + 'ThngDetail', kinds=('Thng',))
+
+
+def contracts(client, args, folder=None, op=None, kinds=KINDS):
+    folder = folder or CACHE.parent / 'contract-info'
+    done = folder / 'done.tsv'
+    seen = done_set(done)
+    days = [args.start + timedelta(days=i) for i in range((args.end - args.start).days)]
+    items = [f'{k}\t{d.isoformat()}' for d in days for k in kinds if f'{k}\t{d.isoformat()}' not in seen]
+    print(f'{len(items)} kind-days to fetch', flush=True)
+
+    def work(item):
+        kind, day = item.split('\t')
+        stamp = day.replace('-', '')
+        if client.spent:
+            raise DailyQuota(kind)
+        if client.calls >= client.max_calls:
+            raise CallLimit(kind)
+        path = folder / kind / day[:4] / f'{day}.jsonl.gz'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix('.tmp')
+        params = dict(inqryDiv=1, inqryBgnDt=stamp + '0000', inqryEndDt=stamp + '2359', numOfRows=ROWS)
+        with gzip.open(tmp, 'wt', encoding='utf-8') as fo:  # page by page: busy days never sit in memory whole
+            page, pages = 1, 1
+            while page <= pages:
+                total, rows = client.get(op or JOINT + kind, pageNo=page, **params)
+                pages = -(-total // ROWS)
+                for r in rows:
+                    fo.write(json.dumps(r, ensure_ascii=False) + '\n')
+                del rows
+                page += 1
+        tmp.replace(path)
+        return []
+    return run(items, work, folder / 'run.jsonl', done, args.workers)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    p.add_argument('stage', choices=('picks', 'firms', 'joint'))
+    p.add_argument('stage', choices=('picks', 'firms', 'registry', 'changes', 'joint', 'contracts', 'lines'))
     p.add_argument('--notices', type=Path)
     p.add_argument('--biznos', type=Path)
     p.add_argument('--start', type=date.fromisoformat)
@@ -210,11 +272,11 @@ def main():
     p.add_argument('--max-calls', type=int, default=1_000_000)
     p.add_argument('--workers', type=int, default=4)
     args = p.parse_args()
-    need = {'picks': ('notices',), 'firms': ('biznos',), 'joint': ('start', 'end')}[args.stage]
+    need = {'picks': ('notices',), 'firms': ('biznos',), 'registry': ('start', 'end'), 'changes': ('notices',), 'joint': ('start', 'end'), 'contracts': ('start', 'end'), 'lines': ('start', 'end')}[args.stage]
     if any(getattr(args, n) is None for n in need):
         p.error(f'{args.stage} needs --{" --".join(need)}')
     client = Client(KEY_FILE.read_text().strip(), args.max_calls)
-    n = {'picks': picks, 'firms': firms, 'joint': joint}[args.stage](client, args)
+    n = {'picks': picks, 'firms': firms, 'registry': registry, 'changes': changes, 'joint': joint, 'contracts': contracts, 'lines': lines}[args.stage](client, args)
     print(f'{n} items done, {client.calls} calls', flush=True)
 
 

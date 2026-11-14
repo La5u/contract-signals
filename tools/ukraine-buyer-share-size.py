@@ -16,6 +16,8 @@ import argparse
 import bisect
 import gzip
 import json
+import statistics
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 import sys
@@ -61,41 +63,51 @@ def standardise(analysis, check=R1, names=NAMES, seed=pp.SEED):
     for r in known:
         for g in per:
             if g in r['groups']:
-                per[g][r['buyer']][r['band']].append((r['checks'][check]['status'] == 'signal', r.get('weight', 1)))
+                per[g][r['buyer']][r['band']].append((r['checks'][check]['status'] == 'signal', r.get('weight', 1),
+                                                      r.get('case') or f"buyer:{r['buyer']}"))
 
-    def estimate(drawn):
+    def estimate(drawn, times=None):
+        # times (CASE_RESAMPLE=1 trial, see propose-indicator-points.py): {case: multiplicity}. Labelled rows then keep
+        # every buyer, weighted by their case's multiplicity, and drawn holds comparison buyers only.
         # positives as pp.weighted: a buyer counts with the largest label weight of its rows, spread over its rows by
         # their weights (2026-11-02: label weights were ignored here before; every weight 1 gives the old result);
         # band mix from the same weights
         h1 = n1 = 0.0
         mix = defaultdict(float)
-        for b in drawn:
+        mw = (lambda w, c: w) if times is None else (lambda w, c: w * times.get(c, 0))
+        for b in (drawn if times is None else per['combined']):
             bands = per['combined'].get(b)
             if not bands:
                 continue
-            k = sum(w for v in bands.values() for _, w in v)
+            k = sum(mw(w, c) for v in bands.values() for _, w, c in v)
             if not k:
                 continue
-            bw = max(w for v in bands.values() for _, w in v)
-            h1 += bw * sum(w * h for v in bands.values() for h, w in v) / k
+            bw = max(w for v in bands.values() for _, w, _ in v)
+            if times is not None:
+                every = [c for v in bands.values() for _, _, c in v]
+                bw *= sum(times.get(c, 0) for c in every) / len(every)
+            h1 += bw * sum(mw(w, c) * h for v in bands.values() for h, w, c in v) / k
             n1 += bw
             for band_, v in bands.items():
-                mix[band_] += bw * sum(w for _, w in v) / k
+                mix[band_] += bw * sum(mw(w, c) for _, w, c in v) / k
         hits, n = defaultdict(float), defaultdict(float)
         n0 = 0
         for b in drawn:
-            bands = per['comparison'].get(b)
-            if not bands:
+            fr = comp_frac.get(b)
+            if not fr:
                 continue
             n0 += 1
-            for band_, v in bands.items():
-                hits[band_] += sum(h for h, _ in v) / len(v)
+            for band_, f in fr:
+                hits[band_] += f
                 n[band_] += 1
         if not n1 or not n0:
             return None
         rate0 = sum(mix[b] / n1 * (hits[b] / n[b]) for b in mix if n[b])
         return pp.shrunk_lr(h1, n1, rate0 * n0, n0), h1, n1, rate0, n0, {b: round(mix[b] / n1, 3) for b in names}
 
+    # Each comparison buyer's hit fraction per band, once: it does not change between draws (was recomputed in each).
+    comp_frac = {b: [(band_, sum(h for h, _, _ in v) / len(v)) for band_, v in bands.items()]
+                 for b, bands in per['comparison'].items()}
     buyers = sorted({r['buyer'] for r in known})
     first = estimate(buyers)
     if first is None:
@@ -103,14 +115,26 @@ def standardise(analysis, check=R1, names=NAMES, seed=pp.SEED):
     lr, h1, n1, rate0, n0, mix = first
     import random
     rng = random.Random(f'{seed}-{check}-standardised')
-    boot = sorted(x[0] for x in (estimate(rng.choices(buyers, k=len(buyers))) for _ in range(pp.BOOT)) if x and x[0])
+    if pp.CASE_RESAMPLE:
+        cases = sorted({c for bands in per['combined'].values() for v in bands.values() for _, _, c in v})
+        comp = sorted(per['comparison'])
+        draws = ((rng.choices(comp, k=len(comp)), Counter(rng.choices(cases, k=len(cases)))) for _ in range(pp.BOOT))
+    else:
+        draws = ((rng.choices(buyers, k=len(buyers)), None) for _ in range(pp.BOOT))
+    # Unshrunk ln LR (half a buyer at LR 1 keeps it finite) and its resampled SE, for tools/korea-eb-rating.py.
+    raw_ln = lambda h, n, r0: math.log((h + 0.5 * r0) / ((n + 0.5) * r0)) if r0 > 0 else None
+    ests = [x for x in (estimate(d, t) for d, t in draws) if x and x[0]]
+    boot = sorted(x[0] for x in ests)
+    raw_boot = [v for v in (raw_ln(x[1], x[2], x[3]) for x in ests) if v is not None]
     q = lambda f: boot[min(len(boot) - 1, int(f * len(boot)))]
     conf = min(q(pp.CONFIDENT_Q), lr)
     return {'combined': {'rate': round(h1 / n1, 3), 'buyers': n1, 'tender_hits': sum(r['checks'][check]['status'] == 'signal' for r in known if 'combined' in r['groups']),
                          'tenders': sum('combined' in r['groups'] for r in known)},
             'comparison': {'rate': round(rate0, 3), 'buyers': n0}, 'band_mix_convicted': mix,
             'lr_shrunk': round(lr, 3), 'lr_ci': [round(q(0.025), 3), round(q(0.975), 3)], 'lr_confident': round(conf, 3),
-            'decision_points': pp.points(conf) if n1 >= pp.MIN_BUYERS else 0.0}
+            'decision_points': pp.points(conf) if n1 >= pp.MIN_BUYERS else 0.0,
+            'ln_lr_raw': raw_ln(h1, n1, rate0) and round(raw_ln(h1, n1, rate0), 4), 'observed': round(h1, 3),
+            'ln_lr_se': round(statistics.stdev(raw_boot), 4) if len(raw_boot) > 1 else None}
 
 
 GRID = 400                                        # log-value grid points for the smooth size control
@@ -262,6 +286,59 @@ def line(name, res):
     ci = f"[{res['lr_ci'][0]:.2f}, {res['lr_ci'][1]:.2f}]" if res.get('lr_ci') else ''
     return (f"| {name} | {c['rate'] * 100:.0f}% ({c['tender_hits']}/{c['tenders']}, {c['buyers']} buyers) | "
             f"{k['rate'] * 100:.1f}% | {res['lr_shrunk']} {ci} | {res.get('lr_confident')} | {res['decision_points']} |")
+
+
+def value_bands(rows, quantiles, names):
+    """Comparison-value percentile edges and the matching band lookup."""
+    values = sorted(r['value'] for r in rows if 'comparison' in r['groups'] and r['value'])
+    edges = [values[int(q * len(values))] for q in quantiles]
+    return edges, lambda v: None if not v else names[bisect.bisect_right(edges, v)]
+
+
+def within_bands(rows, check, names):
+    return {b: pp.analyse([r for r in rows if r['band'] == b], check) for b in names}
+
+
+def print_within(check, results, empty=False):
+    for b, res in results.items():
+        c, k = res['combined'], res['comparison']
+        if c['buyers']:
+            rate = k['rate'] and k['rate'] * 100 if empty else k['rate'] * 100
+            print(f"| {check} within {b} | {c['tender_hits']}/{c['tenders']} ({c['buyers']} buyers) | {rate:.1f}% | {res.get('lr_shrunk')} | | |")
+        elif empty:
+            print(f"| {check} within {b} | none | | | | |")
+
+
+def size_control(rows, checks, currency, quantiles, names, deflate=None):
+    """The five size-control bases, within-band results and markdown report for a set of checks.
+
+    deflate(row, factor) may also recompute checks affected by the row's adjusted value.
+    """
+    edges, band = value_bands(rows, quantiles, names)
+    plain = [dict(r, band=band(r['value'])) for r in rows]
+    deflate = deflate or (lambda r, k: dict(r, value=r['value'] and r['value'] / k))
+    deflated = [deflate(r, INFLATION) if 'combined' in r['groups'] else r for r in plain]
+    inflated = [dict(r, band=band(r['value'])) for r in deflated]
+    out = {f'edges_{currency.lower()}': edges, 'quantiles': quantiles, 'checks': {}}
+    print(f"{sum('combined' in r['groups'] for r in rows)} rigged rows, {sum('comparison' in r['groups'] for r in rows)} comparisons")
+    print(f"Comparison value edges ({currency}) at {quantiles}: {[f'{e:,.0f}' for e in edges]}")
+    print(f"Rigged band mix: {Counter(r['band'] for r in plain if 'combined' in r['groups'])}\n")
+    print('| Basis | Hit rate, rigged | Comparisons | LR shrunk [95 %] | LR at 25th pct | Decision points |')
+    print('|---|---|---|---|---|---|')
+    for check in checks:
+        res = {'unadjusted': pp.analyse(plain, check), 'size_standardised': standardise(plain, check, names),
+               'size_standardised_inflation': dict(standardise(inflated, check, names) or {}, inflation=INFLATION),
+               'size_smooth': standardise_smooth(plain, check),
+               'size_smooth_inflation': dict(standardise_smooth(deflated, check) or {}, inflation=INFLATION)}
+        res['within_band'] = within_bands(plain, check, names)
+        out['checks'][check] = res
+        print(line(f'{check} unadjusted', res['unadjusted']))
+        print(line(f'{check} size-standardised', res['size_standardised']))
+        print(line(f'{check} size-standardised, rigged values / {INFLATION} (points basis)', res['size_standardised_inflation']))
+        print(line(f'{check} smooth size control (no bands)', res['size_smooth']))
+        print(line(f'{check} smooth, rigged values / {INFLATION} (points basis)', res['size_smooth_inflation']))
+        print_within(check, res['within_band'])
+    return out
 
 
 def main(argv=None):

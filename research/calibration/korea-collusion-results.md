@@ -588,7 +588,7 @@ Six logically motivated pairs, score = smaller of the two oriented percentile ra
 
 ## Court and audit rerun with the court-linked bid days, 2026-10-28 (research; nothing adopted)
 
-`~/.local/share/contract-signals/korea-court-days-rerun.sh`: bids and CEO hashes downloaded for every opening day the
+`tools/runs/korea-court-days-rerun.sh`: bids and CEO hashes downloaded for every opening day the
 court rulings name (wider search, Terra settling the disputed rulings), bid features rebuilt
 (`bid-features-2026-10-28.sqlite`), then the court and audit ratings rerun into `korea/rerun-1028/` (the 2026-10-26 run
 kept in `rerun-1026/` for comparison).
@@ -609,7 +609,7 @@ kept in `rerun-1026/` for comparison).
 ## Controlled points and two indices, 2026-11-02 (owner: "fix" items 1-8; adopted for the site)
 
 Bid features with a notice's lots split by reserve price (`bid-features-2026-11-02.sqlite`). Runs:
-`~/.local/share/contract-signals/korea-prep-1102.sh`, outputs `~/.cache/contract-signals/korea/prep-1102/`
+`tools/runs/korea-prep-1102.sh`, outputs `~/.cache/contract-signals/korea/prep-1102/`
 (`checks-*`, `controls-*` from `tools/korea-bid-controls.py`, now on `korea-label-checks.prepare()` so `--family
 corruption` works; `size-*` from `tools/korea-buyer-share-size.py`, same; `ranges-*` from `tools/korea-curves.py`).
 Change checks (G5, G6, UA-C11) now signal as soon as the change is in the data and are unknown only while the
@@ -713,3 +713,1009 @@ in-sample; "old" = the raw points of 2026-10-26, B12 18 / K7 15.5):
 
 Controlled points rank rigged tenders slightly better than the raw ones and concentrate them more at the top; index 0
 holds 6.4 % of rigged tenders and 61 % of comparisons.
+
+## New indicators Y1–Y4, 2026-11-03
+
+Research only; nothing adopted. Fixed definitions: the last section of
+[korea-labels-plan.md](korea-labels-plan.md). `tools/korea-new-measures.py build` writes one row per existing
+`group/targets.tsv` key (263,681 openings), without rebuilding or expanding the target set. `rate` registers the
+measures in `tools/korea-curves.py` in memory and calls its existing rating machinery: the same contracting-office
+buyers, label families, original contracts, finality/court weights, comparisons, five case folds, comparison
+percentile edges, nested one-SE range gate, 200 case/buyer range resamples, and 2,000 buyer resamples for the points
+rule as rate18. Both all linked tenders and the existing one-per-case selection are run. The latter selects a case's
+representative before dropping unknown measures, as before; its coverage can therefore be smaller.
+
+To stay under the 3 GiB cap, the adapter streams the same label-derived buyers/date window but retains only
+original versions, all linked label contracts (including unknown measures, so representative and one-per-case
+selection are unchanged), and target-notice comparisons. It also retains one otherwise-unknown comparison per
+buyer/year to preserve the exact buyer universe used by the raw bootstrap, which includes unknown checks. No Y
+measure or the aligned K6 reference uses amendment-derived fields. The unmodified preparation initially hit the
+cap while retaining amendments; the reduced representation preserves every evaluable record, weight and buyer.
+
+Y2 and continuous Y3 choose ranges against bidder-bin-reweighted comparisons and use bidder-controlled points.
+Y1 and Y4 follow G10's raw range choice and value-band deciding control (they do not contain the contract amount).
+Y4 additionally conditions that deciding control on business type (`value`, then `type`; sparse cells fall back to
+value, then no control using the existing 30-comparison / five-buyer rule). Pure value-band and bidder-count
+results are reported for every measure. Y3 latest-minute is a **fixed yes/no** check: yes means the winner shares
+the latest submission minute, including ties; it does not search for a favourable yes/no orientation or fit a range.
+Its points use the ordinary decision rule without the continuous-range gate.
+
+Source verification and implementation details:
+
+- The registry is actually `group/firms/firms.jsonl`, not `group/firms.jsonl`. Its `opened` field is the business
+  opening date (`opbizDt`), distinct from registry registration or update dates. Missing dates, missing firms,
+  non-single winners and business openings after the tender remain unknown.
+- `bid-history.sqlite.bids.rate` stores **thousandths of a percentage point**; `rate_tail` is a 1-prefixed string
+  of fractional digits of that thousandth. For example, `(87123, 145)` decodes to 87.12345 %, not 0.87123 %.
+  The history is pruned rolling scratch (`korea-bid-history.py prune`), not an archive of all target bids; its
+  retained loads start in 2025. The builder decodes it losslessly as a cross-check and restores historical Y2
+  medians from the raw API bid rows, including rejected bids. All targets have API rows in `group/openings.jsonl.gz`;
+  no Data Hub substitution is needed.
+- The raw bid date is `bidprcDate`, not `bidprcDt`; the time is `bidprcTm`, at minute resolution, as B7 uses.
+  `bid-features-2026-11-02.sqlite.notices.close_date` retains only `bidClseDate`, so **that SQLite field alone cannot
+  compute minutes**. The source `bids/opnstd-notices/*.jsonl.gz` retains `bidClseDate` **and** `bidClseTm`; their
+  combination restores the full deadline without assuming midnight. Exact notice orders are used and checked
+  against the feature database. Y3 is unknown without a winner timestamp and a deadline; latest-minute also
+  requires every bidder's timestamp. Negative submission lags remain measurable; only Y4 negatives are excluded.
+- `opnstd.sqlite.versions.signed` is the normalized `cntrctCnclsDate`. Only order-0 contracts count. Links use
+  `korea-label-checks.Bids.opening`, including exact order, supplier-aware lot selection and its documented fallback.
+  More than one contract can map to an opening: the TSV stores the largest original contract by amount, then
+  contract number, while ratings calculate Y4 from **each rated contract's own original date**. This avoids assigning
+  a later, unrelated contract's signing date to a labelled contract merely because they share a target key.
+  Negative Y4 values are retained in `Y4_NEGATIVE` and counted separately, never rated.
+
+The source cache is mounted read-only in this execution sandbox: opening the requested
+`~/.cache/contract-signals/korea/group/measures-y.tsv` for writing returned `OSError: [Errno 30] Read-only file system`.
+Consequently the actual artifacts are under `/tmp/contract-signals-rate22/group/`: `measures-y.tsv` and
+`rate22-{collusion,court,audit}.{txt,json}`. This is an output-location limitation, not a change to an indicator.
+Successful build/rating commands (from the repository root, heavy jobs sequentially):
+
+```sh
+mkdir -p /tmp/contract-signals-rate22/group
+python3 -I tools/korea-new-measures.py build --out /tmp/contract-signals-rate22/group/measures-y.tsv > /tmp/contract-signals-rate22/build.log 2>&1
+ulimit -v 3145728
+OPENBLAS_NUM_THREADS=1 python3 -I tools/korea-new-measures.py rate --group /tmp/contract-signals-rate22/group/measures-y.tsv --family collusion --json /tmp/contract-signals-rate22/group/rate22-collusion.json > /tmp/contract-signals-rate22/group/rate22-collusion.txt 2>&1
+OPENBLAS_NUM_THREADS=1 python3 -I tools/korea-new-measures.py rate --group /tmp/contract-signals-rate22/group/measures-y.tsv --family corruption --court-links ~/.cache/contract-signals/korea/prec/extract/links.jsonl --json /tmp/contract-signals-rate22/group/rate22-court.json > /tmp/contract-signals-rate22/group/rate22-court.txt 2>&1
+OPENBLAS_NUM_THREADS=1 python3 -I tools/korea-new-measures.py rate --group /tmp/contract-signals-rate22/group/measures-y.tsv --family corruption --court-links ~/.cache/contract-signals/korea/bai/links.jsonl --json /tmp/contract-signals-rate22/group/rate22-audit.json > /tmp/contract-signals-rate22/group/rate22-audit.txt 2>&1
+```
+
+Build checks: the TSV has **263,681 unique keys, exactly equal to `targets.tsv`**. Known values, labelled-target /
+comparison-target counts (these are the union of the three families, not a family's rated contract counts):
+
+| Measure | Labelled targets | Comparison targets |
+|---|---:|---:|
+| Y1 business age | 772 | 133,011 |
+| Y2 median rate | 818 | 177,720 |
+| Y3 minutes to deadline | 856 | 245,970 |
+| Y3 latest minute | 717 | 226,567 |
+| Y4 nonnegative signature lag | 894 | 262,780 |
+| Y4 negative, excluded | 0 | 7 |
+
+All 17,637 downloaded registry rows have `found=true` and `opened`; Y1's missing winners are not necessarily closed
+firms, since the download covers the earlier G9 selection (all labelled openings, sampled comparisons, 2–20 bids).
+The retained history loads span 2025-07-01–2026-08-31. Raw rows restore 177,459 Y2 values absent from the retained
+history; 1,035 retained medians agree, and 44 differ. The raw-row median is used, because the rule includes every
+known-rate bid, whereas the history has one row per business number and can mix/prune source records. Raw numeric
+rates are preserved: target medians range from 0 to 999.999 %, so the measure also contains published zero/extreme
+rates; no outcome-dependent cleaning or clipping was added.
+
+**Y3 timestamp quality is a substantial limitation.** All 17,934,592 target bid rows with a submission date/time
+use `bidprcDate`/`bidprcTm`; none has `bidprcDt`. There are 248,470 recovered full deadlines, all matching the
+feature database's notice order and date. Nevertheless **83,323 of 246,826 known target lags (33.8 %) are negative**.
+For example, labelled target `20100714653-000` opened on 2010-08-03 at 11:00 but its winner's recorded bid time is
+15:09 that day (Y3 = −309 minutes). Target `20180224281-000` opened on 2018-03-06 but its winning row's
+`bidprcDate` is 2018-12-19, equal to `fnlSucsfDate`, with bid rate 0 (Y3 = −414,908 minutes). A trustworthy original
+submission minute is not separately available in those rows. These are the closest faithful **published-field**
+lags, not verified original electronic submission times. The fixed rule does not exclude negative Y3, so they
+remain in its rating; treating a selected negative range as evidence of last-moment submission would be wrong.
+Y4's target lags range from 0 to 5,570 days; seven negative representative lags range from −1,820 to −1 days.
+The builder peaked at 716.4 MiB RSS; outputs occupy about 9 MB before rating logs/JSON.
+
+Hit rates are buyer-weighted; n is the number of labelled records with a known measure, before fractional label
+weights. Ranges are half-open [a, b). Each control cell gives **LR [95 %]; points after the range gate**. The final
+column uses bidder count for Y2/Y3, value band for Y1, and value × business type for Y4. Yes/no Y3 has no fitted
+range or nested gate. A continuous range shown with 0 points is descriptive if its gate fails.
+
+**All linked tenders (decision basis)**
+
+| Family | Check | Labelled (cases) | Range | Hit rate labelled / comparisons | Nested gain (SE) | Value-band LR [95 %]; pts | Bidder-count LR [95 %]; pts | Deciding points |
+|---|---|---|---|---|---|---|---|---|
+| Collusion | Y1 YOUNG-WINNER | 581 (80) | [4070, 21214.88) d | 78.8 % / 59.0 % | -0.017 (0.018) | 1.289 [1.179, 1.395]; 0 | 1.305 [1.186, 1.433]; 0 | 0 |
+| Collusion | Y2 BID-LEVEL | 583 (77) | ≥ 93.1693 % | 74.6 % / 19.2 % | 0.034 (0.040) | 3.898 [3.092, 4.987]; 0 | 2.049 [1.746, 2.431]; 0 | 0 |
+| Collusion | Y3 minutes | 586 (73) | [1196, 1414) min | 12.7 % / 7.0 % | -0.012 (0.008) | 1.488 [0.921, 2.158]; 0 | 1.418 [0.855, 2.130]; 0 | 0 |
+| Collusion | Y3 latest (yes/no) | 464 (68) | latest minute, ties yes | 34.4 % / 20.2 % | fixed yes/no | 1.683 [1.237, 2.220]; 6 | 0.942 [0.743, 1.145]; 0 | 0 |
+| Collusion | Y4 FAST-SIGNATURE | 612 (81) | [31, 268) d | 6.1 % / 2.0 % | 0.001 (0.003) | 1.768 [0.978, 2.674]; 0 | 1.520 [0.787, 2.557]; 0 | 0 |
+| Court | Y1 YOUNG-WINNER | 24 (7) | [3497.3, 15601.16) d | 96.7 % / 55.1 % | 0.086 (0.034) | 1.253 [1.098, 1.466]; 0 | 1.379 [1.166, 1.596]; 0 | 0 |
+| Court | Y2 BID-LEVEL | 41 (11) | < 92.94802 % | 100.0 % / 90.0 % | -0.046 (0.042) | 1.106 [1.049, 1.177]; 0 | 1.072 [1.031, 1.141]; 0 | 0 |
+| Court | Y3 minutes | 38 (12) | [96, 976) min | 72.3 % / 31.7 % | -0.019 (0.081) | 1.896 [1.374, 2.529]; 0 | 2.074 [1.609, 2.787]; 0 | 0 |
+| Court | Y3 latest (yes/no) | 37 (11) | latest minute, ties yes | 11.0 % / 16.6 % | fixed yes/no | 0.708 [0.417, 1.047]; 0 | 0.780 [0.417, 1.016]; 0 | 0 |
+| Court | Y4 FAST-SIGNATURE | 42 (12) | [3, 367) d | 99.3 % / 70.8 % | -0.023 (0.073) | 1.124 [1.077, 1.167]; 0 | 1.162 [1.101, 1.219]; 0 | 0 |
+| Audit | Y1 YOUNG-WINNER | 185 (77) | [8882, 9399) d | 7.9 % / 2.0 % | -0.004 (0.008) | 2.140 [0.866, 3.519]; 0 | 2.582 [1.019, 4.309]; 0 | 0 |
+| Audit | Y2 BID-LEVEL | 216 (87) | < 86.3595 % | 31.5 % / 16.0 % | 0.011 (0.012) | 1.363 [1.044, 1.728]; 0 | 1.896 [1.416, 2.431]; 0 | 0 |
+| Audit | Y3 minutes | 250 (102) | [-192, 1721) min | 84.3 % / 67.2 % | 0.018 (0.006) | 1.162 [1.083, 1.239]; 1.8 | 1.245 [1.155, 1.331]; 2.8 | 2.8 |
+| Audit | Y3 latest (yes/no) | 234 (98) | latest minute, ties yes | 23.0 % / 16.6 % | fixed yes/no | 1.342 [0.987, 1.755]; 2.7 | 1.034 [0.822, 1.284]; 0 | 0 |
+| Audit | Y4 FAST-SIGNATURE | 262 (109) | [18, 51) d | 20.9 % / 12.2 % | -0.003 (0.006) | 1.380 [0.990, 1.845]; 0 | 1.467 [1.018, 2.003]; 0 | 0 |
+
+**One per case (robustness; ranges reselected as in rate18)**
+
+| Family | Check | Labelled (cases) | Range | Hit rate labelled / comparisons | Nested gain (SE) | Value-band LR [95 %]; pts | Bidder-count LR [95 %]; pts | Deciding points |
+|---|---|---|---|---|---|---|---|---|
+| Collusion | Y1 YOUNG-WINNER | 71 (71) | ≥ 4070 d | 74.6 % / 59.6 % | -0.008 (0.008) | 1.076 [0.901, 1.239]; 0 | 1.184 [1.001, 1.368]; 0 | 0 |
+| Collusion | Y2 BID-LEVEL | 69 (69) | ≥ 99.18 % | 31.2 % / 3.7 % | 0.040 (0.013) | 2.637 [1.497, 4.846]; 11.2 | 3.345 [1.959, 5.255]; 15.1 | 15.1 |
+| Collusion | Y3 minutes | 64 (64) | [-385, 205) min | 51.7 % / 32.6 % | -0.014 (0.009) | 1.280 [0.958, 1.621]; 0 | 1.404 [1.021, 1.811]; 0 | 0 |
+| Collusion | Y3 latest (yes/no) | 59 (59) | latest minute, ties yes | 59.1 % / 20.2 % | fixed yes/no | 2.573 [1.812, 3.406]; 12 | 1.384 [1.064, 1.680]; 3.6 | 3.6 |
+| Collusion | Y4 FAST-SIGNATURE | 73 (73) | [21, 268) d | 29.5 % / 5.3 % | 0.003 (0.026) | 2.232 [1.424, 3.155]; 0 | 2.666 [1.639, 3.950]; 0 | 0 |
+| Court | Y1 YOUNG-WINNER | 4 (4) | [5567.6, 15601.16) d | 100.0 % / 30.5 % | 0.013 (0.257) | 1.359 [1.063, 1.848]; 0 | 1.806 [1.228, 2.307]; 0 | 0 |
+| Court | Y2 BID-LEVEL | 10 (10) | < 83.34611 % | 40.0 % / 11.4 % | -0.100 (0.177) | 1.453 [0.869, 2.139]; 0 | 2.558 [1.094, 4.481]; 0 | 0 |
+| Court | Y3 minutes | 10 (10) | [125, 255) min | 40.0 % / 12.3 % | -0.134 (0.209) | 1.648 [0.799, 2.689]; 0 | 1.934 [0.926, 3.083]; 0 | 0 |
+| Court | Y3 latest (yes/no) | 9 (9) | latest minute, ties yes | 11.1 % / 16.6 % | fixed yes/no | 0.734 [0.476, 1.268]; 0 | 0.781 [0.476, 0.989]; 0 | 0 |
+| Court | Y4 FAST-SIGNATURE | 11 (11) | [5, 367) d | 90.9 % / 48.7 % | -0.162 (0.131) | 1.168 [0.997, 1.313]; 0 | 1.244 [1.053, 1.425]; 0 | 0 |
+| Audit | Y1 YOUNG-WINNER | 59 (59) | ≥ 17798 d | 15.7 % / 3.1 % | 0.001 (0.010) | 1.696 [0.691, 2.980]; 0 | 2.622 [0.961, 4.619]; 0 | 0 |
+| Audit | Y2 BID-LEVEL | 66 (66) | < 86.3595 % | 38.9 % / 16.0 % | 0.018 (0.016) | 1.339 [0.975, 1.718]; 2.8 | 2.105 [1.470, 2.854]; 9 | 9 |
+| Audit | Y3 minutes | 76 (76) | < 1554 min | 92.6 % / 68.3 % | 0.018 (0.012) | 1.177 [1.090, 1.251]; 2 | 1.250 [1.146, 1.331]; 2.9 | 2.9 |
+| Audit | Y3 latest (yes/no) | 70 (70) | latest minute, ties yes | 25.2 % / 16.6 % | fixed yes/no | 1.479 [0.963, 2.097]; 3.7 | 0.912 [0.681, 1.171]; 0 | 0 |
+| Audit | Y4 FAST-SIGNATURE | 83 (83) | [16, 90) d | 36.6 % / 15.6 % | -0.002 (0.016) | 1.561 [1.113, 2.072]; 0 | 1.849 [1.261, 2.549]; 0 | 0 |
+
+Y4 within-business-type deciding control (same selected ranges; sparse-cell fallbacks included):
+
+| Family | Basis | Value × type LR [95 %]; gated points | Labels falling back to a coarser control | Negative lags excluded (label / comparison) |
+|---|---|---|---|---|
+| Collusion | All | 1.579 [0.781, 2.569]; 0 | 0 / 612 | 0 / 2 |
+| Collusion | One/case | 1.801 [1.169, 2.504]; 0 | 0 / 73 | 0 / 2 |
+| Court | All | 1.149 [1.084, 1.207]; 0 | 3 / 42 | 0 / 0 |
+| Court | One/case | 1.202 [0.998, 1.381]; 0 | 2 / 11 | 0 / 0 |
+| Audit | All | 1.294 [0.931, 1.717]; 0 | 0 / 262 | 0 / 7 |
+| Audit | One/case | 1.394 [0.993, 1.876]; 0 | 0 / 83 | 0 / 7 |
+
+Y2 alongside the former K6 **award ≥ 95 % of reserve** check, evaluated within the Y2-known cohort. K6 still
+requires a known positive reserve/amount, so its evaluable n can be smaller; this is shown, not silently treated
+as identical coverage. K6 is a fixed yes/no reference, without a fitted-range gate. This comparison does not test
+whether Y2 adds independent information after K6.
+
+| Family | Basis | Y2 n; range | Y2 bidder LR [95 %]; gated pts | K6 n | K6 bidder LR [95 %]; pts | K6 value LR [95 %]; pts |
+|---|---|---|---|---|---|---|
+| Collusion | All | 583; ≥ 93.1693 % | 2.049 [1.746, 2.431]; 0 | 526 | 1.989 [1.678, 2.354]; 9.1 | 3.622 [2.852, 4.644]; 17.4 |
+| Collusion | One/case | 69; ≥ 99.18 % | 3.345 [1.959, 5.255]; 15.1 | 53 | 1.679 [1.303, 2.101]; 6.3 | 2.659 [1.868, 3.853]; 12.2 |
+| Court | All | 41; < 92.94802 % | 1.072 [1.031, 1.141]; 0 | 40 | 0.417 [0.370, 0.500]; 0 | 0.417 [0.370, 0.500]; 0 |
+| Court | One/case | 10; < 83.34611 % | 2.558 [1.094, 4.481]; 0 | 9 | 0.526 [0.435, 0.667]; 0 | 0.526 [0.435, 0.667]; 0 |
+| Audit | All | 216; < 86.3595 % | 1.896 [1.416, 2.431]; 0 | 178 | 0.896 [0.464, 1.350]; 0 | 0.890 [0.443, 1.419]; 0 |
+| Audit | One/case | 66; < 86.3595 % | 2.105 [1.470, 2.854]; 9 | 46 | 0.641 [0.227, 1.231]; 0 | 0.646 [0.227, 1.267]; 0 |
+
+The Y2 history/raw disagreement spot checks confirm the distinction between **every bid row** and one row per
+firm: `R25BK00910881-000` has 300 raw known-rate rows from 236 firms (median 83.8135 %), versus 236 history rows
+(83.6035 %). Two further spot checks likewise have 1,086 / 1,052 and 386 / 288 raw rows / firms. The lossless
+decoder is not the cause of these differences. Also, 74,966 of the 83,323 negative Y3 lags have fewer than two
+known rates (Y2 unknown), compared with only 3,534 of the 163,503 nonnegative lags. Published timing therefore
+also tracks sparse-price/procedure records; bidder control is essential but cannot restore a missing original
+submission timestamp. Peak rating RSS: collusion 749.0 MiB, court 457.6 MiB, audit 950.8 MiB, all under the cap.
+
+- Only audit Y3 minutes earns points on the all-tenders deciding basis: **2.8**, LR 1.245 [1.155, 1.331], with 2.9 one per case. Its all-tenders range includes three hours after the deadline; the robustness range includes all earlier negative values. Given the observed award-date timestamps, this is a published-field timing association, not established last-moment bidding or leaked prices.
+- Y1 earns 0 everywhere. Its selected ranges describe older firms, not young winners; court passes the range gate but has only seven labelled buyers. The G9-derived registry sample also makes coverage depend on labels and bidder count, beyond the specified value control.
+- Y2 earns 0 on every all-tenders basis. Collusion has bidder LR 2.049 [1.746, 2.431] above 93.1693 %, but the nested gain 0.034 is below its 0.040 SE. One per case earns 15.1 in collusion (≥ 99.18 %) and 9.0 in audit (< 86.3595 %, the opposite end). These are unstable across the prespecified bases, not evidence to add an all-bids price score alongside K6.
+- The latest-minute yes/no variant earns 0 on all-tenders bases: collusion's raw 5.6 points / value-controlled 6.0 become bidder-controlled LR 0.942 and 0 points. Its one-per-case collusion result is 3.6; court and audit stay 0. Ties and small bidder pools make an uncontrolled latest-winner rate misleading.
+- Y4 earns 0 under value × business type in all three families and both bases. Its selected intervals vary from days to months, and none beats no split; procedure differences remain a plausible explanation. This work changes no site files, scoring code or adopted points.
+
+## One index or two? 2026-11-03 (owner: "should rigging and corruption really be separate", "test it"; nothing changed)
+
+`tools/korea-index-compare.py` scores both label families together (`prepare()`, `--family both`, contracting office:
+721 KFTC-rigged tenders + 30 court-convicted ones; 21 of the 51 court tenders are also KFTC-rigged and stay in the
+collusion family) under five rules: **max** (site: each index alone, the higher one), **rigging** alone, **sum** of the
+two, **dedup** (one index, each check's larger points) and **pooled** (one index refitted on both families with the
+site's rules: `korea-bid-controls.py` and `korea-buyer-share-size.py --family both`, outputs in
+`~/.cache/contract-signals/korea/pooled-1103/`). AUC with 1,000 paired case/office bootstraps; in-sample.
+
+Pooled points equal the bid-rigging points within 0.7 except N4 (9.1 → 10.3): 721 of 751 labels are rigging, so a
+pooled fit is the rigging index. B8 (corruption 1.3) drops to 0.
+
+| Labels | max | rigging | sum | dedup | pooled |
+|---|---|---|---|---|---|
+| All 751 (118 cases) | 0.796 | 0.784 (−0.011 [−0.025, 0.000]) | 0.794 | 0.785 | 0.785 |
+| Rigging 721 (102 cases) | 0.803 | 0.795 | 0.800 | 0.796 | 0.795 |
+| Court 30 (16 cases) | 0.602 [0.49, 0.75] | 0.504 (−0.097 [−0.192, +0.005]) | 0.613 | 0.496 | 0.505 |
+| One per case, all 118 | 0.783 | 0.773 | 0.785 | 0.778 | 0.774 |
+| One per case, court 16 | 0.564 | 0.523 | 0.575 | 0.515 | 0.523 |
+
+- Rigging labels: every rule ranks them the same (differences ≤ 0.008, intervals include 0).
+- Court labels: any single index (rigging, dedup, pooled) ranks them at chance; the separate corruption index (in
+  effect N4 alone) lifts them to about 0.60, an interval just touching no gain with 16 cases.
+- Sum ≈ max (+0.01 on court labels, not significant); max kept (no double count, simpler scale).
+- First reading was "keep two indices"; owner pushed back (16 cases make corruption points hit or miss), so two
+  more rules were tested (`compare2.txt`): **merged** (pooled points without B8; B12's −11 cancels only bid and price
+  points) and **pooled, no clear side** (no negative points).
+
+| Labels | max | merged | pooled, no clear side |
+|---|---|---|---|
+| All 751 | 0.796 | 0.794 | 0.796 |
+| Rigging 721 | 0.803 | 0.805 | 0.806 |
+| Court 30 | 0.602 | 0.505 (−0.097 [−0.194, +0.005]) | 0.525 |
+| One per case, all 118 | 0.783 | 0.773 | 0.779 |
+| One per case, court 16 | 0.564 | 0.523 | 0.562 |
+
+- Of the 30 court labels, 16 score higher on the corruption index than on rigging; 12 of those have B12 clear (the
+  win sits at the floor). The limited clear side does not recover them, so their lead comes from B8 exact floor hit
+  (1.3 corruption points, chosen on these 16 cases; a win exactly at the floor is by definition B12 clear): 1.3
+  points lifts them above the many comparisons at 0. The rest is N4's 10.1 against 9.1.
+- So the separate corruption index's gain on court labels is a 1.3-point check fitted in-sample on 16 cases, not
+  evidence for two indices. **Reading: one index** (pooled points, B8 out) loses nothing on rigging labels and only
+  that in-sample gain on court ones. Whether the −11 earns its place is a separate question: dropping it costs no
+  AUC anywhere here, but AUC ignores the top of the ranking the −11 was meant to clean.
+
+## Cover-bid digits Z1, Z2 and out-of-region winner Z3, 2026-11-03 (plan section fixed 16:00; research, nothing adopted)
+
+`tools/korea-cover-measures.py` (Sol; build streams all 18,312 bid day files twice, peak 714 MiB; outputs
+`/mnt/data/contract-signals/korea-z/`, the tool refuses to write under the Korea cache). 263,681 target keys =
+targets.tsv. Firms with ≥ 50 losing bids: about 222,700 (Z1) and 220,200 (Z2). Known values, labelled / comparison
+targets: Z1 576 / 110,982, Z2 574 / 110,883, Z3 56 / 26,461.
+
+| Family | Check | Labelled | Best raw interval: labelled vs comparisons, LR | CV range, nested gain (SE) | Bidder-count LR (deciding) | Points |
+|---|---|---|---|---|---|---|
+| Collusion | Z1 Benford | 435 (80 offices) | **low** percentile < 0.69: 59 % vs 33 %, 1.71 | < 0.83, −0.007 (0.015): not accepted | 1.16 | 0 |
+| Collusion | Z2 last digits | 433 | **low** < 0.69: 47 % vs 13 %, 3.26 | < 0.98, −0.005 (0.025): not accepted | 1.12 | 0 |
+| Court | Z1 / Z2 | 40 (14 offices) | none above 1.5 | not accepted | 1.16 / — | 0 |
+| Audit | Z1 / Z2 | 122 (67 offices) | low Z1 1.33; Z2 [0.33, 0.66) 1.82 | not accepted | 1.25 / 1.39 | 0 |
+| Collusion | Z3 outside region | 12 (6 offices) | 0 % vs 9.7 % | fixed category | — | 0 (too few) |
+| Court | Z3 | 12 (8 offices) | 40 % (5) vs 11.6 %, 1.83 [0.85, 2.92] | fixed category | — | 0 (too few offices) |
+| Audit | Z3 | 32 (25 offices) | 4 % (1) vs 9.9 %, 0.57 | fixed category | — | 0 |
+
+- Z1 and Z2 point the **opposite** way to the plan (high deviation = suspicious): rigged tenders' losing bidders
+  deviate *less* than others. The tender value is the highest percentile among its losing bidders, which rises
+  with the number of bidders; rigged tenders have few (BC2), so the raw contrast is mostly bidder count, and under
+  the bidder-count control the LR falls to 1.1–1.2 with no accepted range. Cover bids in Korea are not hand-made
+  numbers in a way digits can see: bids are a rate times the base amount, and firms use bidding software.
+- Z3: the court lead (5 of 12 convicted tenders won by a firm outside the eligible provinces) rests on 8 offices,
+  below the 10-office minimum. The moved-firm check found 0 moves in every family, which says only that the supplier
+  region is one current value per firm in the data (every contract carries the same region), so it cannot detect a
+  move; about 10 % of restricted comparisons read as outside, more than lawful restrictions allow, so part of Z3 is
+  firms that moved or registered branches, as the plan warned.
+- Conclusion: no points for Z1–Z3. Z3 on court cases is worth retesting if more court links arrive.
+
+### Z on the pooled labels (rigging + court), 2026-11-04 (research, nothing adopted)
+
+Since the site runs one index fitted on both families (2026-11-03), the Z checks were rerated with `--family both`
+(`tools/korea-cover-measures.py` now accepts it; output `/mnt/data/contract-signals/korea-z/both.txt`). Z1, Z2: 0
+points (no accepted range). Z3 passes the 10-office minimum on the pooled set: 5 / 24 labelled (14 offices) vs 10.1 %
+(930 / 12,953, 103 offices), LR 1.68 [0.65, 2.93], value-controlled 2.9 points (bidder-controlled 6.2). Not adopted:
+all 5 hits are court tenders from 2 cases (one per case: 2 / 6, too few), rigging labels are 0 / 12 and audit labels
+1 / 32 (LR 0.57, the opposite way), and the supplier region is the firm's current one.
+
+## Old labels (1995–2009 contracts) and the most natural cover bidder, 2026-11-04 (research, nothing adopted)
+
+Owner 2026-11-04: "its fine if theyre old. more data is always good". The calibration (`korea-label-checks.py`
+prepare/scan, `korea-new-measures.py` original_scan, `korea-cover-measures.py` Z3 representatives) now reads
+`opnstd-pre2010.sqlite` next to `opnstd.sqlite` (versions in both, 1,704, kept once); both matchers read both.
+KFTC matcher fix found on the way: KEPCO's own notice numbers collide with old KONEPS ones, so a pre-2010
+notice-number link whose named buyer agrees with none of the rows needs a name overlap ≥ 0.8 (removed 3 false links;
+2010+ links unchanged). Bids exist from 2008-07, so older labels have unknown bid checks.
+
+- KFTC: 1,087 → 1,220 linked tenders (+133, all 2008–09; 740 → ~830 notices). Still unmatched: undated tenders
+  and buyers outside KONEPS. Court: 70 → 102 linked contracts (30 new, all checked by eye: the 2007–09 KONEPS
+  bid-manipulation fraud cases in 봉화군/상주시/안동시/성북구, NGII map-survey rigging, an education-office bribe).
+- Decision set: 848 labelled (807 rigging, 41 court) in 128 cases, was 751 (721, 30) in 118.
+- Pooled refit (`~/.cache/contract-signals/korea/pooled-1104/`), site rule columns, site points in brackets:
+  BC2 10.2 (11.7), BV1 8.5 (8.6), B12 6.2 (6.6), K7 3.3 (3.0), B5 4.0 (6.6), B8 0.4 (0), N4 10.7 (10.3),
+  G3 6.8 (7.0), G4 11.8 (11.4). Site index on the 807 rigging labels: AUC 0.785 (0.795 on the old set), one per
+  case 0.804.
+- Z rebuild (`/mnt/data/contract-signals/korea-z-1104/`, 266,395 targets; Z1/Z2 known for 629 labels, Z3 for 89).
+  New Z1-MOST-NATURAL / Z2-MOST-NATURAL = the minimum firm percentile among T's losing bidders ("too natural",
+  owner). Rigged tenders sit in the HIGH ranges of the minimum (their most natural bidder is less natural), the
+  mirror of the maximum's low ranges: few bidders raise a minimum and lower a maximum. Under the bidder-count control
+  every Z1/Z2 version (max and min) is 1.03–1.15 on the decision basis, no range accepted: 0 points. No sign of
+  cover bids made "too natural"; digits follow bidder count only.
+- Z3 out-of-region: court 6 / 17 (12 offices) vs 10.5 %, value-controlled 6.1 points, but one per case 1 / 3 (the
+  hits are a few cases' tenders); rigging 0 / 40 (LR 0.46); audit 1 / 32; pooled (the site's basis) 6 / 57, 1.4
+  points. Not adopted: rests on two or three court cases, contradicted by rigging and audit, and the supplier region
+  is the firm's current one.
+
+## Term extension, notice changes, advance specs: E1, H1, H2, S1–S4, 2026-11-07 (plan section fixed 2026-11-04 15:30; research, nothing adopted)
+
+Measures from `tools/korea-e-measures.py build` (`group/measures-e.tsv`), rated with `tools/korea-e-measures.py rate`
+(the Y1–Y4 machinery: one CV-chosen range, value-band control deciding; S1 within business type; S1, S4 fixed yes/no).
+Full output: [korea-e-measures-results.json](korea-e-measures-results.json). V1, V2 are rated in the next
+section; L1–L4 further below.
+
+Implementation notes, decided without seeing any rate: E1 reads the contract-info day files directly (a full contracts
+table needs more than 16 GB to build); the winner's contract for T's notice, largest if several. A spec belongs to T
+through the announcement's `bfSpecRgstNo` or the spec's notice list; the open-standard notices carry no spec number.
+S2 is unknown when the comment deadline is the placeholder 1900-01-01. H2 changes made after the deadline are kept
+apart and not rated (as Y4's negative lags). S4's winner name comes from the bid result rows of the opening day.
+
+Labelled tenders with a value (decision basis, all linked tenders; one-per-case in brackets where it differs):
+
+| Check | Rigging | Court | Audit | Points |
+| --- | --- | --- | --- | --- |
+| E1 term extended | 100 | 20 | 158 | none: no range passes the nested gate in any family |
+| H1 notice changes | 656 | 61 | 262 | none: 99.7 % of comparisons have 0–1 changes, labels the same |
+| H2 late change | 6 | 0 | 11 | not rated (fewer than 10 labelled buyers) |
+| S1 no advance spec | 277 | 1 | 225 | none: labels have a spec *more* often (rigging 20 % vs 55 %, audit 52 % vs 65 %) |
+| S2 comment window | 244 | 1 | 115 | none: narrow ranges around 5–7 days, not accepted |
+| S3 objections ≥ 1 | 244 | 1 | 115 | **audit 6.8** (33 % vs 12 %, LR 2.4 [1.6, 3.3]; one per case 4.6); rigging none |
+| S4 objector won | 27 | 1 | 46 | **rigging 4.1** (6/27 vs 8.4 %, 14 buyers; one per case 0/4); audit none |
+
+Reading: the court family has almost no coverage (its cases are mostly before 2016, when the spec links start, and
+outside the change sample). S3 is the one solid result: specs that drew an objection are about 2.4 times as common
+among audited contracts, and it holds one per case. S4's rigging points rest on 6 tenders and are 0 one per case.
+S1 runs the other way (labelled tenders are more often preceded by a spec), so a missing spec is not a
+warning sign here. Nothing goes on the site without the owner.
+
+## Firm size against the contract: V1, V2, 2026-11-08 (plan section fixed 2026-11-04 15:30; research, nothing adopted)
+
+Measures from `tools/korea-e-measures.py build-v` (`group/measures-v.tsv`), rated with `rate --only V1,V2` (same
+machinery). Employees come from the full supplier registry (`group/registry/registry.jsonl`, 912,221 firms, all 563
+registration months, fetched 2026-11-04; 793,741 with an employee count above 0). Full output:
+[korea-v-measures-results.json](korea-v-measures-results.json).
+
+Implementation notes, decided without seeing any rate: the amount is `totCntrctAmt`, else `thtmCntrctAmt` (multi-year
+contracts often give only this year's amount). An employee count of 0 is treated as unknown (the registry uses 0 for
+"not entered", e.g. public bodies). V1 is a percentile among all contract-info contracts (latest change of each) of the same kind and
+signing year, each taken with its lead firm. V2 counts the winner's other works and services contracts running on T's
+signing date (goods contracts carry no completion date) and is a percentile among the targets of the same kind and
+year, not among all contracts as the plan says (the 265k comparisons are the market sample). Employees are today's
+registry value, so firms that grew read as larger then.
+
+Labelled tenders with a value: V1 rigging 615, court 43, audit 254; V2 rigging 371, court 43, audit 241.
+
+| Check | Rigging | Court | Audit |
+| --- | --- | --- | --- |
+| V1 contract per employee | none: CV range [9, 26) not accepted (one per case none) | **3.7** in [81, 99), 13 cases, 20 buyers (one per case 0) | **1.8** in [95, max): 25 % vs 9 %, raw LR 2.6, value-controlled LR 1.23 (one per case 0.7) |
+| V2 other work per employee | none | none | none: [85, max) 38 % vs 19 %, not accepted by the nested gate |
+
+Reading: a large contract for a small firm is more common among audited contracts (raw LR 2.6), but most of that is
+the contract amount itself: within value bands the ratio falls to 1.23, so it keeps 1.8 points. The court result rests
+on 13 cases and is 0 one per case. V2 points the expected way in the audit family but does not pass
+the gate. Nothing goes on the site without the owner.
+
+## Spec document properties: SPEC-AUTHOR, SPEC-TEMPLATE, 2026-11-08 (ideas of 2026-11-06, definitions fixed before rating; research, nothing adopted)
+
+Document properties of the 2.28M advance-spec files (author, last saved by, company, title, creation time; archive
+members separately) were taken from the spec-text records by `tools/korea-spec-meta.py` (2,258,877 documents with
+properties). Measures from `tools/korea-e-measures.py build-spec` (`group/measures-spec.tsv`), rated as yes/no checks
+with the same machinery. T's specs as for S1–S4 (notices from 2016). Full output:
+[korea-spec-meta-results.json](korea-spec-meta-results.json).
+
+- SPEC-AUTHOR: a name property equals the registry name of a bidder of T (firm-name normalisation of the KFTC
+  matcher), or holds a bidder's business number. A first build matched empty business numbers; fixed before rating.
+- SPEC-TEMPLATE: a document's creation second is shared by documents of 2–5 distinct buyers (6 or more = a stock
+  template).
+
+| Check | Rigging | Court | Audit |
+| --- | --- | --- | --- |
+| SPEC-AUTHOR | 0/236 labelled vs 0.4 % of comparisons: none | 1 labelled: not rated | 0/111 vs 0.3 %: none |
+| SPEC-TEMPLATE | 25 % vs 38 %, reversed: none | 1 labelled: not rated | 28 % vs 32 %: none |
+
+Reading: a bidder's name sits in the properties of 338 of 109,901 comparison tenders' specs (e.g. `(주)링네트`,
+`한국산전(주)`: the document passed through a firm), but in none of the 348 labelled ones, so the check finds nothing
+the labels confirm. Shared creation times are common (a third of tenders) and no more common among labels. Neither
+earns points. Nothing goes on the site without the owner.
+
+## Procurement plans: L1–L4, 2026-11-08, rerun 2026-11-11 with works plans (plan section fixed 2026-11-04 15:30; research, nothing adopted)
+
+Measures from `tools/korea-e-measures.py build-l` (`group/measures-l.tsv`), rated with `rate --only L1,L2,L3,L4`
+(`tools/runs/korea-l-rerun-1111.sh`; the 2026-11-08 outputs are kept as `/mnt/data/contract-signals/korea/l-*-1108.*`).
+Plans: goods, services, works and foreign plans for every month 2002-01 to 2026-11 (1.72M plan lines naming a notice,
+the lists start in 2016). The first run (2026-11-08) had no works plans after 2005-03, because the plans service
+answered 504; they arrived on 2026-11-10, so works tenders are now in L1–L4. Full output:
+[korea-l-measures-results.json](korea-l-measures-results.json).
+
+Implementation notes, decided without seeing any rate: L1 counts a buyer-year only when the same buyer has a
+plan-linked notice of the same kind that year; L2 uses the notice's `presmptPrce` over the summed `sumOrderAmt` of T's
+plan lines (the award-amount fallback is left out); L4 counts distinct notice numbers on T's plan lines.
+
+Labelled tenders with a value (rigging / audit): L1 272 / 225, L2 64 / 142, L3 57 / 30, L4 74 / 142. Court: 1 each, not rated.
+
+| Check | Rigging | Audit |
+| --- | --- | --- |
+| L1 no plan | none: reversed, LR 0.81 [0.66, 0.95] within business type (11-08: also reversed) | none: 0.90 [0.59, 1.20] |
+| L2 price ÷ plan | none: range not accepted | **6.4**: the point 0.9091 (price = plan net of VAT), gate accepted (gain 0.0105, SE 0.0053), LR 1.85 [1.12, 2.70] within value bands, 76 buyers; one per case not accepted (11-08: not accepted) |
+| L3 open plan, closed tender | none: reversed, 0.63 [0.42, 0.93] | none: reversed, 0.77 |
+| L4 plan line with several notices | **6.8**: 8.8 / 3.9 expected, LR 1.84 [1.25, 2.65], 21 buyers (11-08: 3.1); one per case 2/9, too few | 0 (LR 1.13 [0.65, 1.68]); one per case 1.6 |
+
+Reading: with works tenders in, L4 (a plan line that lists several notices, a possible split) doubles to 6.8 in rigging,
+but still rests on 21 buyers and cannot be checked one per case. L2's single point 0.9091 (the estimated price is the
+planned amount net of 10 % VAT, so the price did not move after planning) now passes the nested gate in the audit
+family at 6.4. That point is the draft L5 of 2026-11-09, found on these same audit labels, so this pass is not
+independent evidence: the rigging family (LR 1.59, not accepted) and the draft's own test remain the real check. L1 and
+L3 still run the other way. Nothing goes on the site without the owner.
+
+## Resampling by case, 2026-11-09 (owner asked for a before/after; trial, nothing adopted)
+
+The uncertainty step behind every Korean point (10 x log2 of the LR at the 25th percentile) resamples buyers. A cartel
+case often spans many buyers, so that step treats one case as many independent units. The trial redraws labelled rows
+by case and comparisons by buyer (`CASE_RESAMPLE=1`, off by default; `tools/runs/korea-case-resample-1108.sh` and
+`-pooled-1109.sh`, table `tools/korea-case-trial-table.py`, outputs `/mnt/data/contract-signals/korea/case-trial/`).
+The likelihood ratios themselves are unchanged (every point estimate is identical in the two runs); only the width of
+the interval, and so the 25th percentile, moves. "Rerun, by buyer" is today's code and data with the old resampling.
+
+### Site checks: rigging and court labels pooled (the points on the site)
+
+| Check | On the site | Rerun, by buyer | By case | Change |
+|---|---|---|---|---|
+| BC2 exactly two bids | 11.7 | 10.2 | 8.3 | -1.9 |
+| BV1 one valid bid of several | 8.6 | 8.5 | 5.5 | -3.0 |
+| B5 large first gap | 6.6 | 4.0 | 4.3 | 0.3 |
+| B12 win above the floor | 6.6 | 6.2 | 5.0 | -1.2 |
+| K7 award near reserve | 3.0 | 3.3 | 2.7 | -0.6 |
+| B8 exact floor hit | 0.0 | 0.7 | 0.0 | -0.7 |
+| G3 buyer share | 7.0 | 6.8 | 0.9 | -5.9 |
+| G4 concentration | 11.4 | 11.8 | 10.0 | -1.8 |
+| N4 supplier dependence | 10.3 | 10.7 | 6.2 | -4.5 |
+| K5 restricted competition | 0.0 | 0.0 | 0.0 | 0.0 |
+| B4 low bid dispersion | 0.0 | 0.0 | 0.0 | 0.0 |
+| B7 same-minute bids | 0.0 | 0.0 | 0.0 | 0.0 |
+
+### The same site checks, each label family alone (controls only; G3, G4, N4 were run pooled)
+
+| Check | Rigging, by buyer | by case | Corruption, by buyer | by case |
+|---|---|---|---|---|
+| BC2 exactly two bids | 10.1 | 8.3 | 0.0 | 0.0 |
+| BV1 one valid bid of several | 8.3 | 5.1 | 0.0 | 0.0 |
+| B5 large first gap | 5.4 | 5.7 | 0.0 | 0.0 |
+| B12 win above the floor | 6.3 | 5.0 | 0.0 | 0.0 |
+| K7 award near reserve | 3.4 | 3.0 | 0.0 | 0.0 |
+| B8 exact floor hit | 0.0 | 0.0 | 2.0 | 1.6 |
+| K5 restricted competition | 0.0 | 0.0 | 0.0 | 0.0 |
+| B4 low bid dispersion | 0.0 | 0.0 | 0.0 | 0.0 |
+| B7 same-minute bids | 0.0 | 0.0 | 0.0 | 0.0 |
+
+### Range checks, value-controlled (research)
+
+| Measure | Family | By buyer | By case |
+|---|---|---|---|
+| FLOOR-GAP | collusion | 17.9 | 17.9 |
+| PRICE-RATIO | collusion | 16.8 | 16.4 |
+| BUYER-SHARE | collusion | 0.6 | 0.0 |
+| SUPPLIER-DEPENDENCE | collusion | 2.3 | 1.7 |
+| FLOOR-GAP | corruption | 14.8 | 13.3 |
+| PRICE-RATIO | corruption | 2.1 | 1.4 |
+| BUYER-SHARE | corruption | 0.9 | 0.8 |
+| SUPPLIER-DEPENDENCE | corruption | 1.2 | 1.1 |
+
+### New measures, not on the site (only those with points either way)
+
+| Measure | Labels | By buyer | By case |
+|---|---|---|---|
+| S4-OBJECTOR-WON | rigging | 4.1 | 2.2 |
+| S3-OBJECTIONS | audit | 6.8 | 6.6 |
+| V1-CAPACITY | court | 3.7 | 3.7 |
+| V1-CAPACITY | audit | 1.8 | 1.9 |
+| L4-PLAN-SPLIT | rigging | 3.1 | 2.7 |
+
+40 of 45 measure-label pairs have no points either way.
+
+Reading: resampling by case widens the intervals, and G3 and N4 lose most (G3 LR 1.69, interval [1.44, 1.96] by buyer
+and [0.74, 3.08] by case). Their result depends more on which cases are drawn. B5 hardly moves. "On the site" is the
+fit of 2026-11-03; the rerun by buyer also includes the labels added 2026-11-04, as in that day's pooled refit. Nothing on the site changes without the owner.
+
+### Placebo test of the resampling methods, 2026-11-09 (owner: more testing; trial, nothing adopted)
+
+`tools/korea-case-placebo.py`, 500 repeats per setting, raw rates without value or type controls, output
+`/mnt/data/contract-signals/korea/case-trial/placebo.json`. Fake cases copy the real cases' sizes and office spread and
+are built from comparisons: one firm's tenders, or runs of neighbouring tenders per office. Known effects are added
+per fake case. Method "together" draws cases and offices jointly, keeping the labelled-comparison pairing.
+
+Average over the five checks where the fake cases are truly neutral (mean LR 0.89–1.12 in both kinds: BC2, BV1, B5, B8, K7)
+and both kinds of fake case:
+
+| | By buyer (today) | By case (trial) | Together |
+|---|---|---|---|
+| No true effect: gets points (a 25th percentile aims at 25 %) | 23 % | 19 % | 9 % |
+| True 2 points: gets points | 45 % | 40 % | 25 % |
+| True 5 points: gets points | 74 % | 71 % | 57 % |
+| True 5 points: mean points given | 2.4 | 2.1 | 1.4 |
+
+Reading: "together" rejects most noise but loses too many real small effects. By buyer is close to its 25 % target.
+Not settled: G3, G4, N4 and B12 cannot be judged, because their fake cases are not neutral (mean LR 0.21–0.53 or
+1.27–1.37 for G3 and N4). And on the real labels by case cut far more than on these fakes (BV1 by 3.0 points), so real cases
+differ more from one another than the fake ones do; the test may understate how much by-buyer resampling overstates.
+
+### Matched placebo, 2026-11-09 (same day; supersedes the first placebo for choosing a method; nothing adopted)
+
+`tools/korea-case-placebo.py test2`, 500 repeats per setting, output `case-trial/placebo2.json`. Each real label keeps its
+real office and case; its hit is simulated from that office's own comparison rate × effect × a case factor whose spread is
+the check's real between-case spread (0.08–1.49). Neutral for all nine checks (mean LR 0.91–0.97 with no effect). Raw rates,
+no value or type control. Added effects land below their nominal size (nominal 5 points: mean LR 1.19, about 2.5 points,
+because of shrinkage and rates near 1), so read them as "small" and "smaller". The first placebo's labels are affected too.
+
+All nine checks, real spread (share given points / mean points):
+
+| Effect | By buyer, 25th pct (today) | By buyer, 35th | By buyer, median | By case (trial), 25th |
+|---|---|---|---|---|
+| None | 21 % / 0.35 | 27 % / 0.48 | 35 % / 0.70 | 8 % / 0.14 |
+| Nominal 2 | 38 % / 0.72 | 45 % / 0.94 | 55 % / 1.26 | 18 % / 0.31 |
+| Nominal 5 | 67 % / 1.72 | 73 % / 2.06 | 80 % / 2.54 | 40 % / 0.90 |
+
+Reading: by buyer stays near its target even at twice the real spread (18 %). The trial's by-case resampling is far too harsh for
+G3 and N4: with an added effect they earn points 0 % of the time against 65 % and 81 % by buyer, so their collapse on
+the real labels is mostly the broken pairing of labels and comparisons. Loosening the percentile adds false points and kept points in about
+equal measure. Limits: simulated hits, raw rates, and nothing here tests whether detected cases resemble undetected rigging.
+
+## BV1: 0 valid bids treated as unknown (2026-11-09)
+
+A count of 0 valid bids is a gap in the opening data, so those tenders are no longer read as clear (`tools/korea-label-checks.py`; comparisons 145,086 → 142,655, labelled 672 → 657 for collusion). No material change: collusion points 10.4 → 10.3 and 11.2 → 11.2 by case, 10.4 → 10.6 and 14.2 → 14.1 by buyer; corruption stays at no points. Points in the refresh patch stand. Logs: `/mnt/data/contract-signals/korea/bv1-fix/`.
+
+## Floor bands, bid-count bands and two merges, 2026-11-09 run, written up 2026-11-10 (plan section fixed 2026-11-09; research, nothing adopted)
+
+Run `tools/runs/korea-bands-1109.sh`: `tools/korea-bid-controls.py --family both` (pooled rigging + court labels, 848
+labelled rows, 481,031 comparisons, buyer resampling, 25th percentile, MIN_BUYERS 10), then the matched placebo
+(`tools/korea-case-placebo.py test2`, 500 repeats, raw rates). Outputs `/mnt/data/contract-signals/korea/case-trial/`
+(`bands-both.{txt,json}`, `placebo-bands.json`, `bands-placebo.txt`). Points on each band's deciding basis from the plan;
+an LR below 1 is read at the 75th percentile (`lr_q75`) for negative points.
+
+| Check | Basis | Labelled / expected | LR [95 %] | Points |
+| --- | --- | --- | --- | --- |
+| F1 exact at the floor | competition state × value × type × period | 11.0 / 11.7 | 0.95 [0.61, 1.23] | 0 |
+| F2 close to the floor | same | 8.1 / 47.5 | 0.24 [0.15, 0.33] | **−19.2** |
+| BID-COUNT 1 | value × type × period | 1.8 / 12.5 | 0.20 [0.09, 0.41] | **−19.5** |
+| BID-COUNT 2 (BC2 today) | same | 64.9 / 28.6 | 2.18 [1.72, 2.74] | 10.2 |
+| BID-COUNT 3 | same | 16.1 / 16.9 | 0.96 [0.60, 1.34] | 0 |
+| BID-COUNT 4–5 | same | 25.9 / 24.2 | 1.06 [0.73, 1.46] | 0 |
+| BID-COUNT 6–10 | same | 18.7 / 19.6 | 0.96 [0.63, 1.35] | 0 |
+| BID-COUNT 11+ | same | 14.6 / 49.1 | 0.34 [0.23, 0.45] | **−14.0** |
+| M1 contract changed (G5 or UA-C11) | value × type × period | 19.3 / 22.1 | 0.88 [0.62, 1.17] | −0.4 |
+| M2 coordinated bids (B4 or B7) | two bids × value × type × period | 20.2 / 13.9 | 1.40 [1.01, 1.92] | **3.4** (75 buyers) |
+
+Placebo (real between-case spread, no true effect; by buyer, the site's method; target 25 % for a 25th percentile):
+
+| Check | Mean LR, no effect | Positive points: share / mean | Negative points: share / mean |
+| --- | --- | --- | --- |
+| F1 | 0.79 | 21 % / 0.7 | 70 % / −4.5 |
+| F2 | 0.71 | 4 % / 0.0 | 86 % / −4.6 |
+| M1 | 0.95 | 26 % / 0.6 | 48 % / −1.5 |
+| M2 | 0.98 | 21 % / 0.4 | 36 % / −0.9 |
+| BID-COUNT 1, 3, 4–5, 6–10 | 0.85–0.95 | 10–20 % / 0.2–0.5 | 41–58 % / −1.2 to −2.4 |
+| BID-COUNT 11+ | 0.43 (fakes not neutral) | 0 % | 100 % / −12.1 |
+
+Reading:
+
+- **Positive side passes.** M2 earns 3.4 points, and its placebo false-point rate (21 %, mean 0.4) is on target. The
+  merge beats either part alone (B4 and B7 earn 0 under controls, 1.1 and 2.7 raw). BC2 keeps its 10.2. F1 (exact floor) earns 0, so B8's
+  0.7 goes, as the plan says. M1 earns nothing, as G5 and UA-C11 did not.
+- **Negative side does not pass the placebo as specified.** With no true effect, the 75th-percentile rule gives negative
+  points to 36–86 % of fake label sets (target 25 %), because the shrunk LR of a check with a high comparison rate
+  sits below 1 by construction (no-effect mean LR 0.71–0.95). The real F2, BID-COUNT 1 and 11+ LRs (0.20–0.34) are
+  far beyond that noise (placebo mean −4.6 against −14 to −19.5), so the direction is real, but the size is not
+  calibrated. BID-COUNT 11+'s fakes are not neutral (mean LR 0.43), so its placebo says nothing.
+- **F2 overlaps B12.** F2 (0.01–1.01 points above the floor) and B12 (≥ 1.01, +6.6 on the site) are two sides of the
+  same gap. Giving F2 −19 while B12 keeps +6.6 counts one fact twice. Use one or the other.
+- **Single bids.** BID-COUNT 1 at −19.5 says single-bid tenders are rarely rigged (a cartel needs cover bids), which
+  fits B1's 0. As a negative it would push every single-bid tender down in the rigging index. Its value in the
+  corruption index is a separate question, outside this family.
+
+Proposal for the owner (nothing changed on the site): adopt M2 at 3.4 in place of B4 and B7, drop B8. Keep negative
+points off until the counter-range rule is recalibrated against the placebo (for example the 90th percentile, or
+subtracting the placebo's no-effect mean), and then choose between F2 and B12's clear side rather than scoring both.
+
+## Early termination UA-C14, 2026-11-10 (plan section fixed the same day; research, nothing adopted)
+
+`tools/runs/korea-c14-1110.sh`: `tools/korea-bid-controls.py --family both --checks UA-C14,UA-C13` (pooled rigging +
+court, 794 labelled contracts at 152 buyers, buyer resampling). Output `/mnt/data/contract-signals/korea/c14/`.
+UA-C14 is a cut of the total amount below 90 % of the original within two years (Korea has no termination field).
+
+| Check | Value × type × period | LR [95 %] | Points |
+| --- | --- | --- | --- |
+| UA-C14 early termination | 1.7 labelled hits / 5.2 expected (buyer-weighted) | 0.37 [0.08, 0.83] | 0 |
+| UA-C13 any amount cut (for reference) | 13.4 / 17.4 | 0.79 [0.48, 1.14] | 0 |
+
+Reading: deep cuts are rarer among rigged and convicted contracts than expected, not more common; a cartel's or a
+bribed winner's contract is delivered in full. No points, and no negative points (the plan rules them out for this
+check). Audit family (Board of Audit findings, `tools/korea-label-checks.py --family corruption --court-links
+bai/links.jsonl`, `c14-audit.txt`, raw rates): decision rule (all linked tenders) 2 % (16/691, 214 buyers) vs 2 % of
+comparisons, LR 0.74 [0.34, 1.20], no points; one per case 3 % (4/151) vs 2 %, LR 1.11 [0.25, 2.27], no points.
+
+## Shopping-mall second-stage call-offs: MAS-PRICE, MAS-STEER, 2026-11-10 (plan section fixed the same day; research, nothing adopted)
+
+`tools/korea-mas-measures.py`, output [korea-mas-measures-results.json](korea-mas-measures-results.json). Universe:
+1,557 second-stage MAS delivery requests in the five pipe and manhole classes, 2010–2016; **572 of them (37 %) are
+KFTC-labelled rigging** from 3 cases, so the comparison pool is itself partly rigged, as the plan feared.
+
+| Measure | Known (labelled / comparisons) | Medians | CV range | Gate | Points |
+| --- | --- | --- | --- | --- | --- |
+| MAS-PRICE (unit price ÷ product-year median) | 224 / 385 | 1.002 / 1.000 | [0.952, max): 99.9 % vs 82.5 % | not accepted (gain 0.019, SE 0.038) | 0 |
+| MAS-STEER (supplier's share of the buyer's class-year) | 363 / 598 | 0.19 / 0.38 | [0.30, 0.48): 6.3 % vs 2.4 % | not accepted (gain −0.029) | 0 |
+
+Reading: rigged call-offs sit at the product's going price, and the going price is largely the cartel's own, so a
+price comparison within these classes cannot see them. Rigged winners hold a *smaller* share of a buyer's purchases
+(rotation), the opposite of steering. One per case has 0–2 labels with a value, too few to rate. MAS-SPLIT and
+MAS-BUNCH stay untested: no labels below the second-stage threshold exist.
+
+### Out-of-country check on Ukraine, 2026-11-10 (plan: untested-checks-plan.md, same day; research)
+
+`tools/ukraine-band-checks.py`, full tables in [ukraine-band-checks.md](ukraine-band-checks.md). Ukrainian AMCU bid
+rigging (2,716 tenders, 1,145 buyers) and court convictions (249 tenders, 142 buyers), raw buyer-weighted rates (Ukraine's
+method, no value or type control). M2 = K4 (two bids < 10 minutes apart) or K5 (3+ bids, CV < 3 %): Ukraine's versions of B7 and B4, not identical.
+
+| Korean result | Ukraine, AMCU rigging | Ukraine, convictions | Replicates? |
+| --- | --- | --- | --- |
+| M2 coordinated bids +3.4 | 2+ offers: LR 1.08 [1.02, 1.15], 0.9 points; one per case 1.00, 0 | 0.94, 0 | **weakly at best.** Only with single-bid tenders left in (4.6) does it look strong, and that is the bid count, not the bids |
+| BID-COUNT 1 −19.5 | LR 0.06 [0.03, 0.09]: 1 % of rigged tenders vs 24 % | 1.23 [0.99, 1.50]: *more* single bids among convictions | **yes for rigging, opposite for corruption** |
+| BID-COUNT 11+ −14.0 | 11 tenders on each side: no information | 3 and 2 tenders: no information | untestable (Ukraine has almost no 11+ tenders) |
+| BID-COUNT 3 to 10: about 0 under controls | 1.2–2.1, 2–10 points raw | about 1 | not comparable: Korea's raw rates also showed 1.4–1.7; the controls took them away |
+
+Reading: the single-bid negative is real and general for **rigging** (two countries, both huge effects) and must not
+touch the corruption index, where single bids point the other way. M2's +3.4 does not clearly carry over, so treat it
+as possibly Korea-specific (or tuned to Korea's definitions) and keep it small or wait.
+
+## M2 on the frozen 20 % case holdout, 2026-11-11 (plan section fixed the same day; research, nothing adopted)
+
+`tools/runs/korea-holdout-m2-1111.sh`: `tools/korea-bid-controls.py --case-folds 5` (case id sha256 mod 5, fold 0 =
+frozen holdout; comparisons whole). Deciding basis two bids × value × type × period, pooled rigging + court. Outputs
+`/mnt/data/contract-signals/korea/holdout/`.
+
+| Labelled set | M2 LR [95 %] | Points | Buyers / cases |
+| --- | --- | --- | --- |
+| All (Nov 9) | 1.40 [1.01, 1.92] | 3.4 | 75 / 128 |
+| Folds 1–4 (working set) | 1.35 [0.95, 1.84] | 2.7 | 69 / 99 |
+| **Fold 0 (holdout)** | **1.34 [0.81, 2.01]** | 0 (8 buyers, under MIN_BUYERS) | 8 / 24 |
+| Folds 1, 2, 3, 4 | 1.48, 0.85, 1.36, 1.17 | 3.5, 0, 2.1, 0 | |
+| Board of Audit labels (never seen), all / fold 0 | 0.71 [0.38, 1.11] / 0.86 | 0 | 70 / 155 |
+
+B4 and B7 alone stay near 1 in every fold (B4 0.66–1.25, B7 0.57–1.44).
+
+Reading: **passes the fixed rule.** Fold 0's LR (1.34) matches the working set's (1.35), and 4 of 5 folds are above 1, so
+the effect is not carried by a few cases. It is small and the holdout is thin (8 buyers): the holdout confirms the
+direction, not the size. Audit findings show no M2 effect, as expected for non-rigging labels. Ukraine (above): weak
+(1.08 on AMCU labels). Taken together: a small, consistent rigging signal in Korea; the cautious size is the working
+set's 2.7 rather than 3.4.
+
+## The 10-buyer minimum and the 10-buyer prior, measured, 2026-11-11 (plan section fixed the same day)
+
+`tools/runs/korea-small-placebo-1111.sh` → `tools/korea-case-placebo.py small` (18 checks, 500 draws of G real labelled
+offices, simulated hits at the real between-case spread, buyer resampling, 25th percentile, no minimum). Outputs
+`/mnt/data/contract-signals/korea/case-trial/placebo-small-{main,bands}.{json,txt}`. Median over checks, prior 10:
+
+| Labelled buyers | 3 | 5 | 8 | 10 | 15 | 25 | 50 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| No effect: share given points (mean) | 5 % (0.1) | 7 % (0.1) | 8 % (0.1) | 9 % (0.2) | 12 % (0.2) | 14 % (0.2) | 16 % (0.2) |
+| True +3: share kept (mean) | 6 % (0.1) | 9 % (0.2) | 13 % (0.2) | 16 % (0.3) | 19 % (0.4) | 26 % (0.5) | 33 % (0.8) |
+| True +6: share kept (mean) | 9 % (0.2) | 14 % (0.3) | 20 % (0.4) | 22 % (0.6) | 29 % (0.8) | 39 % (1.1) | 48 % (1.5) |
+
+Reading:
+
+- **The minimum did nothing useful.** False points get rarer as the buyer count falls (5 % at 3 buyers against 16 %
+  at 50), all under the 25 % target; no check exceeds 25 % at any size (worst: K7 and F2 at 16–18 %). Buyer
+  resampling is cautious at small samples, not reckless. `MIN_BUYERS` is now 2 in `tools/propose-indicator-points.py`
+  (one buyer cannot be resampled); the tools that read it follow. A scan of the saved results finds no deciding-basis
+  points it was blocking (the gated entries are halves, sub-bands or one-per-case robustness rows); M2 on the
+  holdout fold goes from 0 to 2.2.
+- **The prior only shrinks sizes.** It never changes whether a check gets points, only how many: prior 0 against 10
+  adds about 0.1 mean false points and 0.2–0.4 kept points (true +6 at 50 buyers: 1.8 against 1.5).
+- **The method misses most real effects.** A true +6 check gets points less than half the time even at 50 buyers,
+  and then about a quarter of its size; false points stay at 5–16 %, below the 25 % the 25th percentile is meant to
+  give. The 25th percentile plus the prior is stricter than intended.
+
+## Empirical-Bayes rating against today's rule, 2026-11-11 (plan section fixed the same day; research, nothing adopted)
+
+`tools/korea-eb-rating.py` on all 61 Korean checks (`tools/runs/korea-eb-export-1111.sh`, pooled rigging + court
+decision set, 848 labelled rows in 123 cases, raw rates without value or type controls). Leave one case out; score =
+held-out log-likelihood of the case's check outcomes, gain over LR 1. Output `/mnt/data/contract-signals/korea/eb/`.
+
+| Method | Held-out gain (SE) | Minus today |
+| --- | --- | --- |
+| Today's rule (prior 10 buyers, 25th percentile, no negatives) | 266.9 (54.0) | |
+| Empirical Bayes, no negatives (eb+) | 289.7 (58.8) | **+22.8 (5.8)** |
+| Empirical Bayes, normal prior, no negatives | 295.8 (60.9) | +28.9 |
+| Empirical Bayes with negatives | 551.0 (142.3) | **+284.1 (95.3)** |
+| Raw estimate, no shrinkage | 555.0 (149.9) | |
+
+Reading:
+
+- **Today's rule loses.** Without negatives, empirical Bayes predicts held-out cases better by 22.8 (3.9 SE). The gain
+  is the end of the double caution: today's rule shrinks and then takes the 25th percentile, so solid checks lose
+  1.5–3.5 points each (M2 6.5 → 8.6, G3 8.9 → 10.8, B12 17.0 → 18.8, B4 0.3 → 3.9, K6 11.0 → 11.7).
+- **Shrinkage hardly matters here.** Raw, empirical Bayes and the normal prior tie (within 1 SE): with 848 labels the
+  checks' errors (1–4 points) are small against the spread of true effects (normal sd 1.8 in ln LR, about 26 points).
+  Empirical Bayes still guards the small samples (raw has no protection), and the data set its strength.
+- **Negatives carry most of the information.** Allowing them doubles the held-out gain (+284, 3 SE), mostly from G2
+  private contract (49), BID-COUNT 11+ (68), F2 (59), U2 (18), B3 (17), B1 (16), UA-C15 (11), B10 (10). Several
+  are structural: rigging needs a tender, so private-contract checks are near zero among rigging labels (K1, K3, B6
+  at about −80 points). These raw negatives are not controlled for value or type, and on the site they would push
+  every private contract down in the rigging index; they belong in that index only, never in the corruption index.
+- Checks never evaluated on a labelled tender (A5, A6, UA-C12) now get 0, not the prior mean.
+
+Next step if adopted: empirical Bayes needs only each check's estimate and standard error, so it replaces the
+percentile and prior on the site's own controlled bases (`korea-bid-controls.py`, `korea-curves.py`,
+`propose-indicator-points.py`) without changing them otherwise.
+
+## Empirical Bayes on the site's controlled bases, with and without Board of Audit labels, 2026-11-11
+
+`tools/runs/korea-eb-controls-1111.sh` (+ `-audit-1111.sh`, 9 GB): `tools/korea-bid-controls.py` on all 61 checks under
+value × type × period and competition state × value × type × period, now also giving each check's unshrunk ln LR and
+buyer-resampled SE; then `tools/korea-eb-rating.py --controls`. The SE is at least the counting error of the
+labelled hits (1/√(hits + ½)): with no labelled hit, every resample is alike and the resampled SE was 0. Labels:
+today's index (rigging + court, 848 rows, 142–165 buyers) and the same plus Board of Audit findings (1,605 rows,
+310 cases, 224–361 buyers). Outputs `/mnt/data/contract-signals/korea/eb/`.
+
+Site checks (today = 25th-percentile rule on this run; empirical Bayes with the nonparametric / normal prior):
+
+| Check (basis) | Today | EB, index labels | EB, + audit labels |
+| --- | --- | --- | --- |
+| BC2 exactly two bids (v×t×p) | 10.2 | 9.9 / 11.3 | 9.5 / 9.4 |
+| BV1 one valid of several (v×t×p) | 8.5 | 9.9 / 9.6 | 7.7 / 6.7 |
+| B5 large first gap (v×t×p) | 4.0 | 6.0 / 5.5 | 6.2 / 5.2 |
+| K5, B4, B7 (v×t×p) | 0–0.4 | −0.7 to 1.3 | −2.4 to 0.3 |
+| M2 coordinated bids (v×t×p) | 3.1 | 3.6 / 4.3 | −0.5 / 0.7 |
+| C11 price increase, G5 3+ changes (v×t×p) | 0 | −2.8 to −5.1 | −3.8 to −4.4 |
+| B12 well above floor (competition state) | 6.2 | 5.9 / 6.8 | 5.9 / 6.4 |
+| K7 award near reserve (competition state) | 3.3 | 2.7 / 4.1 | 3.6 / 4.1 |
+| B8 exact floor hit (competition state) | 0.7 | 1.0 / 1.5 | −1.2 / −1.4 |
+| F2 close to the floor (competition state) | 0 | −26.2 / −19.1 | −4.7 / −6.7 |
+| BID-COUNT 1 single bid (competition state) | 0 | −17.6 / −11.2 | −2.6 / −4.6 |
+| BID-COUNT 11+ (competition state) | 0 | −4.6 / −9.6 | −3.8 / −3.8 |
+
+G3, G4 and N4 are scored on the site from the deflated-share tool (`tools/korea-buyer-share-size.py`), not this run;
+here (undeflated) G3 and N4 rise from about 10 to 12.7 with audit labels and G4 falls to 0.
+
+Reading:
+
+- **Most big negatives are label coverage, not evidence.** On the index labels, private-contract and rejection
+  checks sit at −76 to −79 (K1, K3, B6, A1c, BID-VALID 2+ rejected), F2 at −26 and single bids at −18: KFTC cases are
+  bid tenders by definition. With audit findings, which cover private contracts and every procedure, they shrink to
+  −1 to −8. Only the round-percentage increases (A1, A1c, A2) and weekend signature stay strongly negative, and they
+  differ between the two control models (−3 against −26 for A1), so none is firm.
+- **Positives move by 0–2 points**, mostly up (B5 4.0 → 6.0, BV1 8.5 → 9.9, K7 3.3 → 4.1 with the normal prior). The
+  rule change itself matters little on these bases; the label set matters more (M2 3.6 → about 0, BV1 9.9 → 7.7,
+  G3 / N4 up, with audit labels).
+- **The nonparametric prior lumps checks together.** It put BC2, BV1, B2, K6, G3 and N4 all at exactly 9.9 on the index
+  labels: with 54 checks its estimated distribution is a few spikes, and posterior means snap to them. The normal
+  prior tied with it on held-out prediction (above) and gives smooth, distinct values; use the normal prior.
+
+## Site switch to empirical Bayes on pooled labels, 2026-11-11 (owner: yes; local test before commit)
+
+Owner decisions the same day: rate with empirical Bayes (normal prior) instead of the shrink-and-25th-percentile rule;
+measure the one index on rigging + court + Board of Audit labels pooled (practical use: the audit findings cover private
+contracts and every procedure, so negatives stop being label-coverage artefacts). Concentration was rerun with the
+audit labels on the deflated-share tool (`tools/runs/korea-eb-site-1111.sh`: `korea-buyer-share-size.py --family both`
+with the merged court + audit links; B12 clear on the competition-state model), then shrunk with the v×t×p prior.
+
+| Check | Old site | EB (pooled labels) | Ratio quoted |
+| --- | --- | --- | --- |
+| BC2 exactly two bids | 11.7 | 9.4 | 1.9 |
+| BV1 one valid of several | 8.6 | 6.7 | 1.6 |
+| B5 large first gap | 6.6 | 5.2 | 1.4 |
+| B4 bids close together | 0 (hidden) | 0.3 | 1.02 |
+| K5 restricted / nominated | 0 (hidden) | −0.8 | 0.95 |
+| B7 same minute | 0 (hidden) | −2.4 | 0.85 |
+| B1 single bid (new on the site) | — | −5.9 | 0.66 |
+| B12 well above floor / clear | 6.6 / −11 | 6.4 / −5.8 (raw −6.4, SE 1.7) | 1.6 |
+| K7 award near reserve | 3 | 4.1 | 1.3 |
+| B8 exact floor hit | 0 (hidden) | −1.4 | 0.91 |
+| N4 supplier ≥ 25 % of buyer | 10.3 | 9.0 (raw 9.8, SE 1.7) | 1.9 |
+| G3 contract ≥ 5 % of buyer | 7 | 6.1 (raw 6.6, SE 1.6) | 1.5 |
+| G4 concentrated awards | 11.4 | 4.1 (raw 4.7, SE 2.2) | 1.3 |
+| C11 price increase, G5 3+ changes | 0 (hidden) | −4.4 each | 0.74 |
+
+Site rule: per family the heaviest positive signal plus the heaviest negative points (a negative signal or a clear
+check); the index is floored at 0. Negative signals are shown as evidence against, not as indicators (not counted as
+flagged). The ratio quoted is now exactly 2^(points / 10). Borrowed kind points for other countries never go below 0.
+
+## Do two signals add up? Pair test, 2026-11-12 (owner: "test whether both indicators perform better than just one")
+
+`tools/korea-combo-check.py` on the EB export rows (rigging + court labels, no audit labels; raw buyer-weighted ratios
+without value/type/period controls or shrinkage, so single checks read larger than on the site). Per pair, rows where
+both checks are known. The site scores a contract with both signals as the heavier one within a family and as the sum
+across families; "Both" is what the labels show. Points = 10 x log2 LR; 90 % intervals from 1,000 office resamples.
+
+| Pair | Same family | Offices | Labelled with both | A | B | Both | Both − heavier (90 % CI) | Both − sum (90 % CI) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BC2+BV1 | yes | 127 | 139.0 | 13.1 | 8.4 | 10.5 | -2.7 (-8.6 to 1.5) | -11.1 (-14.7 to -7.9) |
+| BC2+B5 | yes | 71 | never together in the data | | | | | |
+| BV1+B5 | yes | 71 | never together in the data | | | | | |
+| BC2+B4 | yes | 71 | never together in the data | | | | | |
+| B5+B4 | yes | 71 | 9.0 | 9.2 | 3.5 | -20.3 | -29.4 (-50.2 to -18.3) | -32.9 (-52.6 to -21.6) |
+| B12+K7 | yes | 0 | never together in the data | | | | | |
+| N4+G3 | yes | 159 | 59.9 | 7.5 | 10.4 | 10.7 | 0.3 (-1.6 to 2.2) | -7.2 (-9.4 to -5.3) |
+| N4+G4 | yes | 121 | 38.0 | 10.6 | 8.8 | 4.3 | -6.3 (-10.7 to -3.8) | -15.1 (-21.0 to -10.4) |
+| G3+G4 | yes | 121 | 15.0 | 22.3 | 8.8 | 16.4 | -5.9 (-11.8 to 0.9) | -14.7 (-20.9 to -7.9) |
+| C11+G5 | yes | 147 | 11.0 | -6.1 | -3.2 | -20.2 | -17.1 (-38.8 to -9.2) | -11.0 (-30.8 to 0.4) |
+| BC2+N4 | no | 127 | 34.0 | 13.2 | 5.1 | 12.9 | -0.4 (-3.8 to 2.8) | -5.5 (-8.7 to -2.3) |
+| BC2+B12 | no | 103 | 73.0 | 15.1 | 18.8 | 17.3 | -1.5 (-5.1 to 1.7) | -16.6 (-18.6 to -14.7) |
+| N4+B12 | no | 103 | 35.0 | 4.8 | 18.8 | 10.2 | -8.7 (-11.7 to -5.3) | -13.4 (-16.3 to -10.8) |
+| B5+N4 | no | 71 | 4.0 | 9.2 | 4.6 | 0.9 | -8.3 (-50.1 to 6.0) | -12.9 (-50.9 to 0.4) |
+| G3+B12 | no | 103 | 31.0 | 7.8 | 18.8 | 15.3 | -3.5 (-7.2 to 0.6) | -11.3 (-14.4 to -8.3) |
+| BV1+N4 | no | 127 | 16.0 | 8.4 | 5.1 | 9.2 | 0.8 (-5.6 to 4.6) | -4.3 (-10.0 to -0.4) |
+| BC2+G3 | no | 127 | 27.0 | 13.2 | 8.2 | 16.5 | 3.2 (-0.4 to 6.8) | -5.0 (-8.7 to -1.3) |
+
+Reading: within a family a second signal adds nothing (BC2+BV1, N4+G3, G3+G4 at or below the heavier one; BC2/B5/B4 and
+B12/K7 cannot occur together by definition). Across families the sum overstates: a contract with both signals is about
+as frequent among labelled contracts as with the heavier one alone (BC2+B12 17.3 vs 18.8 alone, sum 33.9; N4+B12 below
+B12 alone). The signals cluster in the same contracts in the comparison group too, so they are not independent evidence.
+Only BC2+G3 (+3.2, 90 % CI −0.2 to 6.7) hints at an extra. Not adopted; owner to decide.
+
+## Every check with its sign, 2026-11-13 (owner: report negatives as negatives; nothing on the site changes)
+
+`tools/korea-signed-table.py` on the 2026-11-11 controlled run with the site's labels (rigging + court + Board of
+Audit pooled, value × type × period; `/mnt/data/contract-signals/korea/eb/{controls,eb-controls}-audit.json`).
+EB = empirical Bayes, normal prior, no floor (the site's method); raw = unshrunk, 90 % interval raw ± 1.645 SE; old
+rule = shrink and 25th percentile, floored at 0. Reason: positive / negative when EB is at least 1 point from 0 and
+the interval excludes 0; "too little data" when the interval is wider than 10 points; otherwise "nothing". "Few
+expected": fewer than 5 labelled contracts expected to carry the signal, so the labels hardly reach the check (a
+negative there says the labels do not cover it, not that it is harmless). These lines sort the table; they set no
+points.
+
+| Check | Reason | EB points (no floor) | Raw points (90 % interval) | Old rule | Labelled hits obs. / exp. | Buyers |
+| --- | --- | --- | --- | --- | --- | --- |
+| N4 supplier dependence >= 25 % | positive | +13.6 | +14.8 (+12.0 to +17.6) | 13.5 | 72.4 / 26.0 | 361 |
+| G3 buyer share >= 5 % | positive | +12.6 | +13.5 (+11.0 to +16.0) | 12.5 | 88.3 / 34.7 | 361 |
+| B12 win >= 1.01 points above floor | positive | +11.0 | +11.6 (+9.3 to +13.9) | 10.6 | 107.8 / 48.2 | 182 |
+| UA-C1 exactly two bids | positive | +9.4 | +10.2 (+7.4 to +13.0) | 8.9 | 73.5 / 36.2 | 224 |
+| BID-COUNT 2 | positive | +9.4 | +10.2 (+7.4 to +13.0) | 8.9 | 73.5 / 36.2 | 224 |
+| B2 two or three bids | positive | +8.0 | +8.5 (+6.2 to +10.8) | 7.6 | 101.7 / 56.2 | 224 |
+| K6 award >= 95 % of reserve | positive | +7.0 | +7.4 (+5.1 to +9.7) | 6.5 | 104.0 / 62.3 | 260 |
+| UA-C2 only one valid bid | positive | +6.7 | +8.0 (+3.9 to +12.1) | 6.4 | 32.9 / 18.9 | 223 |
+| BID-VALID only one valid of 2+ | positive | +6.7 | +8.0 (+3.9 to +12.1) | 6.3 | 32.9 / 18.9 | 223 |
+| K7 award 92.2-100 % of reserve, no floor | positive | +5.9 | +6.6 (+3.3 to +9.9) | 5.4 | 50.1 / 31.6 | 133 |
+| B5 large first gap | positive | +5.2 | +6.4 (+1.8 to +11.0) | 4.5 | 25.9 / 16.6 | 142 |
+| UA-C9 award >= 98 % of reserve | positive | +4.7 | +5.2 (+2.2 to +8.2) | 4.0 | 63.0 / 44.0 | 260 |
+| N5 first-time supplier | positive | +2.0 | +2.1 (+0.5 to +3.7) | 1.6 | 193.1 / 167.1 | 361 |
+| F2 close to the floor | negative | -8.4 | -9.3 (-12.4 to -6.2) | 0.0 | 55.5 / 105.8 | 182 |
+| BID-COUNT 11+ | negative | -7.5 | -8.1 (-11.2 to -5.0) | 0.0 | 60.1 / 105.8 | 224 |
+| B6 better bids disqualified | negative | -6.8 | -16.5 (-28.5 to -4.5) | 0.0 | 3.9 / 12.3 | 222 |
+| BID-VALID 2+ better rejected | negative | -6.5 | -16.5 (-29.0 to -4.0) | 0.0 | 3.9 / 12.3 | 222 |
+| B1 single bid | negative | -5.9 | -11.1 (-20.6 to -1.6) | 0.0 | 5.7 / 12.4 | 224 |
+| BID-COUNT 1 | negative | -5.9 | -11.1 (-20.6 to -1.6) | 0.0 | 5.7 / 12.4 | 224 |
+| UA-C15 individual supplier | negative | -5.2 | -6.5 (-11.6 to -1.4) | 0.0 | 20.7 / 32.4 | 291 |
+| F1 exact at the floor | negative | -5.2 | -6.6 (-12.0 to -1.2) | 0.0 | 18.7 / 29.7 | 182 |
+| N2 weekend signature | negative (few expected) | -4.8 | -37.8 (-64.6 to -11.0) | 0.0 | 0.3 / 4.1 | 361 |
+| A1 round-percentage increase | negative (few expected) | -4.5 | -41.5 (-71.1 to -11.9) | 0.0 | 0.1 / 2.5 | 333 |
+| UA-C11 price increase | negative | -4.4 | -5.0 (-8.8 to -1.2) | 0.0 | 37.7 / 53.3 | 333 |
+| A1c round-percentage increase, not +10 % | negative (few expected) | -4.1 | -53.8 (-89.7 to -17.9) | 0.0 | 0.1 / 2.3 | 333 |
+| M1 contract changed | negative | -3.4 | -3.8 (-7.4 to -0.2) | 0.0 | 44.4 / 57.9 | 333 |
+| U2 repeated private contract | negative | -3.2 | -3.4 (-6.4 to -0.4) | 0.0 | 66.2 / 84.1 | 361 |
+| B3 just above the lower limit | negative | -3.2 | -3.5 (-6.6 to -0.4) | 0.0 | 59.9 / 76.5 | 222 |
+| B10 rotation | negative | -3.0 | -3.3 (-6.6 to -0.0) | 0.0 | 50.7 / 63.7 | 138 |
+| A2 same step repeated | negative (few expected) | -3.0 | -35.6 (-70.5 to -0.7) | 0.0 | 0.2 / 2.2 | 333 |
+| UA-C14 early termination (cut below 90 %) | too little data | -4.9 | -9.1 (-18.6 to +0.4) | 0.0 | 5.7 / 10.8 | 333 |
+| B11 repeated quote pair | too little data | -4.7 | -8.4 (-17.4 to +0.6) | 0.0 | 6.4 / 11.5 | 82 |
+| G5 3+ changes | too little data | -4.4 | -6.1 (-12.4 to +0.2) | 0.0 | 13.9 / 21.2 | 333 |
+| A3 round amount (1 digit) | too little data | +3.3 | +5.2 (-1.9 to +12.3) | 2.1 | 10.7 / 7.4 | 361 |
+| G6 amount increase > 20 % | too little data | -3.2 | -4.4 (-11.0 to +2.2) | 0.0 | 12.8 / 17.4 | 333 |
+| K2 re-tender private contract | too little data | -3.2 | -5.2 (-13.4 to +3.0) | 0.0 | 7.8 / 11.2 | 361 |
+| B7 same-minute bids | too little data | -2.4 | -3.6 (-11.3 to +4.1) | 0.0 | 8.7 / 11.2 | 224 |
+| K3 just under small-value limit | too little data (few expected) | -1.9 | -7.1 (-25.9 to +11.7) | 0.0 | 2.7 / 4.5 | 361 |
+| K4 split contracts | too little data | -1.9 | -5.2 (-20.2 to +9.8) | 0.0 | 4.2 / 6.1 | 361 |
+| K1 single-bidder private contract | too little data (few expected) | -1.8 | -34.0 (-82.0 to +14.0) | 0.0 | 0.3 / 3.6 | 361 |
+| B9 shared CEO | too little data | -1.7 | -2.5 (-10.2 to +5.2) | 0.0 | 8.9 / 10.6 | 165 |
+| A1b any whole-percent increase | too little data (few expected) | -1.4 | -13.8 (-48.2 to +20.6) | 0.0 | 1.1 / 3.0 | 333 |
+| N7 just below a threshold | too little data | -0.4 | -0.4 (-9.6 to +8.8) | 0.0 | 6.2 / 6.4 | 257 |
+| B4 low bid dispersion | too little data | +0.3 | +0.5 (-5.4 to +6.4) | 0.0 | 15.2 / 14.7 | 142 |
+| UA-C13 amount cut | nothing | -2.8 | -3.2 (-7.0 to +0.6) | 0.0 | 38.0 / 47.4 | 333 |
+| BID-COUNT 3 | nothing | +2.8 | +3.5 (-0.9 to +7.9) | 1.7 | 28.1 / 22.0 | 224 |
+| N1 December signature | nothing | -2.4 | -2.7 (-6.5 to +1.1) | 0.0 | 40.5 / 48.7 | 361 |
+| BID-COUNT 4-5 | nothing | +1.7 | +2.1 (-2.0 to +6.2) | 0.4 | 32.6 / 28.3 | 224 |
+| BID-COUNT 6-10 | nothing | -1.6 | -1.9 (-6.7 to +2.9) | 0.0 | 23.9 / 27.3 | 224 |
+| G2 private contract | nothing | -0.9 | -0.9 (-2.7 to +0.9) | 0.0 | 175.5 / 186.8 | 361 |
+| K5 restricted competition | nothing | -0.8 | -0.8 (-2.9 to +1.3) | 0.0 | 118.6 / 125.2 | 361 |
+| B8 exact floor hit | nothing | -0.8 | -0.9 (-4.8 to +3.0) | 0.0 | 34.5 / 36.7 | 222 |
+| UA-K5 tight bids (CV < 3 %) | nothing | +0.8 | +0.9 (-1.2 to +3.0) | 0.5 | 119.2 / 112.2 | 142 |
+| M2 coordinated bids | nothing | +0.7 | +0.9 (-3.7 to +5.5) | 0.0 | 25.4 / 23.8 | 143 |
+| A4 round amount (2 digits) | nothing | +0.6 | +0.9 (-4.0 to +5.8) | 0.0 | 22.6 / 21.2 | 361 |
+| UA-D2 private contract above the small-value limit | nothing | +0.6 | +0.7 (-1.4 to +2.8) | 0.1 | 116.5 / 111.3 | 361 |
+| G4 concentration | nothing | -0.3 | -0.2 (-3.8 to +3.4) | 0.0 | 43.7 / 44.4 | 294 |
+| N6 short notice period | nothing | -0.1 | -0.1 (-2.4 to +2.2) | 0.0 | 113.2 / 114.0 | 252 |
+
+Reading: of 58 checks, 13 are positive, 17 negative, 14 too thin to tell and 14 nothing. Under the old rule 40 of the
+45 others showed 0 points, whatever their sign. The negatives that are firm and not a coverage effect: closeness to the
+award floor (F2 −8.4, F1 −5.2), many bidders (BID-COUNT 11+ −7.5), a single bid (−5.9), better bids disqualified
+(−6.8), individual suppliers (−5.2), price increases and changes (C11 −4.4, M1 −3.4), repeated private contracts
+(U2 −3.2), rotation (B10 −3.0). The weekend and round-percentage checks (N2, A1, A1c, A2) are coverage effects (under
+5 expected labelled hits). On the site (since the 2026-11-11 switch, uncommitted) every site check already carries
+its signed EB points; none of the site checks is a coverage case.
+
+## Investigator-pattern checks, signed, 2026-11-13 (plan sections "Investigator patterns" fixed the same day; research, nothing adopted)
+
+The contract-level batch (R6a–R22, `tools/korea-pattern-checks.py`) and the bid-level batch (R2, R3, R5b, R10,
+`tools/korea-pattern-bids.py`) rated with `tools/korea-eb-rating.py` on the pooled decision set with Board of Audit
+links (804,491 rows; runner `tools/runs/korea-patterns-1113.sh`), on all labels, on the design folds (1–4) and on the
+frozen holdout (fold 0). Reasons as in the section above (`tools/korea-signed-table.py --rows-eb`); raw-rows rating,
+so no observed/expected columns.
+
+| Split | Positive | Negative | Too little data | Nothing |
+| --- | --- | --- | --- | --- |
+| All labels | 2 | 16 | 12 | 3 |
+| Design folds 1–4 | 3 | 14 | 13 | 3 |
+| Frozen holdout (fold 0) | 1 | 12 | 16 | 4 |
+
+No positive survives the holdout:
+
+| Check | All | Design | Holdout |
+| --- | --- | --- | --- |
+| R10 lowest-pair gap, 7th decile | +6.3 positive | +7.2 positive | −11.2 too little data |
+| R3 office share at ≥ 98 %, 1st decile | +1.7 positive | +1.5 positive | +1.8 nothing |
+| R9 competitive to direct | +1.9 too little data | +8.6 positive | −35.8 negative |
+| R10 lowest-pair gap, 3rd decile | −6.0 too little data | −9.0 negative | +11.1 positive |
+
+All labels, EB points (raw, 90 % interval): the firm negatives are R20 signed before opening −78.6 (labelled 1 of 733
+known), R2 estimate raised after a failed tender −54.8, R17 design then build −20.5 (0 of 663), R7b same-day private
+pair −10.2, R5b repeated cover ratio −10.0, R10x two lowest bids < 0.01 % apart −10.5, R6a works increase ≥ 10 %
+−6.2, R22 competitive without notice −4.4, R19 shared supplier contact −3.6. Nothing: R7a same pair private three
+years −2.2, R8 sole-source but competes elsewhere +0.9. Too little data: R6b increase 9–10 % +4.3, R9 +1.9.
+
+Reading: the labelled contracts are mostly KFTC-rigged competitive tenders, which by construction were opened before
+signing, had a notice and rarely follow a design contract; the very large negatives (R20, R2, R17) say these cases
+almost never show the pattern, not that the pattern marks honest contracts, and their size is the shrinkage meeting
+near-zero labelled hits. The investigators' patterns concern favouritism and private contracts, which these labels
+hardly reach (see the scope limit in docs/indicators.md). Kept for other countries (owner: a zero in Korea never
+discards a check). Files: /mnt/data/contract-signals/korea/eb/audit/eb-{all,design,confirm}.json.
+
+## Investigator patterns as raw measures with one CV range, and frozen-holdout confirmation (2026-11-13/14)
+
+Same 804,491 pooled rows; every fixed cut-off of the section above replaced by the raw value and one interval chosen by
+case-held-out CV (tools/korea-pattern-checks.py, korea-pattern-bids.py; holdout: tools/korea-pattern-holdout.py, range chosen
+on folds 1-4, rated unchanged on fold 0). Files: /mnt/data/contract-signals/patterns-1113/continuous/korea/.
+
+| Measure | All folds: range, CV, LR | Design range (folds 1-4), CV | Holdout (fold 0) LR |
+| --- | --- | --- | --- |
+| R6 last version elapsed days | [336, ∞), yes, 3.06 [2.15, 4.15] | [343, ∞), yes | **3.10 [1.29, 6.18]** |
+| R3 winner rate % | [92.1, ∞), yes, 3.07 [2.61, 3.63] | [92.5, ∞), yes | 1.40 [0.80, 2.16] |
+| R8 competing elsewhere, days | [49, 121), yes, 3.08 [1.79, 4.73] | [72, 132), yes | 0 labelled hits (0.77) |
+| R9 days after a competitive award | [10, 168), no, 2.40 | [88, 176), no | 2.01 [0.77, 3.91] |
+| R5b / R10 / R17 / R19 / R7a / R7b / R2 | no range accepted | no | none above 1 with an interval above 1 |
+
+Only R6 holds on the holdout. Controls (tools/korea-r6-controls.py, range [343, ∞) unchanged): single-year contracts
+(신규(단기)) 2.08 [1.11, 3.19] all folds, 2.24 [0.63, 5.16] on fold 0 (37 labelled) - multi-year works explain part of it;
+signed ≥ 3 years before the data end 2.81 [1.95, 3.81], fold 0 3.20 [1.35, 6.26] - not a truncation artifact. The planned
+duration field (versions.period) is empty for these rows, so duration itself is not controlled. Research only; adoption is
+the owner's decision.
+
+## Investigator patterns #4, #5a, #16 from goods contract lines (2026-11-14)
+
+Data: CntrctInfoService goods lines (getCntrctInfoListThngDetail) 2002 to 2025-08 (rest still downloading): 37.3M raw lines,
+35.9M after keeping the latest version, 31.9M linked to the open-standard contracts (dcsnCntrctNo = cntrct_no + a
+2-character version suffix). Tool: tools/korea-line-checks.py (raw measures; one CV range chosen on folds 1–4,
+confirmed unchanged on the frozen fold 0; pooled labels, rows-0 export).
+
+| Measure | Labelled rows | Design range | CV gain (SE) | Holdout LR [95 %] |
+|---|---|---|---|---|
+| R4 private unit price ÷ own supplier's nearest earlier competitive price (log) | 116 | [min, 3.71) | −0.079 (0.036) | 1.03 [1.01, 1.06] |
+| R4 days to that reference | 116 | [2, 3283) | −0.056 (0.032) | 1.02 |
+| R4 same, any supplier (log) | 191 | [−5.15, max) | −0.023 (0.015) | 1.05 |
+| R4 days to that reference, any supplier | 191 | [27, 39) | −0.020 (0.009) | 1.79 [0.56, 4.29] |
+| R5a SD of line log ratios to the item's yearly median | 220 | [0.0044, 0.593) | −0.044 (0.018) | 0.83 [0.57, 1.21] |
+| R5a mean line log ratio | 220 | [0.734, 0.857) | 0.002 (0.033) | 0.56 [0.42, 0.77] |
+| R16 awarded ÷ notice quantity (single-product notices) | 470 | [min, 2.12) | −0.001 (0.008) | 0.91 [0.78, 1.03] |
+
+Rerun on the complete download (2026-11-14 07:35; 47.0M raw lines, 36.3M linked; newer lines than the contracts export
+stay unlinked): same result, no range accepted, holdout LRs unchanged within ±0.1 (output ~/.cache/contract-signals/korea/line-checks/full.*).
+
+No range accepted. The labels are mostly works/services cartels, so few labelled contracts have goods lines; these are
+"too few labelled goods contracts", not evidence against the patterns. Keep for other countries with goods lines.
+
+### R6 amount control (2026-11-14)
+
+The planned-duration field (versions.period) is empty, so contract amount stands in for duration (size as a control, not
+scored). Range [343, ∞) unchanged, rated within quartiles of the comparison amounts (tools/korea-r6-controls.py, output
+/mnt/data/contract-signals/patterns-1113/continuous/korea/r6-controls-amount.json):
+
+| Subset | Labelled | LR all folds [95 %] | LR frozen fold 0 |
+|---|---|---|---|
+| amount quartile 1 | 45 | 0.29 (0 hits) | 0.77 |
+| quartile 2 | 84 | 0.17 (0 hits) | 0.56 |
+| quartile 3 | 88 | 1.14 [0.19, 3.37] | 0.59 |
+| quartile 4 | 112 | 2.12 [1.57, 2.75] | 2.03 [1.06, 3.33] |
+| single-year, quartile 4 | 68 | 1.57 [0.92, 2.30] | 1.59 [0.67, 2.86] |
+
+Labels are concentrated in large works (34 % of labelled vs 25 % of comparisons in the top quartile) and long, large
+works collect late amendments. What remains inside the top quartile (~2) is not separable from duration with these
+fields; R6 is therefore not a site candidate, at most review priority for large works.
+
+## Investigator pattern #12, single bids + restrictive clauses, from the advance-spec texts (2026-11-14)
+
+Counts of seven restrictive-wording families (brand/model, "or equivalent", patent, certification, experience, local
+firm, sole supplier; lexicon in tools/korea-spec-clauses.py) in all 2,279,987 advance-spec documents (1,419,873 specs),
+scanned on the home server (8 shards, counts only). tools/korea-pattern-12.py links specs to notices (announcement
+bfSpecRgstNo and prespec bidNtceNoList) and notices to the pooled rows: 490,217 of 804,491 rows reach a notice, 171,775 a
+spec, 156,961 a readable spec (397 labelled), 34,541 single-bid with a readable spec (37 labelled). Range chosen on folds
+1–4, confirmed unchanged on frozen fold 0 (output ~/.cache/contract-signals/korea/r12*.json).
+
+| Measure | Design range | CV accepts | Holdout labelled | Holdout LR [95 %] |
+|---|---|---|---|---|
+| total restrictive density (per 10k chars) | [7.0, max) | yes (gain 0.031, SE 0.024) | 65 | 1.22 [0.88, 1.56] |
+| single-bid contracts: experience density | [min, 3.36) | yes (0.173, 0.028) | 8 | 1.04 [0.84, 1.35] |
+| single-bid: sole-supplier wording | [0.034, 0.201) | no | 8 | 2.82 [1.33, 5.45] |
+| single-bid: local-firm wording | [0.03, 0.27) | no | 8 | 2.04 [1.31, 4.01] |
+| winner's prior single-bid wins at the buyer | [1, max) | no | 108 | 0.51 [0.14, 1.40] |
+| winner's prior single-bid share at the buyer | [0.22, max) | no | 21 | 1.97 [0.46, 6.56] |
+| other families, all and single-bid only (12 rows) | — | no | 8–65 | 0.36–1.49 |
+
+Nothing confirmed: the two accepted ranges fail on the holdout; single-bid sole-supplier and local-firm wording look
+enriched on the holdout but rest on 8 labelled contracts and were not accepted by CV. Korean labels are mostly
+works/services cartels whose specs are standard; the spec counts are kept for other uses (e.g. sole-source checks).

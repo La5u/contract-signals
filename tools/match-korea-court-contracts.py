@@ -149,13 +149,17 @@ def match_bids(t, day_openings):
 
 
 BUYER_CHUNK = 400  # tenders per buyer-only scan (one pass over the versions each)
+PAIRS = {}         # database -> its distinct (buyer, demand) names
 
 
 def scan_buyers(db, tenders):
     """Contract rows of the tenders' buyers in their years, for the `buyer-only` route: (buyer, demand) pairs first,
     then one pass over the versions."""
     con = km.sqlite3.connect(f'file:{db}?mode=ro', uri=True)
-    pairs = con.execute('SELECT DISTINCT buyer_name, demand_name FROM versions').fetchall()
+    # Once per database, not per chunk: each DISTINCT is a full pass over the 28.7 GB of versions.
+    if db not in PAIRS:
+        PAIRS[db] = con.execute('SELECT DISTINCT buyer_name, demand_name FROM versions').fetchall()
+    pairs = PAIRS[db]
     want = defaultdict(set)  # pair -> tender indexes
     for i, t in enumerate(tenders):
         for b, d in pairs:

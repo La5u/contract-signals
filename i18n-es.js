@@ -543,7 +543,8 @@ window.I18N_DICTS.es = {
   "Explore published procurement records.": "Explore registros publicados de contratación pública.",
   "Skip to results": "Ir a los resultados",
   "How to read · Method": "Cómo leer · Método",
-  "Theme:": "Tema:",
+  "Theme": "Tema",
+  "Colour theme": "Tema de color",
   "Auto": "Auto",
   "Light": "Claro",
   "Dark": "Oscuro",
@@ -863,6 +864,9 @@ window.I18N_DICTS.es = {
   "Dependence": "Dependencia",
   "At floor": "En el umbral",
   "Near floor": "Cerca del umbral",
+  "Price raised": "Precio aumentado",
+  "3+ changes": "3+ modificaciones",
+  "Same minute": "Mismo minuto",
   "The tender’s bid opening (개찰결과) was not found: not assessable.": "No se encontró la apertura de ofertas (개찰결과) de la licitación: no evaluable.",
   "Large gap between the two lowest bids": "Gran diferencia entre las dos ofertas más bajas",
   "The gap between the two lowest valid bids is within the usual range.": "La diferencia entre las dos ofertas válidas más bajas está dentro de lo habitual.",
@@ -887,6 +891,8 @@ window.I18N_DICTS.es = {
   "Priority sorts by (multiplier − 1) × amount, the extra stake: a large contract with a signal comes before a small one with the same signal. Amounts are compared only within one currency.": "Prioridad ordena por (multiplicador − 1) × importe, el monto adicional en juego: un contrato grande con una señal va antes que uno pequeño con la misma señal. Los importes solo se comparan dentro de una misma moneda.",
   "×1.0 · no threshold crossed in evaluated checks": "×1.0 · ningún umbral superado en las verificaciones evaluadas",
   "×1.0 · signals without measured weight": "×1.0 · señales sin peso medido",
+  "below ×1.0 · less frequent among proven cases, not low risk": "menos de ×1.0 · menos frecuente entre los casos probados, no es bajo riesgo",
+  "Partly checked · nothing found, but some checks could not run": "Revisado en parte · nada encontrado, pero algunas verificaciones no pudieron hacerse",
   "×1.0 · signals offset by evidence against": "×1.0 · señales compensadas por evidencia en contra",
   "below ×1.5": "menos de ×1.5",
   "×1.5–3": "×1.5–3",
@@ -899,6 +905,8 @@ window.I18N_DICTS.es = {
   "Priority · extra stake first": "Prioridad · mayor monto adicional primero",
   "How much more frequent records with these signals are among proven cases than among the same buyers’ other contracts; not a probability": "Cuánto más frecuentes son los registros con estas señales entre los casos probados que entre los demás contratos de los mismos compradores; no es una probabilidad",
   "Signals without measured weight": "Señales sin peso medido",
+  "Evidence against, not added: a heavier one of its family already counts.": "Evidencia en contra, no sumada: ya cuenta una más pesada de su familia.",
+  "Less frequent among proven cases": "Menos frecuente entre los casos probados",
   "Slightly more frequent among proven cases": "Algo más frecuente entre los casos probados",
   "More frequent among proven cases": "Más frecuente entre los casos probados",
   "Much more frequent among proven cases": "Mucho más frecuente entre los casos probados",
@@ -911,11 +919,19 @@ window.I18N_DICTS.es = {
   "The bid opening (개찰결과) was not found or does not say which bids were valid: not assessable.": "No se encontró la apertura de ofertas (개찰결과) o no indica qué ofertas eran válidas: no evaluable.",
   "Winning bid exactly at the lower award limit": "Oferta ganadora justo en el límite inferior de adjudicación",
   "The winning bid is not at the lower award limit.": "La oferta ganadora no está en el límite inferior de adjudicación.",
-  "The winning bid is within 1.01 percentage points of the tender’s lower award limit (낙찰하한율), where competitive bids cluster. Rigged tenders were rarely this close to the floor, so this lowers the index by 11 points.": "La oferta ganadora está a menos de 1,01 puntos porcentuales del límite inferior de adjudicación de la licitación (낙찰하한율), donde se agrupan las ofertas competitivas. Las licitaciones amañadas rara vez estaban tan cerca del límite, por lo que esto resta 11 puntos al índice.",
+  "The winning bid is within 1.01 percentage points of the tender’s lower award limit (낙찰하한율), where competitive bids cluster. Rigged tenders were rarely this close to the floor, so this lowers the index by 5.8 points.": "La oferta ganadora está a menos de 1,01 puntos porcentuales del límite inferior de adjudicación de la licitación (낙찰하한율), donde se agrupan las ofertas competitivas. Las licitaciones amañadas rara vez estaban tan cerca del límite, por lo que esto resta 5,8 puntos al índice.",
   "Few bids (exactly two)": "Pocas ofertas (exactamente dos)",
   "Two bids": "Dos ofertas",
   "One valid bid": "Una oferta válida",
   "At award floor": "En el umbral de adjudicación",
+  "Contract price increased": "Precio del contrato aumentado",
+  "No price increase in the two years after signing.": "Sin aumento de precio en los dos años siguientes a la firma.",
+  "A long-term contract (장기계속, yearly tranches), or signed less than two years ago with no increase so far: not assessable.": "Un contrato plurianual (장기계속, tramos anuales), o firmado hace menos de dos años sin aumento hasta ahora: no evaluable.",
+  "Three or more contract changes": "Tres o más modificaciones del contrato",
+  "Fewer than three changes in the two years after signing.": "Menos de tres modificaciones en los dos años siguientes a la firma.",
+  "A long-term contract (장기계속, yearly tranches), or signed less than two years ago with fewer than three changes so far: not assessable.": "Un contrato plurianual (장기계속, tramos anuales), o firmado hace menos de dos años con menos de tres modificaciones hasta ahora: no evaluable.",
+  "Single bid": "Oferta única",
+  "Two or more bids were opened.": "Se abrieron dos o más ofertas.",
   "Open APIs shown on this site": "API abiertas mostradas en este sitio",
   "Open APIs used in the research behind the indicators": "API abiertas usadas en la investigación detrás de los indicadores",
   "Contracts, change orders and every bidder's offer: the table, offers, bid ratios and award floors": "Contratos, modificaciones y la oferta de cada licitador: la tabla, las ofertas, los porcentajes de oferta y los umbrales de adjudicación",
@@ -953,7 +969,9 @@ window.I18N_DICTS.es = {
   "concentration": "concentración",
   "price": "precio",
   "all contracting institutions — contracts · KONEPS": "todas las entidades contratantes — contratos · KONEPS",
-  "Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.": "Las fechas son inclusivas y usan la fecha de registro mostrada por cada fuente, no una fecha de firma universal. Los registros con fecha desconocida no coinciden con un rango de fechas activo. La cobertura se limita a las instantáneas publicadas."
+  "Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.": "Las fechas son inclusivas y usan la fecha de registro mostrada por cada fuente, no una fecha de firma universal. Los registros con fecha desconocida no coinciden con un rango de fechas activo. La cobertura se limita a las instantáneas publicadas.",
+  "Partly checked": "Revisado en parte",
+  "Index not shown: some checks could not run on this record.": "Índice no mostrado: algunas comprobaciones no pudieron aplicarse a este registro."
  },
  "patterns": [
   [
@@ -1685,8 +1703,16 @@ window.I18N_DICTS.es = {
    "{a}: cuánto más frecuentes son estos registros entre los casos probados que entre los demás contratos de los mismos compradores. No es una probabilidad."
   ],
   [
-   "Evidence against: {a} points subtracted from the index. {b}",
-   "Evidencia en contra: se restan {a} puntos del índice. {b}"
+   "Evidence against: {a} points ({b}). Open the row for details.",
+   "Evidencia en contra: {a} puntos ({b}). Abra la fila para ver los detalles."
+  ],
+  [
+   "{a}: {b} points ({c}). Open the row for details.",
+   "{a}: {b} puntos ({c}). Abra la fila para ver los detalles."
+  ],
+  [
+   "{a}: {b} points ({c}). Not added: a heavier signal of its family already counts.",
+   "{a}: {b} puntos ({c}). No sumada: ya cuenta una señal más pesada de su familia."
   ],
   [
    "Against: {a}",
@@ -1733,36 +1759,64 @@ window.I18N_DICTS.es = {
    "Los {a} contratos con mayor puntuación de un total de {b}; elija una entidad para ver todos sus contratos."
   ],
   [
-   "Exactly two bids were opened in this tender (개찰결과). Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type and period. Specialised or small markets often draw few bidders lawfully.",
-   "En esta licitación se abrieron exactamente dos ofertas (개찰결과). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Los mercados especializados o pequeños suelen atraer pocos licitadores de forma lícita."
+   "Exactly two bids were opened in this tender (개찰결과). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Specialised or small markets often draw few bidders lawfully.",
+   "En esta licitación se abrieron exactamente dos ofertas (개찰결과). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Los mercados especializados o pequeños suelen atraer pocos licitadores de forma lícita."
   ],
   [
-   "Two or more bids were opened but only one was valid (the others rejected or invalid), as when cover bids are entered to be thrown out. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type and period. Bids are also rejected for honest mistakes.",
-   "Se abrieron dos o más ofertas pero solo una era válida (las demás rechazadas o no válidas), como cuando se presentan ofertas de cobertura para que se descarten. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Las ofertas también se rechazan por errores de buena fe."
+   "Two or more bids were opened but only one was valid (the others rejected or invalid), as when cover bids are entered to be thrown out. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Bids are also rejected for honest mistakes.",
+   "Se abrieron dos o más ofertas pero solo una era válida (las demás rechazadas o no válidas), como cuando se presentan ofertas de cobertura para que se descarten. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Las ofertas también se rechazan por errores de buena fe."
   ],
   [
-   "The winning bid is at least 1.01 percentage points (of the reserve price) above the tender’s lower award limit (낙찰하한율), where Korean bids usually cluster. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). A bidder may also simply price higher.",
-   "La oferta ganadora está al menos 1,01 puntos porcentuales (del precio de reserva) por encima del límite inferior de adjudicación de la licitación (낙찰하한율), donde suelen agruparse las ofertas coreanas. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad, periodo y resultado del recuento de ofertas (exactamente dos ofertas, gran diferencia entre las dos más bajas). Un licitador también puede simplemente ofertar más alto."
+   "The winning bid is at least 1.01 percentage points (of the reserve price) above the tender’s lower award limit (낙찰하한율), where Korean bids usually cluster. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). A bidder may also simply price higher.",
+   "La oferta ganadora está al menos 1,01 puntos porcentuales (del precio de reserva) por encima del límite inferior de adjudicación de la licitación (낙찰하한율), donde suelen agruparse las ofertas coreanas. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad, periodo y resultado del recuento de ofertas (exactamente dos ofertas, gran diferencia entre las dos más bajas). Un licitador también puede simplemente ofertar más alto."
   ],
   [
-   "The contract amount is between 92.2 % and 100 % of the reserve price (예정가격). Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). Lawful awards also come close to the reserve price.",
-   "El importe del contrato está entre el 92,2 % y el 100 % del precio de reserva (예정가격). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad, periodo y resultado del recuento de ofertas (exactamente dos ofertas, gran diferencia entre las dos más bajas). Las adjudicaciones lícitas también se acercan al precio de reserva."
+   "The contract amount is between 92.2 % and 100 % of the reserve price (예정가격). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). Lawful awards also come close to the reserve price.",
+   "El importe del contrato está entre el 92,2 % y el 100 % del precio de reserva (예정가격). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad, periodo y resultado del recuento de ofertas (exactamente dos ofertas, gran diferencia entre las dos más bajas). Las adjudicaciones lícitas también se acercan al precio de reserva."
   ],
   [
-   "The gap between the two lowest valid bids is large against the spread of the other valid bids (above the 90th percentile for this business type and year), the pattern cover bids placed above an agreed winner leave. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value, business type and period. It also arises by chance.",
-   "La diferencia entre las dos ofertas válidas más bajas es grande respecto a la dispersión de las demás ofertas válidas (por encima del percentil 90 para este tipo de actividad y año), el patrón que dejan las ofertas de cobertura situadas por encima de un ganador pactado. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. También ocurre por azar."
+   "The gap between the two lowest valid bids is large against the spread of the other valid bids (above the 90th percentile for this business type and year), the pattern cover bids placed above an agreed winner leave. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. It also arises by chance.",
+   "La diferencia entre las dos ofertas válidas más bajas es grande respecto a la dispersión de las demás ofertas válidas (por encima del percentil 90 para este tipo de actividad y año), el patrón que dejan las ofertas de cobertura situadas por encima de un ganador pactado. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. También ocurre por azar."
   ],
   [
-   "This supplier’s contracts make up at least 25 % of the contracting office’s contract amount for the signing year. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value. A sole specialist supplier is often lawful.",
-   "Los contratos de este proveedor representan al menos el 25 % del importe de contratos de la entidad contratante en el año de firma. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato. Tener un único proveedor especializado suele ser lícito."
+   "This supplier’s contracts make up at least 25 % of the contracting office’s contract amount for the signing year. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value. A sole specialist supplier is often lawful.",
+   "Los contratos de este proveedor representan al menos el 25 % del importe de contratos de la entidad contratante en el año de firma. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato. Tener un único proveedor especializado suele ser lícito."
   ],
   [
-   "This contract alone is at least 5 % of the contracting office’s contract amount for its signing year. Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value. Large purchases are often lawful.",
-   "Este contrato por sí solo representa al menos el 5 % del importe de contratos de la entidad contratante en su año de firma. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato. Las compras grandes suelen ser lícitas."
+   "This contract alone is at least 5 % of the contracting office’s contract amount for its signing year. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value. Large purchases are often lawful.",
+   "Este contrato por sí solo representa al menos el 5 % del importe de contratos de la entidad contratante en su año de firma. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato. Las compras grandes suelen ser lícitas."
   ],
   [
-   "This supplier won at least 60 % of the contracting office’s contracts of this business type in the signing year (10 or more contracts). Among tenders the Fair Trade Commission found rigged and contracts tied to corruption convictions it was {a} times as frequent as among the same contracting offices’ other contracts, at equal contract value.",
-   "Este proveedor obtuvo al menos el 60 % de los contratos de la entidad contratante de este tipo de actividad en el año de firma (10 contratos o más). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas y los contratos vinculados a condenas por corrupción, era {a} veces más frecuente que entre los demás contratos de las mismas entidades contratantes, a igual importe del contrato."
+   "This supplier won at least 60 % of the contracting office’s contracts of this business type in the signing year (10 or more contracts). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value.",
+   "Este proveedor obtuvo al menos el 60 % de los contratos de la entidad contratante de este tipo de actividad en el año de firma (10 contratos o más). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato."
+  ],
+  [
+   "The winning bid is within 0.01 percentage points of the tender’s lower award limit (낙찰하한율), as when the winner knows the reserve price in advance. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest). Many bidders aim at the floor, and some land on it by chance.",
+   "La oferta ganadora está a menos de 0,01 puntos porcentuales del límite inferior de adjudicación de la licitación (낙찰하한율), como cuando el ganador conoce de antemano el precio de reserva. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad, periodo y resultado del recuento de ofertas (exactamente dos ofertas, gran diferencia entre las dos más bajas). Muchos licitadores apuntan al límite y algunos lo alcanzan por azar."
+  ],
+  [
+   "Awarded by restricted (제한경쟁) or nominated (지명경쟁) competition, which limits who may bid. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Restrictions are often lawful (region, licence, performance record).",
+   "Adjudicado por competencia restringida (제한경쟁) o por invitación (지명경쟁), que limita quién puede licitar. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Las restricciones suelen ser lícitas (región, licencia, experiencia)."
+  ],
+  [
+   "A later version of the contract raised its amount (within two years of signing). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Prices also rise lawfully with added work or indexation.",
+   "Una versión posterior del contrato aumentó su importe (en los dos años siguientes a la firma). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Los precios también suben de forma lícita por trabajos adicionales o indexación."
+  ],
+  [
+   "The contract was changed three or more times within two years of signing. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Long works are often amended lawfully.",
+   "El contrato se modificó tres o más veces en los dos años siguientes a la firma. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Las obras largas suelen modificarse de forma lícita."
+  ],
+  [
+   "At least two bids in this tender (2 to 20 bids) were submitted in the same minute, as when one party enters several bids. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Bids also bunch lawfully before a deadline.",
+   "Al menos dos ofertas de esta licitación (de 2 a 20 ofertas) se presentaron en el mismo minuto, como cuando una misma parte presenta varias ofertas. Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Las ofertas también se concentran de forma lícita antes del plazo."
+  ],
+  [
+   "The valid bids are unusually close to one another (coefficient of variation below the 10th percentile for this business type and year). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Korean bids cluster near the lower award limit by design, so this is a weak signal.",
+   "Las ofertas válidas están inusualmente próximas entre sí (coeficiente de variación por debajo del percentil 10 para este tipo de actividad y año). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. En Corea las ofertas se agrupan por diseño cerca del límite inferior de adjudicación, así que es una señal débil."
+  ],
+  [
+   "Only one bid was opened in this tender (개찰결과). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value, business type and period. Rigging needs cover bids, so lone bids were rarely rigged; a lone bid can still mean competitors were kept out.",
+   "En esta licitación se abrió una sola oferta (개찰결과). Entre las licitaciones que la Comisión de Comercio Justo declaró amañadas, los contratos vinculados a condenas por corrupción y los contratos que la Junta de Auditoría e Inspección objetó, su frecuencia era {a} veces la de los demás contratos de las mismas entidades contratantes, a igual importe del contrato, tipo de actividad y periodo. Un amaño necesita ofertas de cobertura, por lo que las ofertas únicas rara vez estaban amañadas; aun así, una oferta única puede indicar que se excluyó a competidores."
   ],
   [
    "{a} versions in all",
@@ -1791,6 +1845,14 @@ window.I18N_DICTS.es = {
   [
    "Contract {a} · Buyer {b} · KR-BRN {c}",
    "Contrato {a} · Comprador {b} · KR-BRN {c}"
+  ],
+  [
+   "Nothing found in the checks that could run; no {a} check could run on this record, so no index is shown.",
+   "Nada encontrado en las comprobaciones que pudieron aplicarse; ninguna comprobación de {a} pudo aplicarse a este registro, por lo que no se muestra índice."
+  ],
+  [
+   "No index shown: nothing found in the checks that ran, but no {a} check could run on this record.",
+   "Índice no mostrado: nada encontrado en las comprobaciones aplicadas, pero ninguna comprobación de {a} pudo aplicarse a este registro."
   ]
  ]
 };

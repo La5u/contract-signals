@@ -156,12 +156,17 @@ def scan(db, tenders):
     amounts = {to_int(t.get('award_amount')) for t in tenders} - {None}
     notices = {str(t['notice_no']).split('-')[0].strip() for t in tenders if t.get('notice_no')}
     rows = defaultdict(list)  # key -> rows, keys: ('n', name) / ('a', amount) / ('no', notice)
-    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
-    seen = 0
-    for rec in con.execute(f'SELECT {", ".join(COLS)} FROM versions'):
+    seen, keys = 0, set()
+    for rec in (rec for d in ([db] if isinstance(db, (str, Path)) else db)
+                for rec in sqlite3.connect(f'file:{d}?mode=ro', uri=True).execute(f'SELECT {", ".join(COLS)} FROM versions')):
         seen += 1
         r = dict(zip(COLS, rec))
         n, a, no = norm_name(r['supplier_name']), r['amount'], (r['notice_no'] or '').strip()
+        if not (n in names or a in amounts or no in notices):
+            continue
+        if (r['cntrct_no'], r['ord']) in keys:  # a version in both downloads (1995–2009 and 2010+)
+            continue
+        keys.add((r['cntrct_no'], r['ord']))
         if n in names:
             rows[('n', n)].append(r)
         if a in amounts:
@@ -202,6 +207,14 @@ def match(t, rows):
     if notice:
         found = rows.get(('no', notice), [])
         hit = summarize(found)
+        # 2026-11-04, with the 1995–2009 contracts: KEPCO's own notice numbers collide with old KONEPS ones (a
+        # transformer tender "matched" a school's rice-cake contract on a 0.5 name overlap); a named buyer that agrees
+        # with none of the rows needs near-identical names. Only for pre-2010 rows: from 2010 the procurement service
+        # buys for other bodies under its own name (vaccines for the disease agency), and those links were checked
+        foreign = (buyer_tokens(t.get('buyer')) and all((r['signed'] or '') < '2010' for r in found)
+                   and not any(buyer_match(t, r) for r in found))
+        if foreign:
+            hit = [c for c in hit if (name_overlap(t, c) or 0) >= 0.8]
         if hit and (any(plausible(t, c, award) for c in hit)
                     or (not award and not t.get('tender_name') and any(buyer_match(t, r) for r in found))):
             return 'notice', hit
@@ -239,7 +252,8 @@ def match(t, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--tenders', type=Path, default=BASE / 'ftc/extract/checked.jsonl')
-    parser.add_argument('--db', type=Path, default=BASE / 'opnstd.sqlite')
+    parser.add_argument('--db', type=Path, nargs='+', default=[BASE / 'opnstd.sqlite', BASE / 'opnstd-pre2010.sqlite'],
+                        help='contract downloads (default 2010+ and 1995–2009, owner 2026-11-04)')
     parser.add_argument('--out', type=Path, default=BASE / 'ftc/extract/links.jsonl')
     args = parser.parse_args()
     tenders = load_tenders(args.tenders)

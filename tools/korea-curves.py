@@ -122,7 +122,15 @@ def context(contracts, bids=None, group=None):
             total[(c['buyer'], c['year'])] += c['amount']
             if c['supplier']:
                 by_supplier[(c['buyer'], c['year'], c['supplier'])] += c['amount']
-    opening = (lambda c: bids.opening(c['notice'], c.get('notice_ord', ''), c.get('supplier')) if c['notice'] else None) if bids else (lambda c: None)
+    lookup = (lambda c: bids.opening(c['notice'], c.get('notice_ord', ''), c.get('supplier')) if c['notice'] else None) if bids else (lambda c: None)
+    last = [None, None]
+
+    def opening(c):
+        # One lookup per contract: every bid measure and _bids ask for the same opening in a row (a query and a JSON
+        # parse each); the measures only read it.
+        if last[0] is not c:
+            last[0], last[1] = c, lookup(c)
+        return last[1]
     return {'total': total, 'by_supplier': by_supplier, 'opening': opening, 'group': group or {}}
 
 
@@ -395,16 +403,16 @@ def counter_range(d, rows, measure):
 def value_controlled(d, lo, hi, check):
     """The range rated with the value-band control of tools/korea-bid-controls.py (factor value, buyer resamples)."""
     inr = (d.x >= lo) & (d.x < hi)
-    units = [(int(b), bool(l), float(w), 'signal' if s else 'clear', {'value': int(v)})
-             for b, l, w, s, v in zip(d.buyer, d.lab, d.w, inr, d.band)]
+    units = [(int(b), bool(l), float(w), 'signal' if s else 'clear', {'value': int(v)}, int(c) if l else None)
+             for b, l, w, s, v, c in zip(d.buyer, d.lab, d.w, inr, d.band, d.case)]
     return bc.analyse(units, check, ['value'], pp.SEED)
 
 
 def bidders_controlled(d, lo, hi, check):
     """The range rated with the bidder-count control of tools/korea-bid-controls.py (its BIDDER_BINS)."""
     inr = (d.x >= lo) & (d.x < hi)
-    units = [(int(b), bool(l), float(w), 'signal' if s else 'clear', {'bidders': n})
-             for b, l, w, s, n in zip(d.buyer, d.lab, d.w, inr, d.bidbin)]
+    units = [(int(b), bool(l), float(w), 'signal' if s else 'clear', {'bidders': n}, int(c) if l else None)
+             for b, l, w, s, n, c in zip(d.buyer, d.lab, d.w, inr, d.bidbin, d.case)]
     return bc.analyse(units, check, ['bidders'], pp.SEED)
 
 

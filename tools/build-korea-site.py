@@ -34,6 +34,10 @@ from itertools import groupby
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import open_beside  # noqa: E402
 
 BASE = Path.home() / '.cache/contract-signals/korea'
 PSEUDONYM_KEY = Path.home() / '.config/contract-signals/pseudonym.key'
@@ -224,7 +228,7 @@ def main(argv=None):
     tmp = tempfile.TemporaryDirectory(dir=Path(args.out).parent)
     db.execute('attach ? as k', (str(Path(tmp.name) / 'checks.sqlite'),))
     db.execute('create table k.checks (cntrct_no text primary key, letters text, bids integer) without rowid')
-    with open(args.checks, encoding='utf-8') as f:
+    with open_beside(args.checks) as f:   # the checks file lives on the home server: streamed compressed (7 s; ~35 s+ through sshfs)
         header = next(f).rstrip('\n').split('\t')
         order = [h.split(' ')[0] for h in header[1:]]
         if order != CHECK_ORDER + ['bids']:

@@ -18,61 +18,23 @@ import gzip
 import json
 import os
 import sys
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
 from datetime import date
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from korea_api import Client, Quota as Budget, KEY_FILE, QUOTA  # noqa: E402
 
 BASE = 'https://apis.data.go.kr/1690000/CntrctInfoService/'
 KINDS = {'domestic': 'getDmstcCntrctInfoList', 'facility': 'getFcltyCntrctInfoList', 'foreign': 'getOutnatnCntrctInfoList'}
-KEY_FILE = Path.home() / '.config/contract-signals/data-go-kr.key'
 CACHE = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'contract-signals/korea/dapa/contracts'
 ROWS = 1000
-QUOTA = 'LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR'
 
 
-class Budget(Exception):
-    pass
-
-
-class Api:
+class Api(Client):
     def __init__(self, key, max_calls, delay):
-        self.key, self.max_calls, self.delay, self.calls = key, max_calls, delay, {}
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-
-    def get(self, operation, **params):
-        """(totalCount, items) of one page; raises Budget at the quota or the per-operation limit."""
-        if self.calls.get(operation, 0) >= self.max_calls:
-            raise Budget(f'{operation}: --max-calls reached')
-        self.calls[operation] = self.calls.get(operation, 0) + 1
-        query = urllib.parse.urlencode(dict(serviceKey=self.key, _type='json', numOfRows=ROWS, **params))
-        for attempt in range(7):
-            try:
-                body = self.opener.open(f'{BASE}{operation}?{query}', timeout=180).read().decode('utf-8', 'replace')
-                break
-            except Exception as error:
-                text = error.read().decode('utf-8', 'replace') if isinstance(error, urllib.error.HTTPError) else ''
-                if QUOTA in text:
-                    raise Budget(f'{operation}: daily quota')
-                if attempt == 6:
-                    raise SystemExit(f'{operation} {params}: {type(error).__name__}: {str(error).replace(self.key, "<KEY>")[:200]}')
-                print(f'retry {attempt + 1}/6 {operation} {params}: {type(error).__name__}', file=sys.stderr, flush=True)
-                time.sleep(min(300, 15 * 2 ** attempt))
-        time.sleep(self.delay)
-        if QUOTA in body:
-            raise Budget(f'{operation}: daily quota')
-        try:
-            response = json.loads(body)['response']
-        except (ValueError, KeyError):
-            raise SystemExit(f'{operation} {params}: unexpected reply: {body.replace(self.key, "<KEY>")[:300]}')
-        if response['header']['resultCode'] != '00':
-            raise SystemExit(f'{operation} {params}: {response["header"]}')
-        items = (response.get('body') or {}).get('items') or []
-        if isinstance(items, dict):
-            items = items.get('item', [])
-        return int((response.get('body') or {}).get('totalCount') or 0), items if isinstance(items, list) else [items]
+        super().__init__(key, max_calls, base=BASE, key_param='serviceKey', type_param='_type', rows=ROWS,
+                         attempts=7, backoff=15, timeout=180, delay=delay, per_operation=True,
+                         limit_message='{operation}: --max-calls reached', quota_message='{operation}: daily quota',
+                         retry_messages=True, tolerant_body=True)
 
 
 def months(start, end, first):

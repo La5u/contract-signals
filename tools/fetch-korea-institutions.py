@@ -4,7 +4,7 @@
 사용자정보서비스 getDminsttInfo02 (data.go.kr 15129466), inqryDiv=1 by registration or change date, one calendar year
 per window -> ~/.cache/contract-signals/korea/institutions/institutions.jsonl (code, name, jurisdiction, three type
 levels, region code and name, top-level institution, deleted flag, change date) and done.txt (finished years).
-Telephone, fax and street address are dropped. A rerun skips finished years; the latest change of a code wins when read.
+Every other field (telephone, fax, street address) is kept under its API name. A rerun skips finished years; the latest change of a code wins when read.
 """
 import argparse
 import importlib.util
@@ -42,12 +42,14 @@ def main():
         def one(year):
             try:
                 rows = client.all_pages(PATH, inqryDiv=1, inqryBgnDt=f'{year}01010000', inqryEndDt=f'{year}12312359')
-            except group.Quota:
-                print(f'{year} stopped: quota or --max-calls; rerun later', flush=True)
+            except group.Quota as stop:
+                why = 'server daily quota spent' if isinstance(stop, group.DailyQuota) else '--max-calls reached (not the server quota)'
+                print(f'{year} stopped: {why}; rerun later', flush=True)
                 return
             with lock:  # a year's rows and its done line are written together, so a stop loses nothing
                 for r in rows:
-                    fo.write(json.dumps({v: (r.get(k) or '').strip() or None for k, v in KEEP.items()}, ensure_ascii=False) + '\n')
+                    fo.write(json.dumps({**{v: (r.get(k) or '').strip() or None for k, v in KEEP.items()},
+                                        **{k: v for k, v in r.items() if k not in KEEP}}, ensure_ascii=False) + '\n')
                 fo.flush()
                 fd.write(f'{year}\n')
                 fd.flush()

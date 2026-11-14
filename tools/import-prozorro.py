@@ -34,6 +34,7 @@ RAW = ROOT / "data/prozorro/raw"
 EXTRACT = ROOT / "data/prozorro.json"
 COVERAGE = ROOT / "data/prozorro-coverage.json"
 CHANGES = ROOT / "data/prozorro-contract-changes.json"
+CONTRACT_RAW = Path(os.environ.get("XDG_CACHE_HOME", str(Path.home() / ".cache"))) / "contract-signals/prozorro-contracts"
 SEARCH = "https://prozorro.gov.ua/api/search/tenders"
 DETAILS = "https://prozorro.gov.ua/api/tenders/{tender_id}/details"
 API = "https://public-api.prozorro.gov.ua/api/2.5"
@@ -233,7 +234,10 @@ def minimized_changes(contract):
 
 
 def fetch_contract_changes():
-    """Serial, resumable enrichment of retained rows, without saving API bodies."""
+    """Serial, resumable enrichment of retained rows. The published snapshot holds only minimised amendment
+    features; every API body is saved whole to the private cache CONTRACT_RAW/<id>.json.gz (owner 2026-11-04: raw
+    downloads keep every field). A contract is fetched when its snapshot entry or its raw body is missing; an
+    existing snapshot entry is left as it is."""
     manifest = json.loads((RAW / "manifest.json").read_text(encoding="utf-8"))
     if [b["code"] for b in manifest["buyers"]] != [b["code"] for b in BUYERS]:
         raise ValueError("Raw manifest does not describe the announced cohort")
@@ -263,17 +267,23 @@ def fetch_contract_changes():
         temp.write_text(json.dumps(snapshot, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         temp.replace(CHANGES)
 
-    for internal_id in sorted(ids - snapshot["contracts"].keys()):
+    CONTRACT_RAW.mkdir(parents=True, exist_ok=True)
+    raw_path = lambda i: CONTRACT_RAW / f"{i}.json.gz"
+    for internal_id in sorted(i for i in ids if i not in snapshot["contracts"] or not raw_path(i).exists()):
         for attempt in range(6):
             # Includes retries: starts are always at least a second apart.
             time.sleep(1)
             try:
                 request = urllib.request.Request(f"{API}/contracts/{internal_id}", headers=UA)
                 with urllib.request.urlopen(request, timeout=90) as response:
-                    contract = json.load(response)["data"]
+                    body = json.load(response)
+                contract = body["data"]
                 if contract.get("id") != internal_id:
                     raise ValueError("contract id mismatch")
-                snapshot["contracts"][internal_id] = minimized_changes(contract)
+                part = raw_path(internal_id).with_suffix(".part")
+                part.write_bytes(gzip.compress(json.dumps(body, ensure_ascii=False).encode()))
+                part.replace(raw_path(internal_id))
+                snapshot["contracts"].setdefault(internal_id, minimized_changes(contract))
                 failed.discard(internal_id)
                 break
             except urllib.error.HTTPError as e:

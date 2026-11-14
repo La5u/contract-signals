@@ -1,0 +1,2183 @@
+{
+ "direct_comparison": {
+  "labelled_contracts": 67,
+  "eligible_labelled_contracts": 65,
+  "unknown_or_placeholder_buyer_contracts": 2,
+  "labelled_tenders": 67,
+  "labelled_buyers": 55,
+  "buyer_years": 81,
+  "all_year_listings": 0,
+  "listing_gaps": 0,
+  "listed_candidates": 8326,
+  "inspected_candidates": 8326,
+  "uncached_candidates": 4881,
+  "comparison_contracts": 0,
+  "candidate_scan_truncated": false
+ },
+ "plan": "research/calibration/ukraine-pattern-checks-plan.md",
+ "sample": null,
+ "input_rows": 11462,
+ "cohort_rows": 11462,
+ "raw_reads": 11462,
+ "raw_unavailable": 0,
+ "unavailable_patterns": {
+  "1": "No linked failed-round bidder/price history in contract-row cohort.",
+  "2": "No failed-round scope/version and estimate series in contract-row cohort.",
+  "7b-limit": "No validated dated applicable direct-award limit; historical bands removed.",
+  "6": "No signed-to-final unit-price versions or applicable dated cap/review rule.",
+  "12": "Document metadata is not restrictive-clause text matched to each lot.",
+  "14": "No dated supplier exclusion intervals linked to these rows.",
+  "18": "subcontractingDetails is text; no structured subcontractor identifiers/address pairs."
+ },
+ "results": {
+  "all tenders": {
+   "labelled": 2716,
+   "comparison": 8679,
+   "skipped": {
+    "collusion": 67
+   },
+   "checks": [
+    {
+     "candidate": "1 Failed rounds before direct (count)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No linked failed-round bidder/price history in contract-row cohort."
+    },
+    {
+     "candidate": "2 Failed-round estimate increase (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No failed-round scope/version and estimate series in contract-row cohort."
+    },
+    {
+     "candidate": "3 Buyer exact-ceiling share (%)",
+     "range": [
+      1.3157894736842106,
+      25.0
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 2637,
+     "comparison_known": 8457,
+     "cases": 714,
+     "cv_gain": -0.00013802376589813203,
+     "cv_gain_se": 0.0008767687814689409,
+     "scorable_folds": 5,
+     "all": {
+      "check": "3 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 134.0,
+       "buyers": 1135,
+       "tender_hits": 816,
+       "tenders": 2637,
+       "rate": 0.118
+      },
+      "comparison": {
+       "buyer_hits": 138.0,
+       "buyers": 1201,
+       "tender_hits": 2634,
+       "tenders": 8457,
+       "rate": 0.115
+      },
+      "lr_raw": 1.025,
+      "lr_shrunk": 1.024,
+      "lr_ci": [
+       0.987,
+       1.061
+      ],
+      "lr_confident": 1.013,
+      "proposed_points": 0.3,
+      "proposed_points_ci": [
+       0.0,
+       0.9
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       1.3157894736842106,
+       25.0
+      ],
+      "decision": "0.2 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "3-ratio Award / estimate (ratio)",
+     "range": [
+      0.9473703743895822,
+      0.9999563132974916
+     ],
+     "cv_accepted": true,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 2624,
+     "comparison_known": 8448,
+     "cases": 713,
+     "cv_gain": 0.00943063668090649,
+     "cv_gain_se": 0.0030279442720108013,
+     "scorable_folds": 5,
+     "all": {
+      "check": "3-ratio chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 695.87,
+       "buyers": 1130,
+       "tender_hits": 1587,
+       "tenders": 2624,
+       "rate": 0.616
+      },
+      "comparison": {
+       "buyer_hits": 542.54,
+       "buyers": 1201,
+       "tender_hits": 4054,
+       "tenders": 8448,
+       "rate": 0.452
+      },
+      "lr_raw": 1.363,
+      "lr_shrunk": 1.36,
+      "lr_ci": [
+       1.29,
+       1.437
+      ],
+      "lr_confident": 1.337,
+      "proposed_points": 4.4,
+      "proposed_points_ci": [
+       3.7,
+       5.2
+      ],
+      "decision_points": 4.2,
+      "interval": [
+       0.9473703743895822,
+       0.9999563132974916
+      ],
+      "decision": "4.2 points"
+     },
+     "decision": "4.2 points"
+    },
+    {
+     "candidate": "4 Direct unit-price premium (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 65,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "5a Matched independent-supplier lines (count)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 1,
+     "comparison_known": 0,
+     "cases": 1,
+     "skip": "No known values in both eligible groups"
+    },
+    {
+     "candidate": "5a-spread Matched-line markup spread (percentage points)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No known values in both eligible groups"
+    },
+    {
+     "candidate": "5a-markup Minimum matched-line markup (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 1,
+     "comparison_known": 0,
+     "cases": 1,
+     "skip": "No known values in both eligible groups"
+    },
+    {
+     "candidate": "5b Exact bidder-price-ratio recurrence (events)",
+     "range": [
+      2.0,
+      13.0
+     ],
+     "cv_accepted": true,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 2288,
+     "comparison_known": 5660,
+     "cases": 636,
+     "cv_gain": 0.002766050250656993,
+     "cv_gain_se": 0.002472569634055341,
+     "scorable_folds": 5,
+     "all": {
+      "check": "5b chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 27.94,
+       "buyers": 1002,
+       "tender_hits": 102,
+       "tenders": 2288,
+       "rate": 0.028
+      },
+      "comparison": {
+       "buyer_hits": 5.72,
+       "buyers": 1078,
+       "tender_hits": 100,
+       "tenders": 5660,
+       "rate": 0.005
+      },
+      "lr_raw": 4.837,
+      "lr_shrunk": 4.799,
+      "lr_ci": [
+       2.743,
+       8.908
+      ],
+      "lr_confident": 3.965,
+      "proposed_points": 22.6,
+      "proposed_points_ci": [
+       14.6,
+       31.6
+      ],
+      "decision_points": 19.9,
+      "interval": [
+       2.0,
+       13.0
+      ],
+      "decision": "19.9 points"
+     },
+     "decision": "19.9 points"
+    },
+    {
+     "candidate": "6 Amendment distance from applicable cap (percentage points)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No signed-to-final unit-price versions or applicable dated cap/review rule."
+    },
+    {
+     "candidate": "7a Consecutive direct pair-years (years)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 65,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "7b Same-day direct pair (contracts)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 65,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "7b-limit Amount / applicable direct-award limit (ratio)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No validated dated applicable direct-award limit; historical bands removed."
+    },
+    {
+     "candidate": "8 Sole-source winner competitive elsewhere",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 65,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "9 Competition to direct",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "9",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.0,
+       "buyers": 88,
+       "tender_hits": 0,
+       "tenders": 289,
+       "rate": 0.0
+      },
+      "comparison": {
+       "buyer_hits": 0.0,
+       "buyers": 137,
+       "tender_hits": 0,
+       "tenders": 551,
+       "rate": 0.0
+      },
+      "lr_raw": 0.0,
+      "lr_shrunk": 0.102,
+      "lr_ci": [
+       0.086,
+       0.123
+      ],
+      "lr_confident": 0.096,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "9-offers Prior minus current offers (count)",
+     "range": [
+      11.0,
+      18.0
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 289,
+     "comparison_known": 551,
+     "cases": 133,
+     "cv_gain": -0.019967742551763812,
+     "cv_gain_se": 0.012692558446376024,
+     "scorable_folds": 5,
+     "all": {
+      "check": "9-offers chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.91,
+       "buyers": 88,
+       "tender_hits": 63,
+       "tenders": 289,
+       "rate": 0.01
+      },
+      "comparison": {
+       "buyer_hits": 0.66,
+       "buyers": 137,
+       "tender_hits": 147,
+       "tenders": 551,
+       "rate": 0.005
+      },
+      "lr_raw": 1.23,
+      "lr_shrunk": 1.207,
+      "lr_ci": [
+       0.09,
+       1.782
+      ],
+      "lr_confident": 0.109,
+      "proposed_points": 2.7,
+      "proposed_points_ci": [
+       0.0,
+       8.3
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       11.0,
+       18.0
+      ],
+      "decision": "no points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "10 Lowest-two bid gap (%)",
+     "range": [
+      0.003853250206747048,
+      5.946132339235787
+     ],
+     "cv_accepted": true,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 2527,
+     "comparison_known": 6609,
+     "cases": 689,
+     "cv_gain": 0.0033075714011277847,
+     "cv_gain_se": 0.0018388686691956937,
+     "scorable_folds": 5,
+     "all": {
+      "check": "10 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 809.26,
+       "buyers": 1110,
+       "tender_hits": 1838,
+       "tenders": 2527,
+       "rate": 0.729
+      },
+      "comparison": {
+       "buyer_hits": 735.15,
+       "buyers": 1150,
+       "tender_hits": 4362,
+       "tenders": 6609,
+       "rate": 0.639
+      },
+      "lr_raw": 1.141,
+      "lr_shrunk": 1.139,
+      "lr_ci": [
+       1.093,
+       1.188
+      ],
+      "lr_confident": 1.122,
+      "proposed_points": 1.9,
+      "proposed_points_ci": [
+       1.3,
+       2.5
+      ],
+      "decision_points": 1.7,
+      "interval": [
+       0.003853250206747048,
+       5.946132339235787
+      ],
+      "decision": "1.7 points"
+     },
+     "decision": "1.7 points"
+    },
+    {
+     "candidate": "11 Prior cover losses before win (events)",
+     "range": [
+      2.0,
+      6.0
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 370,
+     "comparison_known": 754,
+     "cases": 131,
+     "cv_gain": -0.005227368849530701,
+     "cv_gain_se": 0.007386342449964069,
+     "scorable_folds": 5,
+     "all": {
+      "check": "11 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 10.87,
+       "buyers": 116,
+       "tender_hits": 55,
+       "tenders": 370,
+       "rate": 0.094
+      },
+      "comparison": {
+       "buyer_hits": 9.79,
+       "buyers": 181,
+       "tender_hits": 59,
+       "tenders": 754,
+       "rate": 0.054
+      },
+      "lr_raw": 1.657,
+      "lr_shrunk": 1.605,
+      "lr_ci": [
+       0.889,
+       2.932
+      ],
+      "lr_confident": 1.287,
+      "proposed_points": 6.8,
+      "proposed_points_ci": [
+       0.0,
+       15.5
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       2.0,
+       6.0
+      ],
+      "decision": "3.6 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "12 Lone bids with restrictive clause (count)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "Document metadata is not restrictive-clause text matched to each lot."
+    },
+    {
+     "candidate": "13 Winner age (days)",
+     "range": [
+      null,
+      7315.84
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 2269,
+     "comparison_known": 6798,
+     "cases": 635,
+     "cv_gain": -0.0010654507717122509,
+     "cv_gain_se": 0.002879276101767149,
+     "scorable_folds": 5,
+     "all": {
+      "check": "13 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 912.68,
+       "buyers": 1006,
+       "tender_hits": 2059,
+       "tenders": 2269,
+       "rate": 0.907
+      },
+      "comparison": {
+       "buyer_hits": 977.31,
+       "buyers": 1159,
+       "tender_hits": 5846,
+       "tenders": 6798,
+       "rate": 0.843
+      },
+      "lr_raw": 1.076,
+      "lr_shrunk": 1.076,
+      "lr_ci": [
+       1.05,
+       1.102
+      ],
+      "lr_confident": 1.066,
+      "proposed_points": 1.1,
+      "proposed_points_ci": [
+       0.7,
+       1.4
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       null,
+       7315.84
+      ],
+      "decision": "0.9 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "14 Signing during exclusion",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "14",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "comparison": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "lr_raw": null,
+      "lr_shrunk": null,
+      "lr_ci": null,
+      "lr_confident": null,
+      "proposed_points": "too few (0 buyers)",
+      "proposed_points_ci": null,
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "15 Cheaper rejected bids below highest winner (count)",
+     "range": [
+      3.0,
+      null
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 2527,
+     "comparison_known": 6609,
+     "cases": 689,
+     "cv_gain": -0.00032549998212161313,
+     "cv_gain_se": 0.0008687677677522423,
+     "scorable_folds": 5,
+     "all": {
+      "check": "15 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 30.59,
+       "buyers": 1110,
+       "tender_hits": 59,
+       "tenders": 2527,
+       "rate": 0.028
+      },
+      "comparison": {
+       "buyer_hits": 13.16,
+       "buyers": 1150,
+       "tender_hits": 72,
+       "tenders": 6609,
+       "rate": 0.011
+      },
+      "lr_raw": 2.322,
+      "lr_shrunk": 2.31,
+      "lr_ci": [
+       1.46,
+       3.767
+      ],
+      "lr_confident": 1.99,
+      "proposed_points": 12.1,
+      "proposed_points_ci": [
+       5.5,
+       19.1
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       3.0,
+       null
+      ],
+      "decision": "9.9 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "16 Extra quantity with unawarded valid lot (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 35,
+     "comparison_known": 60,
+     "cases": 29,
+     "skip": "Fewer than two scorable folds or no eligible range"
+    },
+    {
+     "candidate": "17 Days since nearest prior design award (days)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 4,
+     "comparison_known": 5,
+     "cases": 1,
+     "skip": "Fewer than two scorable folds or no eligible range"
+    },
+    {
+     "candidate": "18 Related reciprocal subcontractor",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "18",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "comparison": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "lr_raw": null,
+      "lr_shrunk": null,
+      "lr_ci": null,
+      "lr_confident": null,
+      "proposed_points": "too few (0 buyers)",
+      "proposed_points_ci": null,
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "19 Bidders share contact or address",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "19",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 92.1,
+       "buyers": 1098,
+       "tender_hits": 195,
+       "tenders": 2608,
+       "rate": 0.084
+      },
+      "comparison": {
+       "buyer_hits": 6.71,
+       "buyers": 1198,
+       "tender_hits": 105,
+       "tenders": 8369,
+       "rate": 0.006
+      },
+      "lr_raw": 13.949,
+      "lr_shrunk": 13.832,
+      "lr_ci": [
+       9.586,
+       22.475
+      ],
+      "lr_confident": 12.224,
+      "proposed_points": 37.9,
+      "proposed_points_ci": [
+       32.6,
+       44.9
+      ],
+      "decision_points": 36.1
+     },
+     "decision": "36.1 points"
+    },
+    {
+     "candidate": "20 Dates in wrong order",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "20",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.0,
+       "buyers": 1128,
+       "tender_hits": 0,
+       "tenders": 2687,
+       "rate": 0.0
+      },
+      "comparison": {
+       "buyer_hits": 0.0,
+       "buyers": 1180,
+       "tender_hits": 0,
+       "tenders": 8547,
+       "rate": 0.0
+      },
+      "lr_raw": 0.0,
+      "lr_shrunk": 0.009,
+      "lr_ci": [
+       0.009,
+       0.009
+      ],
+      "lr_confident": 0.009,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "21 Upheld complaint on awarded lot",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "21",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.0,
+       "buyers": 1119,
+       "tender_hits": 0,
+       "tenders": 2643,
+       "rate": 0.0
+      },
+      "comparison": {
+       "buyer_hits": 0.0,
+       "buyers": 1200,
+       "tender_hits": 0,
+       "tenders": 8591,
+       "rate": 0.0
+      },
+      "lr_raw": 0.0,
+      "lr_shrunk": 0.009,
+      "lr_ci": [
+       0.009,
+       0.009
+      ],
+      "lr_confident": 0.009,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "22 Buyer missing-key-field share (%)",
+     "range": [
+      null,
+      25.0
+     ],
+     "cv_accepted": true,
+     "population": "competitive awards",
+     "labelled_rows": 2716,
+     "comparison_rows": 8679,
+     "labelled_known": 2716,
+     "comparison_known": 8679,
+     "cases": 740,
+     "cv_gain": 0.005176309301556281,
+     "cv_gain_se": 0.0007711004218599818,
+     "scorable_folds": 5,
+     "all": {
+      "check": "22 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 1143.0,
+       "buyers": 1145,
+       "tender_hits": 2645,
+       "tenders": 2716,
+       "rate": 0.998
+      },
+      "comparison": {
+       "buyer_hits": 1166.0,
+       "buyers": 1202,
+       "tender_hits": 8361,
+       "tenders": 8679,
+       "rate": 0.97
+      },
+      "lr_raw": 1.029,
+      "lr_shrunk": 1.029,
+      "lr_ci": [
+       1.02,
+       1.04
+      ],
+      "lr_confident": 1.026,
+      "proposed_points": 0.4,
+      "proposed_points_ci": [
+       0.3,
+       0.6
+      ],
+      "decision_points": 0.4,
+      "interval": [
+       null,
+       25.0
+      ],
+      "decision": "0.4 points"
+     },
+     "decision": "0.4 points"
+    }
+   ]
+  },
+  "one per case": {
+   "labelled": 873,
+   "comparison": 8679,
+   "skipped": {
+    "collusion": 67
+   },
+   "checks": [
+    {
+     "candidate": "1 Failed rounds before direct (count)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No linked failed-round bidder/price history in contract-row cohort."
+    },
+    {
+     "candidate": "2 Failed-round estimate increase (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No failed-round scope/version and estimate series in contract-row cohort."
+    },
+    {
+     "candidate": "3 Buyer exact-ceiling share (%)",
+     "range": [
+      0.6493506493506493,
+      14.285714285714286
+     ],
+     "cv_accepted": true,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 834,
+     "comparison_known": 8457,
+     "cases": 700,
+     "cv_gain": 0.008247102469271406,
+     "cv_gain_se": 0.001758169351229569,
+     "scorable_folds": 5,
+     "all": {
+      "check": "3 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 85.0,
+       "buyers": 555,
+       "tender_hits": 225,
+       "tenders": 834,
+       "rate": 0.153
+      },
+      "comparison": {
+       "buyer_hits": 107.0,
+       "buyers": 1201,
+       "tender_hits": 2355,
+       "tenders": 8457,
+       "rate": 0.089
+      },
+      "lr_raw": 1.712,
+      "lr_shrunk": 1.7,
+      "lr_ci": [
+       1.526,
+       1.872
+      ],
+      "lr_confident": 1.641,
+      "proposed_points": 7.7,
+      "proposed_points_ci": [
+       6.1,
+       9.0
+      ],
+      "decision_points": 7.1,
+      "interval": [
+       0.6493506493506493,
+       14.285714285714286
+      ],
+      "decision": "7.1 points"
+     },
+     "decision": "7.1 points"
+    },
+    {
+     "candidate": "3-ratio Award / estimate (ratio)",
+     "range": [
+      0.9473703743895822,
+      0.9999909144642353
+     ],
+     "cv_accepted": true,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 832,
+     "comparison_known": 8448,
+     "cases": 699,
+     "cv_gain": 0.009060613184864974,
+     "cv_gain_se": 0.003160808522051855,
+     "scorable_folds": 5,
+     "all": {
+      "check": "3-ratio chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 334.07,
+       "buyers": 553,
+       "tender_hits": 508,
+       "tenders": 832,
+       "rate": 0.604
+      },
+      "comparison": {
+       "buyer_hits": 552.04,
+       "buyers": 1201,
+       "tender_hits": 4139,
+       "tenders": 8448,
+       "rate": 0.46
+      },
+      "lr_raw": 1.314,
+      "lr_shrunk": 1.309,
+      "lr_ci": [
+       1.219,
+       1.402
+      ],
+      "lr_confident": 1.276,
+      "proposed_points": 3.9,
+      "proposed_points_ci": [
+       2.9,
+       4.9
+      ],
+      "decision_points": 3.5,
+      "interval": [
+       0.9473703743895822,
+       0.9999909144642353
+      ],
+      "decision": "3.5 points"
+     },
+     "decision": "3.5 points"
+    },
+    {
+     "candidate": "4 Direct unit-price premium (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 16,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "5a Matched independent-supplier lines (count)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No known values in both eligible groups"
+    },
+    {
+     "candidate": "5a-spread Matched-line markup spread (percentage points)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No known values in both eligible groups"
+    },
+    {
+     "candidate": "5a-markup Minimum matched-line markup (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No known values in both eligible groups"
+    },
+    {
+     "candidate": "5b Exact bidder-price-ratio recurrence (events)",
+     "range": [
+      2.0,
+      13.0
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 717,
+     "comparison_known": 5660,
+     "cases": 604,
+     "cv_gain": 0.0009104417231535989,
+     "cv_gain_se": 0.0014937197105369794,
+     "scorable_folds": 5,
+     "all": {
+      "check": "5b chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 6.0,
+       "buyers": 468,
+       "tender_hits": 19,
+       "tenders": 717,
+       "rate": 0.013
+      },
+      "comparison": {
+       "buyer_hits": 5.72,
+       "buyers": 1078,
+       "tender_hits": 100,
+       "tenders": 5660,
+       "rate": 0.005
+      },
+      "lr_raw": 2.224,
+      "lr_shrunk": 2.198,
+      "lr_ci": [
+       0.777,
+       4.62
+      ],
+      "lr_confident": 1.599,
+      "proposed_points": 11.4,
+      "proposed_points_ci": [
+       0.0,
+       22.1
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       2.0,
+       13.0
+      ],
+      "decision": "6.8 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "6 Amendment distance from applicable cap (percentage points)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No signed-to-final unit-price versions or applicable dated cap/review rule."
+    },
+    {
+     "candidate": "7a Consecutive direct pair-years (years)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 16,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "7b Same-day direct pair (contracts)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 16,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "7b-limit Amount / applicable direct-award limit (ratio)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "No validated dated applicable direct-award limit; historical bands removed."
+    },
+    {
+     "candidate": "8 Sole-source winner competitive elsewhere",
+     "range": null,
+     "cv_accepted": null,
+     "population": "direct awards, same buyers",
+     "labelled_rows": 16,
+     "comparison_rows": 0,
+     "skip": "No cached same-buyer comparison direct awards"
+    },
+    {
+     "candidate": "9 Competition to direct",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "9",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.0,
+       "buyers": 32,
+       "tender_hits": 0,
+       "tenders": 87,
+       "rate": 0.0
+      },
+      "comparison": {
+       "buyer_hits": 0.0,
+       "buyers": 137,
+       "tender_hits": 0,
+       "tenders": 551,
+       "rate": 0.0
+      },
+      "lr_raw": 0.0,
+      "lr_shrunk": 0.238,
+      "lr_ci": [
+       0.185,
+       0.313
+      ],
+      "lr_confident": 0.217,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "9-offers Prior minus current offers (count)",
+     "range": [
+      11.0,
+      18.0
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 87,
+     "comparison_known": 551,
+     "cases": 77,
+     "cv_gain": 0.006763372573207471,
+     "cv_gain_se": 0.015080998020195783,
+     "scorable_folds": 5,
+     "all": {
+      "check": "9-offers chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.87,
+       "buyers": 32,
+       "tender_hits": 33,
+       "tenders": 87,
+       "rate": 0.027
+      },
+      "comparison": {
+       "buyer_hits": 0.66,
+       "buyers": 137,
+       "tender_hits": 147,
+       "tenders": 551,
+       "rate": 0.005
+      },
+      "lr_raw": 3.234,
+      "lr_shrunk": 2.702,
+      "lr_ci": [
+       0.196,
+       4.084
+      ],
+      "lr_confident": 0.256,
+      "proposed_points": 14.3,
+      "proposed_points_ci": [
+       0.0,
+       20.3
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       11.0,
+       18.0
+      ],
+      "decision": "no points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "10 Lowest-two bid gap (%)",
+     "range": [
+      0.003853250206747048,
+      4.5130431678189185
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 787,
+     "comparison_known": 6609,
+     "cases": 669,
+     "cv_gain": 0.0008668435938202768,
+     "cv_gain_se": 0.0023723666041004657,
+     "scorable_folds": 5,
+     "all": {
+      "check": "10 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 376.41,
+       "buyers": 537,
+       "tender_hits": 550,
+       "tenders": 787,
+       "rate": 0.701
+      },
+      "comparison": {
+       "buyer_hits": 698.75,
+       "buyers": 1150,
+       "tender_hits": 4163,
+       "tenders": 6609,
+       "rate": 0.608
+      },
+      "lr_raw": 1.154,
+      "lr_shrunk": 1.151,
+      "lr_ci": [
+       1.084,
+       1.219
+      ],
+      "lr_confident": 1.128,
+      "proposed_points": 2.0,
+      "proposed_points_ci": [
+       1.2,
+       2.9
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       0.003853250206747048,
+       4.5130431678189185
+      ],
+      "decision": "1.7 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "11 Prior cover losses before win (events)",
+     "range": [
+      2.0,
+      3.0
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 83,
+     "comparison_known": 754,
+     "cases": 72,
+     "cv_gain": 0.005085565617631871,
+     "cv_gain_se": 0.010642573228291931,
+     "scorable_folds": 5,
+     "all": {
+      "check": "11 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 7.7,
+       "buyers": 66,
+       "tender_hits": 9,
+       "tenders": 83,
+       "rate": 0.117
+      },
+      "comparison": {
+       "buyer_hits": 6.6,
+       "buyers": 181,
+       "tender_hits": 42,
+       "tenders": 754,
+       "rate": 0.036
+      },
+      "lr_raw": 2.991,
+      "lr_shrunk": 2.729,
+      "lr_ci": [
+       1.248,
+       5.391
+      ],
+      "lr_confident": 2.127,
+      "proposed_points": 14.5,
+      "proposed_points_ci": [
+       3.2,
+       24.3
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       2.0,
+       3.0
+      ],
+      "decision": "10.9 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "12 Lone bids with restrictive clause (count)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 0,
+     "cases": 0,
+     "skip": "Document metadata is not restrictive-clause text matched to each lot."
+    },
+    {
+     "candidate": "13 Winner age (days)",
+     "range": [
+      null,
+      9653.0
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 710,
+     "comparison_known": 6798,
+     "cases": 600,
+     "cv_gain": -0.002591490635412441,
+     "cv_gain_se": 0.0037564568656391233,
+     "scorable_folds": 5,
+     "all": {
+      "check": "13 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 463.88,
+       "buyers": 466,
+       "tender_hits": 707,
+       "tenders": 710,
+       "rate": 0.995
+      },
+      "comparison": {
+       "buyer_hits": 1131.15,
+       "buyers": 1159,
+       "tender_hits": 6661,
+       "tenders": 6798,
+       "rate": 0.976
+      },
+      "lr_raw": 1.02,
+      "lr_shrunk": 1.02,
+      "lr_ci": [
+       1.011,
+       1.028
+      ],
+      "lr_confident": 1.017,
+      "proposed_points": 0.3,
+      "proposed_points_ci": [
+       0.2,
+       0.4
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       null,
+       9653.0
+      ],
+      "decision": "0.2 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "14 Signing during exclusion",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "14",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "comparison": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "lr_raw": null,
+      "lr_shrunk": null,
+      "lr_ci": null,
+      "lr_confident": null,
+      "proposed_points": "too few (0 buyers)",
+      "proposed_points_ci": null,
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "15 Cheaper rejected bids below highest winner (count)",
+     "range": [
+      3.0,
+      null
+     ],
+     "cv_accepted": false,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 787,
+     "comparison_known": 6609,
+     "cases": 669,
+     "cv_gain": -0.00021887811522736111,
+     "cv_gain_se": 0.0010403133494482331,
+     "scorable_folds": 5,
+     "all": {
+      "check": "15 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 15.39,
+       "buyers": 537,
+       "tender_hits": 20,
+       "tenders": 787,
+       "rate": 0.029
+      },
+      "comparison": {
+       "buyer_hits": 13.16,
+       "buyers": 1150,
+       "tender_hits": 72,
+       "tenders": 6609,
+       "rate": 0.011
+      },
+      "lr_raw": 2.415,
+      "lr_shrunk": 2.389,
+      "lr_ci": [
+       1.245,
+       4.309
+      ],
+      "lr_confident": 1.934,
+      "proposed_points": 12.6,
+      "proposed_points_ci": [
+       3.2,
+       21.1
+      ],
+      "decision_points": 0.0,
+      "interval": [
+       3.0,
+       null
+      ],
+      "decision": "9.5 points"
+     },
+     "decision": "CV rejected; no points"
+    },
+    {
+     "candidate": "16 Extra quantity with unawarded valid lot (%)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 16,
+     "comparison_known": 60,
+     "cases": 15,
+     "skip": "Fewer than two scorable folds or no eligible range"
+    },
+    {
+     "candidate": "17 Days since nearest prior design award (days)",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 0,
+     "comparison_known": 5,
+     "cases": 0,
+     "skip": "No known values in both eligible groups"
+    },
+    {
+     "candidate": "18 Related reciprocal subcontractor",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "18",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "comparison": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "lr_raw": null,
+      "lr_shrunk": null,
+      "lr_ci": null,
+      "lr_confident": null,
+      "proposed_points": "too few (0 buyers)",
+      "proposed_points_ci": null,
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "19 Bidders share contact or address",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "19",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 51.16,
+       "buyers": 531,
+       "tender_hits": 71,
+       "tenders": 826,
+       "rate": 0.096
+      },
+      "comparison": {
+       "buyer_hits": 6.71,
+       "buyers": 1198,
+       "tender_hits": 105,
+       "tenders": 8369,
+       "rate": 0.006
+      },
+      "lr_raw": 16.022,
+      "lr_shrunk": 15.744,
+      "lr_ci": [
+       10.431,
+       25.814
+      ],
+      "lr_confident": 13.553,
+      "proposed_points": 39.8,
+      "proposed_points_ci": [
+       33.8,
+       46.9
+      ],
+      "decision_points": 37.6
+     },
+     "decision": "37.6 points"
+    },
+    {
+     "candidate": "20 Dates in wrong order",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "20",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.0,
+       "buyers": 551,
+       "tender_hits": 0,
+       "tenders": 865,
+       "rate": 0.0
+      },
+      "comparison": {
+       "buyer_hits": 0.0,
+       "buyers": 1180,
+       "tender_hits": 0,
+       "tenders": 8547,
+       "rate": 0.0
+      },
+      "lr_raw": 0.0,
+      "lr_shrunk": 0.018,
+      "lr_ci": [
+       0.017,
+       0.019
+      ],
+      "lr_confident": 0.017,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "21 Upheld complaint on awarded lot",
+     "range": null,
+     "cv_accepted": null,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "all": {
+      "check": "21",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 0.0,
+       "buyers": 540,
+       "tender_hits": 0,
+       "tenders": 844,
+       "rate": 0.0
+      },
+      "comparison": {
+       "buyer_hits": 0.0,
+       "buyers": 1200,
+       "tender_hits": 0,
+       "tenders": 8591,
+       "rate": 0.0
+      },
+      "lr_raw": 0.0,
+      "lr_shrunk": 0.018,
+      "lr_ci": [
+       0.017,
+       0.019
+      ],
+      "lr_confident": 0.018,
+      "proposed_points": 0.0,
+      "proposed_points_ci": [
+       0.0,
+       0.0
+      ],
+      "decision_points": 0.0
+     },
+     "decision": "no points"
+    },
+    {
+     "candidate": "22 Buyer missing-key-field share (%)",
+     "range": [
+      null,
+      25.0
+     ],
+     "cv_accepted": true,
+     "population": "competitive awards",
+     "labelled_rows": 873,
+     "comparison_rows": 8679,
+     "labelled_known": 873,
+     "comparison_known": 8679,
+     "cases": 731,
+     "cv_gain": 0.0028934726877253734,
+     "cv_gain_se": 0.0014794231231241694,
+     "scorable_folds": 5,
+     "all": {
+      "check": "22 chosen",
+      "corruption": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "fraud": {
+       "buyer_hits": 0,
+       "buyers": 0,
+       "tender_hits": 0,
+       "tenders": 0,
+       "rate": null
+      },
+      "combined": {
+       "buyer_hits": 555.0,
+       "buyers": 556,
+       "tender_hits": 834,
+       "tenders": 873,
+       "rate": 0.998
+      },
+      "comparison": {
+       "buyer_hits": 1166.0,
+       "buyers": 1202,
+       "tender_hits": 8361,
+       "tenders": 8679,
+       "rate": 0.97
+      },
+      "lr_raw": 1.029,
+      "lr_shrunk": 1.029,
+      "lr_ci": [
+       1.02,
+       1.039
+      ],
+      "lr_confident": 1.026,
+      "proposed_points": 0.4,
+      "proposed_points_ci": [
+       0.3,
+       0.6
+      ],
+      "decision_points": 0.4,
+      "interval": [
+       null,
+       25.0
+      ],
+      "decision": "0.4 points"
+     },
+     "decision": "0.4 points"
+    }
+   ]
+  }
+ },
+ "elapsed_seconds": 594.39
+}

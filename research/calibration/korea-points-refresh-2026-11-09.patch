@@ -1,0 +1,98 @@
+--- a/checks-national.js
++++ b/checks-national.js
+@@ -19,7 +19,8 @@
+ //   only what it does not already say: B12 17.7 -> 6.6, K7 11.8 -> 3.0. A control for the full bid count (15 bins)
+ //   gave B12 5.4 and B5 2.7, but it also took the 4-5 and 11+ bid evidence that no check scores (Sol's review);
+ // - concentration (G3, G4, N4) at equal contract value, rigged prices taken as inflated x1.3, shares recomputed with
+-//   the deflated amount: G3 7.0, G4 11.4, N4 10.3; B8 exact floor hit 0 (1.3 on the court labels alone).
++//   the deflated amount: G3 6.8, G4 11.8, N4 10.7; B8 exact floor hit 0 (0.7 refit, held back: see korea-collusion-results.md).
++// 2026-11-09 refit with the labels added 2026-11-04 (848 labelled tenders, 128 cases): BC2 10.2, BV1 8.5, B5 4.0, B12 6.2, K7 3.3.
+ // Families (owner 2026-10-24, stopgap until a joint model): competition, price (B12 or K7), concentration, execution;
+ // only the heaviest signal of a family counts. Price slot (owner 2026-10-25): where the bid opening
+ // states a lower award limit, FLOOR-GAP (B12, cut 1.01 points) scores the price and K7 is out of scope. B12 clear
+@@ -35,22 +36,22 @@
+ // points: signal points; ratio: [shrunk LR as quoted, how it was controlled]; clearPoints: points when clear.
+ const KR_CHECKS = [
+   { code: 'BC2', family: 'competition', id: 'kr-two-bids', label: 'Exactly two bids',
+-    points: 11.7, ratio: ['2.4', 'at equal contract value, business type and period'],
++    points: 10.2, ratio: ['2.2', 'at equal contract value, business type and period'],
+     signal: 'Exactly two bids were opened in this tender (개찰결과).', caveat: 'Specialised or small markets often draw few bidders lawfully.',
+     clear: 'One bid, or three or more bids, were opened.', unknown: KR_NO_OPENING },
+   { code: 'BV1', family: 'competition', id: 'kr-one-valid-bid', label: 'Only one valid bid among several',
+-    points: 8.6, ratio: ['2', 'at equal contract value, business type and period'],
++    points: 8.5, ratio: ['2', 'at equal contract value, business type and period'],
+     signal: 'Two or more bids were opened but only one was valid (the others rejected or invalid), as when cover bids are entered to be thrown out.',
+     caveat: 'Bids are also rejected for honest mistakes.',
+     clear: 'One bid, or more than one valid bid.', unknown: 'The bid opening (개찰결과) was not found or does not say which bids were valid: not assessable.' },
+   { code: 'B12', family: 'price', id: 'kr-floor-gap', label: 'Winning bid well above the lower award limit',
+-    points: 6.6, ratio: ['1.6', 'at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest)'], clearPoints: -11,
++    points: 6.2, ratio: ['1.6', 'at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest)'], clearPoints: -11,
+     signal: 'The winning bid is at least 1.01 percentage points (of the reserve price) above the tender’s lower award limit (낙찰하한율), where Korean bids usually cluster.',
+     caveat: 'A bidder may also simply price higher.',
+     clear: 'The winning bid is within 1.01 percentage points of the tender’s lower award limit (낙찰하한율), where competitive bids cluster. Rigged tenders were rarely this close to the floor, so this lowers the index by 11 points.',
+     unknown: 'The bid opening (개찰결과) states no lower award limit, or was not found: not assessable.' },
+   { code: 'K7', family: 'price', id: 'kr-award-near-reserve', label: 'Award at 92.2 % or more of the reserve price',
+-    points: 3, ratio: ['1.3', 'at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest)'],
++    points: 3.3, ratio: ['1.3', 'at equal contract value, business type, period and bid-count result (exactly two bids, large gap between the two lowest)'],
+     signal: 'The contract amount is between 92.2 % and 100 % of the reserve price (예정가격).', caveat: 'Lawful awards also come close to the reserve price.',
+     clear: 'The contract amount is below 92.2 % of the reserve price, or above it.', unknown: 'No reserve price or amount published, or the tender states a lower award limit (the gap to it then scores the price): not assessable.' },
+   { code: 'B8', family: 'price', id: 'kr-exact-floor', label: 'Winning bid exactly at the lower award limit',
+@@ -59,20 +60,20 @@
+     caveat: 'Many bidders aim at the floor, and some land on it by chance.',
+     clear: 'The winning bid is not at the lower award limit.', unknown: 'The bid opening (개찰결과) states no lower award limit, or was not found: not assessable.' },
+   { code: 'B5', family: 'competition', id: 'kr-bid-gap', label: 'Large gap between the two lowest bids',
+-    points: 6.6, ratio: ['1.8', 'at equal contract value, business type and period'],
++    points: 4, ratio: ['1.5', 'at equal contract value, business type and period'],
+     signal: 'The gap between the two lowest valid bids is large against the spread of the other valid bids (above the 90th percentile for this business type and year), the pattern cover bids placed above an agreed winner leave.',
+     caveat: 'It also arises by chance.',
+     clear: 'The gap between the two lowest valid bids is within the usual range.', unknown: 'Fewer than three valid bids, or the bid opening (개찰결과) was not found: not assessable.' },
+   { code: 'N4', family: 'concentration', id: 'kr-supplier-dependence', label: 'Supplier holds 25 % or more of the buyer’s yearly amount',
+-    points: 10.3, ratio: ['2.2', 'at equal contract value'],
++    points: 10.7, ratio: ['2.2', 'at equal contract value'],
+     signal: 'This supplier’s contracts make up at least 25 % of the contracting office’s contract amount for the signing year.', caveat: 'A sole specialist supplier is often lawful.',
+     clear: 'This supplier holds less than 25 % of the office’s yearly contract amount.', unknown: 'Supplier number or the office’s yearly total unknown: not assessable.' },
+   { code: 'G3', family: 'concentration', id: 'kr-buyer-share', label: 'Large share of the buyer’s yearly procurement',
+-    points: 7, ratio: ['1.7', 'at equal contract value'],
++    points: 6.8, ratio: ['1.7', 'at equal contract value'],
+     signal: 'This contract alone is at least 5 % of the contracting office’s contract amount for its signing year.', caveat: 'Large purchases are often lawful.',
+     clear: 'Below 5 % of the office’s yearly contract amount.', unknown: 'The office’s yearly total is unknown: not assessable.' },
+   { code: 'G4', family: 'concentration', id: 'kr-concentration', label: 'Concentrated awards within a business type',
+-    points: 11.4, ratio: ['2.4', 'at equal contract value'],
++    points: 11.8, ratio: ['2.5', 'at equal contract value'],
+     signal: 'This supplier won at least 60 % of the contracting office’s contracts of this business type in the signing year (10 or more contracts).', caveat: '',
+     clear: 'The supplier holds less than 60 % of the office’s contracts of this type that year.', unknown: 'Fewer than 10 contracts of this type at the office that year, or no supplier number: not assessable.' },
+   { code: 'K5', family: 'competition', id: 'kr-restricted-competition', label: 'Restricted or nominated competition',
+--- a/tests/korea.cjs
++++ b/tests/korea.cjs
+@@ -26,13 +26,13 @@
+ assert.equal(person.notes, 'Requesting institution (수요기관): 서울특별시 강남구 보건소. Joint contract (공동계약).');
+ const prepared = run('prepareContracts', rows);
+ // G3, N4, K5, K6, K7 and B2 signal, G4 and B4 unknown, B5 clear, B12 clear (win near the stated floor); BC2-C11 are
+-// missing (a file built before 2026-11-02), so unknown. One index (2026-11-03): concentration N4 10.3 (G3 7 in the
++// missing (a file built before 2026-11-02), so unknown. One index (2026-11-03): concentration N4 10.7 (G3 6.8 in the
+ // same family), price B12 -11 -> 0 (floored).
+ const checks = run('computeAssessment', prepared[0]).checks;
+ const by = Object.fromEntries(checks.map(r => [r.id, r]));
+ const bd = run('getScoreBreakdown', prepared[0]);
+ assert.equal(bd.score, 0); assert.equal(bd.indices, undefined);
+-assert.deepEqual(['kr-supplier-dependence', 'kr-buyer-share', 'kr-floor-gap'].map(id => by[id].weight), [10.3, 7, -11]);
++assert.deepEqual(['kr-supplier-dependence', 'kr-buyer-share', 'kr-floor-gap'].map(id => by[id].weight), [10.7, 6.8, -11]);
+ assert.deepEqual(['kr-two-bids', 'kr-concentration', 'kr-bid-gap', 'kr-floor-gap', 'kr-award-near-reserve'].map(id => by[id].status), ['unknown', 'unknown', 'clear', 'clear', 'not-applicable']);
+ assert.ok(!by['kr-exact-floor'], 'B8 has no points since the indices merged');
+ assert.ok(!by['kr-restricted-competition'], 'checks without points are not shown');
+@@ -54,11 +54,11 @@
+   ['3220000', '서울특별시 강남구', '지방자치단체', 1, 0]))[i];
+ const base = 'csuuuccsucccccsscsuucuc';
+ const rig = letters => run('getVigilanceScore', withLetters(letters));
+-assert.equal(rig(base + 'ss' + 'suuu'), 28.6, 'two bids 11.7 + win well above the floor 6.6 + N4 10.3; K7 out of scope');
+-assert.equal(rig(base + 'su' + 'suuu'), 25, 'no stated floor: K7 3 scores the price');
+-assert.equal(rig(base + 'cu' + 'suuu'), 22, 'no floor, below 92.2 %: no price points');
++assert.equal(rig(base + 'ss' + 'suuu'), 27.1, 'two bids 10.2 + win well above the floor 6.2 + N4 10.7; K7 out of scope');
++assert.equal(rig(base + 'su' + 'suuu'), 24.2, 'no stated floor: K7 3.3 scores the price');
++assert.equal(rig(base + 'cu' + 'suuu'), 20.9, 'no floor, below 92.2 %: no price points');
+ assert.equal(run('getVigilanceScore', withLetters('c'.repeat(23) + 'cc')), 0, 'negative points alone: the index is floored at 0');
+-// B5 alone (6.6) offset by B12 (-11): index 0, yet a signal, labelled as offset rather than "no signal".
++// B5 alone (4) offset by B12 (-11): index 0, yet a signal, labelled as offset rather than "no signal".
+ const offset = withLetters('c'.repeat(20) + 's' + 'cc' + 'cc');
+ assert.equal(run('getVigilanceScore', offset), 0);
+ assert.equal(run('getIndicators', offset).length, 1);

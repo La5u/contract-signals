@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(()=>document.querySelector('#dataset-dates').textContent.includes('Coverage period'));
  assert.equal(await page.locator('#dataset-dates dt').count(),3);
  assert.match(await page.locator('#dataset-dates').textContent(),/Snapshot collectedUnknown/,'current DECP snapshot is not invented');
- assert.match(await page.locator('#dataset option:checked').textContent(),/^🇫🇷 eight buyers.*contracts.*DECP$/);
+ assert.match(await page.locator('#dataset option:checked').textContent(),/^eight buyers.*contracts.*DECP$/);
  assert.equal(await page.locator('#dataset option:checked').getAttribute('data-country'),'France');
  assert.equal(await page.locator('#country').inputValue(),'France');
  assert.equal(await page.locator('#dataset option').count(),4,'only French sources/cohorts are offered');
@@ -246,7 +246,7 @@ const server=http.createServer((req,res)=>{
  await page.selectOption('#dataset','tours');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 66'));
  assert.equal(await page.locator('.contract-row').count(),50);
- assert.match(await page.locator('.contract-row').first().textContent(),/×1\.0/);
+ assert.match(await page.locator('.contract-row').first().textContent(),/Partly checked/);
  await page.locator('#pagination').scrollIntoViewIfNeeded();
  const toursPosition=await page.evaluate(()=>scrollY);
  await page.click('#next');assert.equal(await page.evaluate(()=>scrollY),toursPosition);
@@ -311,7 +311,7 @@ const server=http.createServer((req,res)=>{
  await selectDataset(page,'paraguay');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 84'));
  assert.match(await page.locator('#dataset-note').textContent(),/Fernando de la Mora/);
- assert.match(await page.locator('#dataset option:checked').textContent(),/^🇵🇾 Fernando de la Mora.*contract records.*DNCP OCDS$/);
+ assert.match(await page.locator('#dataset option:checked').textContent(),/^Fernando de la Mora.*contract records.*DNCP OCDS$/);
  assert.match(await page.locator('#status').textContent(),/36 with a heuristic signal · 0 not assessed/);
  assert.equal(await page.locator('#dataset-sources').isHidden(),false);
  const pySources=await page.locator('#sources-body').textContent();
@@ -350,7 +350,7 @@ const server=http.createServer((req,res)=>{
  assert.match(copied,/Verify: Award page on contrataciones\.gov\.py/);
  await page.selectOption('#dataset','paraguay3');
  await page.waitForFunction(()=>/\/ \d+ results/.test(document.querySelector('#status').textContent)&&document.querySelector('#dataset-note').textContent.includes('Asunción'));
- assert.match(await page.locator('#dataset option:checked').textContent(),/^🇵🇾 MOPC.*Central.*Asunción/);
+ assert.match(await page.locator('#dataset option:checked').textContent(),/^MOPC.*Central.*Asunción/);
  assert.equal(await page.locator('#sources-body a[href="data/paraguay-dncp-3buyers-coverage.json"]').count(),1);
  await selectDataset(page,'decp');
  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 5286'));
@@ -437,12 +437,13 @@ const server=http.createServer((req,res)=>{
  await fresh.waitForFunction(()=>!document.querySelector('#detail-panel').hidden);
  assert.equal(await fresh.locator('#detail-title').textContent(),firstTitle,'a fresh load restores the open record');
  await closePanel(fresh);
- // Theme toggle cycles auto → light → dark and is remembered.
- await fresh.click('#theme-toggle');assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),'light');
- await fresh.click('#theme-toggle');assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),'dark');
+ // Theme menu: auto, light or dark, remembered.
+ await fresh.selectOption('#theme','light');assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),'light');
+ await fresh.selectOption('#theme','dark');assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),'dark');
  await fresh.reload();await fresh.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 5286'));
  assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),'dark');
- await fresh.click('#theme-toggle');assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),undefined);
+ assert.equal(await fresh.inputValue('#theme'),'dark');
+ await fresh.selectOption('#theme','auto');assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),undefined);
  await fresh.close();
  const emptyFilter=await browser.newPage({locale:'en-GB'});
  await emptyFilter.goto(base+'/#adjudicated=1&indicator=disqualified-better-bid');
@@ -529,7 +530,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(()=>!document.querySelector('#preview-import').disabled);
  await page.click('#preview-import');
  await page.click('#confirm-import');
- await page.waitForFunction(()=>document.querySelector('.contract-row').textContent.includes('×1.0'));
+ await page.waitForFunction(()=>document.querySelector('.contract-row').textContent.includes('Partly checked'));
  assert.doesNotMatch(await page.locator('.contract-row').textContent(),/Not assessed/);
  await page.click('#open-import');
  await page.setInputFiles('#file',{name:'bad.csv',mimeType:'text/csv',buffer:Buffer.from('id,buyer,description,amount\nx,B,D,broken')});

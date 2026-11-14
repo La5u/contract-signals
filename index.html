@@ -43,33 +43,33 @@
   </div>
   <div class="topbar-sources">
     <label class="country-selector"><span id="country-label" class="visually-hidden" data-no-i18n>Country</span>
-      <select id="country"></select>
+      <select id="country" aria-label="Country"></select>
     </label>
     <label class="dataset-selector"><span id="source-label" data-no-i18n>Source / cohort</span>
       <select id="dataset">
-        <option value="decp" data-country="France">🇫🇷 eight buyers — contracts · DECP</option>
-        <option value="tours" data-country="France">🇫🇷 Tours — procurement notices · BOAMP/TED</option>
-        <option value="consultations" data-country="France">🇫🇷 3 Feb 2025 — consultation notices · BOAMP</option>
-        <option value="boamp" data-country="France">🇫🇷 nationwide sample — award lots + audit dossiers · BOAMP/CRC</option>
-        <option value="chile" data-country="Chile">🇨🇱 MOP / Maule region / Puente Alto — licitaciones · Mercado Público</option>
-        <option value="colombia" data-country="Colombia">🇨🇴 MEN / Caldas / Usaquén — contracts · SECOP II</option>
-        <option value="czechia" data-country="Czechia">🇨🇿 Finance / Moravian-Silesian region / Ostrava — award notices · TED</option>
-        <option value="paraguay" data-country="Paraguay">🇵🇾 Fernando de la Mora — contract records · DNCP OCDS</option>
-        <option value="paraguay3" data-country="Paraguay">🇵🇾 MOPC / Central / Asunción — contract records · DNCP OCDS</option>
-        <option value="portugal" data-country="Portugal">🇵🇹 IP / Cávado / Lisboa — award notices · TED</option>
-        <option value="romania" data-country="Romania">🇷🇴 Finance / Cluj county / Cluj-Napoca — award notices · TED</option>
-        <option value="uk" data-country="United Kingdom">🇬🇧 FCDO / Lincolnshire / Milton Keynes — award notices · Find a Tender</option>
-        <option value="korea" data-country="South Korea">🇰🇷 all contracting institutions — contracts · KONEPS</option>
-        <option value="ukraine" data-country="Ukraine">🇺🇦 Health / Vinnytsia / Dnipro — contracts · Prozorro</option>
-        <option value="ukraineSample" data-country="Ukraine">🇺🇦 open tenders Jun–Aug 2026, random sample — contracts · Prozorro</option>
+        <option value="decp" data-country="France">eight buyers — contracts · DECP</option>
+        <option value="tours" data-country="France">Tours — procurement notices · BOAMP/TED</option>
+        <option value="consultations" data-country="France">3 Feb 2025 — consultation notices · BOAMP</option>
+        <option value="boamp" data-country="France">nationwide sample — award lots + audit dossiers · BOAMP/CRC</option>
+        <option value="chile" data-country="Chile">MOP / Maule region / Puente Alto — licitaciones · Mercado Público</option>
+        <option value="colombia" data-country="Colombia">MEN / Caldas / Usaquén — contracts · SECOP II</option>
+        <option value="czechia" data-country="Czechia">Finance / Moravian-Silesian region / Ostrava — award notices · TED</option>
+        <option value="paraguay" data-country="Paraguay">Fernando de la Mora — contract records · DNCP OCDS</option>
+        <option value="paraguay3" data-country="Paraguay">MOPC / Central / Asunción — contract records · DNCP OCDS</option>
+        <option value="portugal" data-country="Portugal">IP / Cávado / Lisboa — award notices · TED</option>
+        <option value="romania" data-country="Romania">Finance / Cluj county / Cluj-Napoca — award notices · TED</option>
+        <option value="uk" data-country="United Kingdom">FCDO / Lincolnshire / Milton Keynes — award notices · Find a Tender</option>
+        <option value="korea" data-country="South Korea">all contracting institutions — contracts · KONEPS</option>
+        <option value="ukraine" data-country="Ukraine">Health / Vinnytsia / Dnipro — contracts · Prozorro</option>
+        <option value="ukraineSample" data-country="Ukraine">open tenders Jun–Aug 2026, random sample — contracts · Prozorro</option>
       </select>
     </label>
   </div>
   <div class="topbar-actions">
     <label class="lang-selector">Language <select id="lang" aria-label="Interface language"></select></label>
-<button id="open-import" type="button" class="link-button">Import a dataset</button>
-    <button id="help-button" type="button" class="ghost" aria-haspopup="dialog">Help</button>
-    <button id="theme-toggle" type="button" class="ghost" aria-label="Colour theme: automatic" title="Colour theme: automatic">Theme: <span id="theme-label">Auto</span></button>
+    <label class="lang-selector">Theme <select id="theme" aria-label="Colour theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <button id="open-import" type="button" class="link-button">Import a dataset</button>
+    <button id="help-button" type="button" class="link-button" aria-haspopup="dialog">Help</button>
   </div>
 </header>
 <main>
@@ -83,16 +83,18 @@
     <label id="korea-search-wrap" class="korea-search-label" hidden><span class="visually-hidden">Contracting institution</span><input id="korea-search" type="search" placeholder="Institution name or code" title="Name or code, e.g. 서울특별시 or 1230000; empty = most flagged" autocomplete="off"></label>
     <details class="dataset-details">
       <summary>Dataset</summary>
+      <div class="details-body">
       <dl id="dataset-dates" class="dataset-note"></dl>
       <ul id="dataset-date-notes" class="dataset-note" hidden></ul>
       <p id="dataset-note" class="dataset-note">France · DECP contracts of eight buyers (Ville de Paris, Ardèche, Rennes, Nantes, Bordeaux, Grenoble, Dijon, Tours), notified 2024–2025: 5,286 contracts. Amounts are compared across the Ministry dataset, buyer feeds and open-data lists; disagreements show as ranges. Coverage depends on source publication. Supplier names are current register names.</p>
       <p class="dataset-note">Datasets are not merged; they may describe the same purchases. Do not add their amounts. “—” means unknown, not safe. <a id="coverage-link" href="data/decp-coverage.json">Coverage and provenance (JSON)</a>.</p>
       <p id="completeness" class="dataset-note" aria-live="polite"></p>
       <ul id="field-notes" class="dataset-note field-notes" hidden></ul>
+      </div>
     </details>
     <details class="dataset-details" id="dataset-sources">
       <summary>Sources</summary>
-      <div id="sources-body" class="dataset-note"></div>
+      <div id="sources-body" class="dataset-note details-body"></div>
     </details>
     <details class="filter-panel" id="advanced-filters">
       <summary><span class="filter-toggle-label">Advanced filters</span> <span id="advanced-count" class="count-pill"></span></summary>
@@ -240,7 +242,7 @@
     <p>Priority sorts by (multiplier − 1) × amount, the extra stake: a large contract with a signal comes before a small one with the same signal. Amounts are compared only within one currency.</p>
     <p>Open a record to see its indicators and sources.</p>
     <div class="score-legend" aria-label="Multiplier scale, not a regularity measure">
-      <span class="score-chip level-none">×1.0 · no threshold crossed in evaluated checks</span><span class="score-chip level-context">×1.0 · signals without measured weight</span><span class="score-chip level-offset">×1.0 · signals offset by evidence against</span><span class="score-chip level-low">below ×1.5</span><span class="score-chip level-moderate">×1.5–3</span><span class="score-chip level-high">×3–6</span><span class="score-chip level-extreme">×6 and more</span><span class="score-chip level-unknown">Not assessed ≠ zero</span><span class="badge official">Official finding · outside the index</span>
+      <span class="score-chip level-none">×1.0 · no threshold crossed in evaluated checks</span><span class="score-chip level-context">×1.0 · signals without measured weight</span><span class="score-chip level-offset">×1.0 · signals offset by evidence against</span><span class="score-chip level-below">below ×1.0 · less frequent among proven cases, not low risk</span><span class="score-chip level-unknown">Partly checked · nothing found, but some checks could not run</span><span class="score-chip level-low">below ×1.5</span><span class="score-chip level-moderate">×1.5–3</span><span class="score-chip level-high">×3–6</span><span class="score-chip level-extreme">×6 and more</span><span class="score-chip level-unknown">Not assessed ≠ zero</span><span class="badge official">Official finding · outside the index</span>
     </div>
     <p>CSV/JSON exports include all filtered results. Copy page includes only the current page.</p>
     <p>Review marks and notes are saved in this browser, not in shared links. Export notes to keep or share them.</p>

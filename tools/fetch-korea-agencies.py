@@ -3,7 +3,7 @@
 
   lh     한국토지주택공사 계약현황정보_GW (data.go.kr 15159010, B552555/OpenContractInfoList/getOpenContractInfo):
          contract number, name, date, method, amount, start/end dates, winner name and business number, ordering
-         department. By contract date (contractDtStart/End). The winner's CEO name and address are dropped.
+         department. By contract date (contractDtStart/End). The winner's CEO name and address are kept (links).
   kogas  한국가스공사_입찰정보 (15157366, B551210/bidInfoList2/getBidInfoList2): bid number, name, type, method,
          notice/closing/opening dates, winner name and business number, winning amount, rate and date. By notice
          date (DOCDATE_START/END).
@@ -31,7 +31,7 @@ ROWS = 1000
 SOURCES = {
     'lh': {'url': 'https://apis.data.go.kr/B552555/OpenContractInfoList/getOpenContractInfo', 'encoding': 'euc-kr',
            'window': lambda y: {'contractDtStart': f'{y}0101', 'contractDtEnd': f'{y}1231', 'bidNum': ''},
-           'drop': ('ctrctVndrCeoNm', 'ctrctVndrAddr')},
+           'drop': ()},
     'kogas': {'url': 'https://apis.data.go.kr/B551210/bidInfoList2/getBidInfoList2', 'encoding': 'utf-8',
               'window': lambda y: {'DOCDATE_START': f'{y}0101', 'DOCDATE_END': f'{y}1231'}, 'drop': ()},
 }
@@ -54,7 +54,7 @@ def page(opener, key, source, year, number):
     root = ET.fromstring(text.split('?>', 1)[-1].strip())
     code = root.findtext('header/resultCode')
     if code not in ('00', '0'):
-        if code == '03':  # NODATA
+        if code == '03' or not code:  # NODATA; LH answers years before 2007 with an empty header
             return 0, []
         raise SystemExit(f'{source} {year}: {code} {root.findtext("header/resultMsg")}')
     total = int(root.findtext('body/totalCount') or 0)

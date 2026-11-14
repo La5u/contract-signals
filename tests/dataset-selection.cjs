@@ -18,7 +18,7 @@ class Select {
     this.options = options;
     this.value = options[0]?.value || '';
     this.listeners = {};
-    this.ownerDocument = { createElement: () => ({}) };
+    this.ownerDocument = { createElement: () => ({ setAttribute(k, v) { this[k] = v; } }) };
   }
   get value() { return this.options.some(option => option.value === this.selected) ? this.selected : ''; }
   set value(value) { this.selected = this.options.some(option => option.value === value) ? value : ''; }

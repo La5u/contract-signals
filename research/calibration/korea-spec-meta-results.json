@@ -1,0 +1,1154 @@
+{
+ "collusion": {
+  "family": "collusion",
+  "buyer": "buyer_code",
+  "measures": {
+   "SPEC-AUTHOR": {
+    "weighted, all linked tenders, all contracts (decision basis)": {
+     "labelled": 236,
+     "cases": 27,
+     "comparisons": 57614,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-AUTHOR yes",
+        "corruption": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 0.0,
+         "buyers": 27,
+         "tender_hits": 0,
+         "tenders": 236,
+         "rate": 0.0
+        },
+        "comparison": {
+         "buyer_hits": 0.05,
+         "buyers": 31,
+         "tender_hits": 211,
+         "tenders": 57614,
+         "rate": 0.001
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.27,
+        "lr_ci": [
+         0.213,
+         0.357
+        ],
+        "lr_confident": 0.25,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+         0.0,
+         0.0
+        ],
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 0.0,
+       "expected": 0.67,
+       "buyers": 27,
+       "tenders": 236,
+       "fell_back": 0,
+       "lr": 0.27,
+       "lr_ci": [
+        0.244,
+        0.312
+       ],
+       "lr_confident": 0.256,
+       "lr_q75": 0.278,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 0.0,
+       "expected": 0.58,
+       "buyers": 27,
+       "tenders": 236,
+       "fell_back": 0,
+       "lr": 0.27,
+       "lr_ci": [
+        0.244,
+        0.312
+       ],
+       "lr_confident": 0.256,
+       "lr_q75": 0.278,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    },
+    "weighted, one per case, all contracts (robustness)": {
+     "labelled": 13,
+     "cases": 13,
+     "comparisons": 57614,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-AUTHOR yes",
+        "corruption": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 0.0,
+         "buyers": 9,
+         "tender_hits": 0,
+         "tenders": 13,
+         "rate": 0.0
+        },
+        "comparison": {
+         "buyer_hits": 0.05,
+         "buyers": 31,
+         "tender_hits": 211,
+         "tenders": 57614,
+         "rate": 0.001
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.526,
+        "lr_ci": [
+         0.4,
+         0.714
+        ],
+        "lr_confident": 0.476,
+        "proposed_points": "too few (9 buyers)",
+        "proposed_points_ci": null,
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 0.0,
+       "expected": 0.28,
+       "buyers": 9,
+       "tenders": 13,
+       "fell_back": 0,
+       "lr": 0.526,
+       "lr_ci": [
+        0.417,
+        0.714
+       ],
+       "lr_confident": 0.476,
+       "lr_q75": 0.588,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 0.0,
+       "expected": 0.19,
+       "buyers": 9,
+       "tenders": 13,
+       "fell_back": 0,
+       "lr": 0.526,
+       "lr_ci": [
+        0.417,
+        0.714
+       ],
+       "lr_confident": 0.476,
+       "lr_q75": 0.588,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    }
+   },
+   "SPEC-TEMPLATE": {
+    "weighted, all linked tenders, all contracts (decision basis)": {
+     "labelled": 236,
+     "cases": 27,
+     "comparisons": 56838,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-TEMPLATE yes",
+        "corruption": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 6.65,
+         "buyers": 27,
+         "tender_hits": 130,
+         "tenders": 236,
+         "rate": 0.246
+        },
+        "comparison": {
+         "buyer_hits": 11.84,
+         "buyers": 31,
+         "tender_hits": 21155,
+         "tenders": 56838,
+         "rate": 0.382
+        },
+        "lr_raw": 0.639,
+        "lr_shrunk": 0.736,
+        "lr_ci": [
+         0.504,
+         0.991
+        ],
+        "lr_confident": 0.653,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+         0.0,
+         0.0
+        ],
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 6.65,
+       "expected": 10.83,
+       "buyers": 27,
+       "tenders": 236,
+       "fell_back": 0,
+       "lr": 0.718,
+       "lr_ci": [
+        0.504,
+        0.961
+       ],
+       "lr_confident": 0.64,
+       "lr_q75": 0.803,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 6.65,
+       "expected": 11.45,
+       "buyers": 27,
+       "tenders": 236,
+       "fell_back": 0,
+       "lr": 0.694,
+       "lr_ci": [
+        0.476,
+        0.958
+       ],
+       "lr_confident": 0.612,
+       "lr_q75": 0.78,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    },
+    "weighted, one per case, all contracts (robustness)": {
+     "labelled": 13,
+     "cases": 13,
+     "comparisons": 56838,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-TEMPLATE yes",
+        "corruption": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 1.25,
+         "buyers": 9,
+         "tender_hits": 2,
+         "tenders": 13,
+         "rate": 0.139
+        },
+        "comparison": {
+         "buyer_hits": 11.84,
+         "buyers": 31,
+         "tender_hits": 21155,
+         "tenders": 56838,
+         "rate": 0.382
+        },
+        "lr_raw": 0.36,
+        "lr_shrunk": 0.697,
+        "lr_ci": [
+         0.482,
+         1.039
+        ],
+        "lr_confident": 0.598,
+        "proposed_points": "too few (9 buyers)",
+        "proposed_points_ci": null,
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 1.25,
+       "expected": 3.35,
+       "buyers": 9,
+       "tenders": 13,
+       "fell_back": 0,
+       "lr": 0.703,
+       "lr_ci": [
+        0.476,
+        1.05
+       ],
+       "lr_confident": 0.598,
+       "lr_q75": 0.794,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 1.25,
+       "expected": 3.88,
+       "buyers": 9,
+       "tenders": 13,
+       "fell_back": 0,
+       "lr": 0.679,
+       "lr_ci": [
+        0.476,
+        1.03
+       ],
+       "lr_confident": 0.588,
+       "lr_q75": 0.772,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    }
+   }
+  }
+ },
+ "court": {
+  "family": "corruption",
+  "buyer": "buyer_code",
+  "measures": {
+   "SPEC-AUTHOR": {
+    "weighted, all linked tenders, all contracts (decision basis)": {
+     "labelled": 1,
+     "cases": 1,
+     "comparisons": 5639,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-AUTHOR yes",
+        "corruption": {
+         "buyer_hits": 0.0,
+         "buyers": 1,
+         "tender_hits": 0,
+         "tenders": 1,
+         "rate": 0.0
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 0.0,
+         "buyers": 1,
+         "tender_hits": 0,
+         "tenders": 1,
+         "rate": 0.0
+        },
+        "comparison": {
+         "buyer_hits": 0.0,
+         "buyers": 3,
+         "tender_hits": 21,
+         "tenders": 5639,
+         "rate": 0.001
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.909,
+        "lr_ci": [
+         0.714,
+         0.909
+        ],
+        "lr_confident": 0.833,
+        "proposed_points": "too few (1 buyers)",
+        "proposed_points_ci": null,
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 0.0,
+       "expected": 0.13,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 0.909,
+       "lr_ci": [
+        0.769,
+        0.909
+       ],
+       "lr_confident": 0.833,
+       "lr_q75": 0.909,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 0.0,
+       "expected": 0.13,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 0.909,
+       "lr_ci": [
+        0.769,
+        0.909
+       ],
+       "lr_confident": 0.833,
+       "lr_q75": 0.909,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    },
+    "weighted, one per case, all contracts (robustness)": {
+     "labelled": 1,
+     "cases": 1,
+     "comparisons": 5639,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-AUTHOR yes",
+        "corruption": {
+         "buyer_hits": 0.0,
+         "buyers": 1,
+         "tender_hits": 0,
+         "tenders": 1,
+         "rate": 0.0
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 0.0,
+         "buyers": 1,
+         "tender_hits": 0,
+         "tenders": 1,
+         "rate": 0.0
+        },
+        "comparison": {
+         "buyer_hits": 0.0,
+         "buyers": 3,
+         "tender_hits": 21,
+         "tenders": 5639,
+         "rate": 0.001
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.909,
+        "lr_ci": [
+         0.714,
+         0.909
+        ],
+        "lr_confident": 0.833,
+        "proposed_points": "too few (1 buyers)",
+        "proposed_points_ci": null,
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 0.0,
+       "expected": 0.13,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 0.909,
+       "lr_ci": [
+        0.769,
+        0.909
+       ],
+       "lr_confident": 0.833,
+       "lr_q75": 0.909,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 0.0,
+       "expected": 0.13,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 0.909,
+       "lr_ci": [
+        0.769,
+        0.909
+       ],
+       "lr_confident": 0.833,
+       "lr_q75": 0.909,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    }
+   },
+   "SPEC-TEMPLATE": {
+    "weighted, all linked tenders, all contracts (decision basis)": {
+     "labelled": 1,
+     "cases": 1,
+     "comparisons": 5586,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-TEMPLATE yes",
+        "corruption": {
+         "buyer_hits": 1.0,
+         "buyers": 1,
+         "tender_hits": 1,
+         "tenders": 1,
+         "rate": 1.0
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 1.0,
+         "buyers": 1,
+         "tender_hits": 1,
+         "tenders": 1,
+         "rate": 1.0
+        },
+        "comparison": {
+         "buyer_hits": 1.64,
+         "buyers": 3,
+         "tender_hits": 2311,
+         "tenders": 5586,
+         "rate": 0.546
+        },
+        "lr_raw": 1.869,
+        "lr_shrunk": 1.079,
+        "lr_ci": [
+         1.063,
+         1.183
+        ],
+        "lr_confident": 1.077,
+        "proposed_points": "too few (1 buyers)",
+        "proposed_points_ci": null,
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 1.0,
+       "expected": 0.53,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 1.079,
+       "lr_ci": [
+        1.068,
+        1.133
+       ],
+       "lr_confident": 1.079,
+       "lr_q75": 1.11,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 1.0,
+       "expected": 0.53,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 1.079,
+       "lr_ci": [
+        1.068,
+        1.133
+       ],
+       "lr_confident": 1.079,
+       "lr_q75": 1.11,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    },
+    "weighted, one per case, all contracts (robustness)": {
+     "labelled": 1,
+     "cases": 1,
+     "comparisons": 5586,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-TEMPLATE yes",
+        "corruption": {
+         "buyer_hits": 1.0,
+         "buyers": 1,
+         "tender_hits": 1,
+         "tenders": 1,
+         "rate": 1.0
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 1.0,
+         "buyers": 1,
+         "tender_hits": 1,
+         "tenders": 1,
+         "rate": 1.0
+        },
+        "comparison": {
+         "buyer_hits": 1.64,
+         "buyers": 3,
+         "tender_hits": 2311,
+         "tenders": 5586,
+         "rate": 0.546
+        },
+        "lr_raw": 1.869,
+        "lr_shrunk": 1.079,
+        "lr_ci": [
+         1.063,
+         1.183
+        ],
+        "lr_confident": 1.077,
+        "proposed_points": "too few (1 buyers)",
+        "proposed_points_ci": null,
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 1.0,
+       "expected": 0.53,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 1.079,
+       "lr_ci": [
+        1.068,
+        1.133
+       ],
+       "lr_confident": 1.079,
+       "lr_q75": 1.11,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 1.0,
+       "expected": 0.53,
+       "buyers": 1,
+       "tenders": 1,
+       "fell_back": 1,
+       "lr": 1.079,
+       "lr_ci": [
+        1.068,
+        1.133
+       ],
+       "lr_confident": 1.079,
+       "lr_q75": 1.11,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    }
+   }
+  }
+ },
+ "audit": {
+  "family": "corruption",
+  "buyer": "buyer_code",
+  "measures": {
+   "SPEC-AUTHOR": {
+    "weighted, all linked tenders, all contracts (decision basis)": {
+     "labelled": 111,
+     "cases": 59,
+     "comparisons": 108169,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-AUTHOR yes",
+        "corruption": {
+         "buyer_hits": 0.0,
+         "buyers": 44,
+         "tender_hits": 0,
+         "tenders": 111,
+         "rate": 0.0
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 0.0,
+         "buyers": 44,
+         "tender_hits": 0,
+         "tenders": 111,
+         "rate": 0.0
+        },
+        "comparison": {
+         "buyer_hits": 0.22,
+         "buyers": 160,
+         "tender_hits": 307,
+         "tenders": 108169,
+         "rate": 0.001
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.185,
+        "lr_ci": [
+         0.152,
+         0.238
+        ],
+        "lr_confident": 0.172,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+         0.0,
+         0.0
+        ],
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 0.0,
+       "expected": 0.25,
+       "buyers": 44,
+       "tenders": 111,
+       "fell_back": 0,
+       "lr": 0.185,
+       "lr_ci": [
+        0.154,
+        0.233
+       ],
+       "lr_confident": 0.175,
+       "lr_q75": 0.2,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 0.0,
+       "expected": 0.29,
+       "buyers": 44,
+       "tenders": 111,
+       "fell_back": 0,
+       "lr": 0.185,
+       "lr_ci": [
+        0.154,
+        0.233
+       ],
+       "lr_confident": 0.175,
+       "lr_q75": 0.2,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    },
+    "weighted, one per case, all contracts (robustness)": {
+     "labelled": 38,
+     "cases": 38,
+     "comparisons": 108169,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-AUTHOR yes",
+        "corruption": {
+         "buyer_hits": 0.0,
+         "buyers": 24,
+         "tender_hits": 0,
+         "tenders": 38,
+         "rate": 0.0
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 0.0,
+         "buyers": 24,
+         "tender_hits": 0,
+         "tenders": 38,
+         "rate": 0.0
+        },
+        "comparison": {
+         "buyer_hits": 0.22,
+         "buyers": 160,
+         "tender_hits": 307,
+         "tenders": 108169,
+         "rate": 0.001
+        },
+        "lr_raw": 0.0,
+        "lr_shrunk": 0.294,
+        "lr_ci": [
+         0.233,
+         0.4
+        ],
+        "lr_confident": 0.27,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+         0.0,
+         0.0
+        ],
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 0.0,
+       "expected": 0.16,
+       "buyers": 24,
+       "tenders": 38,
+       "fell_back": 0,
+       "lr": 0.294,
+       "lr_ci": [
+        0.233,
+        0.4
+       ],
+       "lr_confident": 0.27,
+       "lr_q75": 0.323,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 0.0,
+       "expected": 0.15,
+       "buyers": 24,
+       "tenders": 38,
+       "fell_back": 0,
+       "lr": 0.294,
+       "lr_ci": [
+        0.233,
+        0.4
+       ],
+       "lr_confident": 0.27,
+       "lr_q75": 0.323,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    }
+   },
+   "SPEC-TEMPLATE": {
+    "weighted, all linked tenders, all contracts (decision basis)": {
+     "labelled": 107,
+     "cases": 58,
+     "comparisons": 106461,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-TEMPLATE yes",
+        "corruption": {
+         "buyer_hits": 11.77,
+         "buyers": 42,
+         "tender_hits": 31,
+         "tenders": 107,
+         "rate": 0.28
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 11.77,
+         "buyers": 42,
+         "tender_hits": 31,
+         "tenders": 107,
+         "rate": 0.28
+        },
+        "comparison": {
+         "buyer_hits": 51.28,
+         "buyers": 160,
+         "tender_hits": 38268,
+         "tenders": 106461,
+         "rate": 0.32
+        },
+        "lr_raw": 0.871,
+        "lr_shrunk": 0.896,
+        "lr_ci": [
+         0.577,
+         1.23
+        ],
+        "lr_confident": 0.779,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+         0.0,
+         3.0
+        ],
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 11.77,
+       "expected": 12.88,
+       "buyers": 42,
+       "tenders": 107,
+       "fell_back": 0,
+       "lr": 0.93,
+       "lr_ci": [
+        0.61,
+        1.267
+       ],
+       "lr_confident": 0.813,
+       "lr_q75": 1.036,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 11.77,
+       "expected": 13.83,
+       "buyers": 42,
+       "tenders": 107,
+       "fell_back": 0,
+       "lr": 0.88,
+       "lr_ci": [
+        0.581,
+        1.19
+       ],
+       "lr_confident": 0.771,
+       "lr_q75": 0.976,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    },
+    "weighted, one per case, all contracts (robustness)": {
+     "labelled": 36,
+     "cases": 36,
+     "comparisons": 106461,
+     "range": {
+      "cv_best": [
+       0.5,
+       Infinity
+      ],
+      "accepted": true,
+      "rated": [
+       {
+        "check": "SPEC-TEMPLATE yes",
+        "corruption": {
+         "buyer_hits": 6.22,
+         "buyers": 23,
+         "tender_hits": 8,
+         "tenders": 36,
+         "rate": 0.271
+        },
+        "fraud": {
+         "buyer_hits": 0,
+         "buyers": 0,
+         "tender_hits": 0,
+         "tenders": 0,
+         "rate": null
+        },
+        "combined": {
+         "buyer_hits": 6.22,
+         "buyers": 23,
+         "tender_hits": 8,
+         "tenders": 36,
+         "rate": 0.271
+        },
+        "comparison": {
+         "buyer_hits": 51.28,
+         "buyers": 160,
+         "tender_hits": 38268,
+         "tenders": 106461,
+         "rate": 0.32
+        },
+        "lr_raw": 0.841,
+        "lr_shrunk": 0.889,
+        "lr_ci": [
+         0.522,
+         1.301
+        ],
+        "lr_confident": 0.741,
+        "proposed_points": 0.0,
+        "proposed_points_ci": [
+         0.0,
+         3.8
+        ],
+        "decision_points": 0.0,
+        "interval": [
+         0.5,
+         Infinity
+        ],
+        "decision": "no points"
+       }
+      ],
+      "value_controlled": {
+       "observed": 6.22,
+       "expected": 6.83,
+       "buyers": 23,
+       "tenders": 36,
+       "fell_back": 0,
+       "lr": 0.938,
+       "lr_ci": [
+        0.557,
+        1.387
+       ],
+       "lr_confident": 0.783,
+       "lr_q75": 1.083,
+       "points": 0.0
+      },
+      "bidders_controlled": {
+       "observed": 6.22,
+       "expected": 7.39,
+       "buyers": 23,
+       "tenders": 36,
+       "fell_back": 0,
+       "lr": 0.89,
+       "lr_ci": [
+        0.537,
+        1.266
+       ],
+       "lr_confident": 0.755,
+       "lr_q75": 1.011,
+       "points": 0.0
+      }
+     },
+     "decision_basis": "value_controlled",
+     "points": 0.0
+    }
+   }
+  }
+ }
+}

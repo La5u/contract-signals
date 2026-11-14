@@ -114,3 +114,52 @@ def to_int(v):
     if isinstance(v, str) and re.fullmatch(r'[\d,]+', v.strip()):
         return int(v.replace(',', ''))
     return None
+
+
+SERVER_MOUNT = Path.home() / 'server'     # the home server's /data, mounted by sshfs over wifi (~17 MB/s sequential)
+
+
+def server_path(path):
+    """The server-side path of a file or directory under the sshfs mount (symlinks resolved), else None."""
+    p = Path(path).resolve()
+    return f'/data/{p.relative_to(SERVER_MOUNT)}' if p.is_relative_to(SERVER_MOUNT) else None
+
+
+def run_beside(path, code, args=(), stdin=b''):
+    """Run the Python source `code` next to the data at `path`: on the home server over ssh when `path` lies on the
+    sshfs mount, else locally. sys.argv[1] is the data path as seen there, then `args`; returns stdout (bytes).
+    Through sshfs, SQLite page reads ran at ~124 KB/s and sequential reads at ~17 MB/s (2026-11-13): a scan there that
+    returns little should run where the data is. `code` must use only the standard library."""
+    import base64
+    import shlex
+    import subprocess
+    remote = server_path(path)
+    boot = f"import base64; exec(base64.b64decode('{base64.b64encode(code.encode()).decode()}'))"
+    if remote:
+        cmd = ['ssh', '-C', 'server', shlex.join(['python3', '-I', '-c', boot, remote, *map(str, args)])]
+    else:
+        cmd = ['python3', '-I', '-c', boot, str(Path(path).resolve()), *map(str, args)]
+    return subprocess.run(cmd, input=stdin, capture_output=True, check=True).stdout
+
+
+def open_beside(path, encoding='utf-8'):
+    """Read a text file sequentially; one on the sshfs mount comes zstd-compressed through ssh instead (sshfs
+    ~17 MB/s, 2026-11-13: a 582 MB TSV now takes 7 s). Use as a context manager, like open()."""
+    import io
+    import shlex
+    import subprocess
+    remote = server_path(path)
+    if not remote:
+        return open(path, encoding=encoding)
+
+    class Stream(io.TextIOWrapper):
+        def close(self):
+            super().close()
+            unzip.wait()
+            if unzip.returncode or ssh.wait():
+                raise OSError(f'reading {path} over ssh failed')
+
+    ssh = subprocess.Popen(['ssh', 'server', shlex.join(['zstd', '-q', '-3', '-T0', '-c', '--', remote])], stdout=subprocess.PIPE)
+    unzip = subprocess.Popen(['zstd', '-q', '-d', '-c'], stdin=ssh.stdout, stdout=subprocess.PIPE)
+    ssh.stdout.close()
+    return Stream(unzip.stdout, encoding=encoding)

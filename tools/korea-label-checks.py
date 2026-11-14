@@ -22,7 +22,9 @@ B10/B11 use --history (tools/korea-bid-history.py), joined to that same selected
 Unknown where the opening, CEO rows, notice or complete history needed by the check is missing.
 """
 import argparse
+import bisect
 import datetime as dt
+import functools
 import gzip
 import importlib.util
 import json
@@ -44,6 +46,7 @@ cspec.loader.exec_module(cand)
 BASE = Path(os.environ.get('XDG_CACHE_HOME', str(Path.home() / '.cache'))) / 'contract-signals/korea'
 LINKED = ('notice', 'amount', 'amount-buyer', 'buyer-name')
 DATA_END = dt.date(2026, 9, 1)
+PRE2010 = BASE / 'opnstd-pre2010.sqlite'
 UPHELD_P = 0.91  # plan: KFTC yearbook 2024 Table 6-4, 2020-2024 (won + partly won) / all
 WEIGHTS = {'none': 1.0, 'upheld': 1.0, 'pending': UPHELD_P, 'annulled-first-instance': 0.5, 'annulled': 0.0}
 CHECKS = ['G2 private contract', 'G3 buyer share >= 5 %', 'G4 concentration', 'G5 3+ changes', 'G6 amount increase > 20 %',
@@ -77,7 +80,11 @@ STD_CHECKS = [f'BID-COUNT {lo}' if lo == hi else f'BID-COUNT {lo}+' if hi > 10**
 # openings were backfilled; korea-collusion-results.md, "Rerun on the backfilled bid openings").
 FLOOR_GAP_CUT = 1.01
 PRICE_CHECKS = ['K7 award 92.2-100 % of reserve, no floor', f'B12 win >= {FLOOR_GAP_CUT} points above floor']
-CHECKS += BID_CHECKS + NOTICE_CHECKS + ROUND_CHECKS + UA_CHECKS + STD_CHECKS + PRICE_CHECKS
+# Floor bands and merges (plan "Floor bands, bid-count bands and two merges", 2026-11-09); research, appended last.
+BAND_CHECKS = ['F1 exact at the floor', 'F2 close to the floor', 'M1 contract changed', 'M2 coordinated bids']
+# Early termination (plan 2026-11-10): Ukraine's C14 read through the amounts, as no termination field exists.
+TERM_CHECKS = ['UA-C14 early termination (cut below 90 %)']
+CHECKS += BID_CHECKS + NOTICE_CHECKS + ROUND_CHECKS + UA_CHECKS + STD_CHECKS + PRICE_CHECKS + BAND_CHECKS + TERM_CHECKS
 NOTICE_THRESHOLDS = (100_000_000, 200_000_000, 300_000_000, 1_000_000_000, 5_000_000_000,
                      10_000_000_000, 20_000_000_000, 30_000_000_000)
 COMPETITIVE = ('일반경쟁', '제한경쟁', '지명경쟁')
@@ -103,7 +110,9 @@ def case_key(serial):
     return f'{kind} {m.group(1)}-{int(m.group(2)):03d}' if m else f'serial:{serial}'
 
 
+@functools.lru_cache(maxsize=1 << 16)
 def parse_date(s):
+    """Cached: millions of versions share a few thousand dates, and a date object is immutable."""
     try:
         return dt.date.fromisoformat(str(s or '')[:10])
     except ValueError:
@@ -194,26 +203,46 @@ def load_court_labels(path=None):
     return labels, weights
 
 
-def scan(db, labels, buyer_mode):
-    """One pass over `versions`: the labelled contracts, then every version of their buyers' contracts."""
-    con = sqlite3.connect(f'file:{db}?mode=ro', uri=True)
+class Versions(defaultdict):
+    """scan()'s versions: tuples in the order of `cols`."""
+    cols = None
+
+
+def scan(dbs, labels, buyer_mode):
+    """One pass over `versions` of each database: the labelled contracts, then every version of their buyers'
+    contracts. A version (contract number, order) found in several databases is kept once (the 1995–2009 and 2010+
+    downloads share 1,704)."""
+    if isinstance(dbs, (str, Path)):
+        dbs = [dbs]
+    cons = [sqlite3.connect(f'file:{db}?mode=ro', uri=True) for db in dbs]
     cols = ['cntrct_no', 'ord', 'signed', 'method', 'amount', 'total_amount', 'business_type', 'buyer_code', 'demand_code',
             'supplier_bizrno', 'notice_no', 'notice_ord', 'legal_ref', 'reserve_price', 'term_type', 'period', 'supplier_kind']
     wanted = {n for lab in labels.values() for n in lab['contracts']}
     marks = {}
     q = f'SELECT {", ".join(cols)} FROM versions WHERE cntrct_no IN ({",".join("?" * len(wanted))})'
-    for rec in con.execute(q, sorted(wanted)):
-        r = dict(zip(cols, rec))
-        marks.setdefault(r['cntrct_no'], r)
+    for con in cons:
+        for rec in con.execute(q, sorted(wanted)):
+            r = dict(zip(cols, rec))
+            marks.setdefault(r['cntrct_no'], r)
     key_col = 'buyer_code' if buyer_mode == 'contract' else 'demand_code'
     buyers = {r[key_col] for r in marks.values() if r[key_col]}
     years = [parse_date(r['signed']).year for r in marks.values() if parse_date(r['signed'])]
     lo, hi = f'{min(years) - 3}-01-01', f'{max(years) + 1}-12-31'
-    versions = defaultdict(list)
-    for rec in con.execute(f'SELECT {", ".join(cols)} FROM versions WHERE signed BETWEEN ? AND ?', (lo, hi)):
-        r = dict(zip(cols, rec))
-        if r[key_col] in buyers:
-            versions[r['cntrct_no']].append(r)
+    # Versions are kept as tuples (a dict per version took ~18 GB with the audit-linked offices, 2026-11-13);
+    # contracts_from() turns them into dicts one contract at a time. A contract has a few versions, so the duplicate
+    # check scans its own short list instead of a set of every (contract, order).
+    versions = Versions(list)
+    k, o = cols.index(key_col), cols.index('ord')
+    pool, unique = {}, {cols.index('cntrct_no'), cols.index('notice_no')}
+    for con in cons:
+        for rec in con.execute(f'SELECT {", ".join(cols)} FROM versions WHERE signed BETWEEN ? AND ?', (lo, hi)):
+            if rec[k] in buyers:
+                # One copy of each repeated value (office, method, legal ground, date...): equal strings, less memory.
+                rec = tuple(x if i in unique or x.__class__ is not str else pool.setdefault(x, x) for i, x in enumerate(rec))
+                vs = versions[rec[0]]
+                if not any(v[o] == rec[o] for v in vs):
+                    vs.append(rec)
+    versions.cols = cols
     return versions, key_col
 
 
@@ -222,7 +251,12 @@ def contracts_from(versions, key_col):
     partitions by the same attribution). original False: the original (ord 0) is missing, so date, amount and
     supplier are an amendment's; build_checks leaves such a contract out of every total and its checks unknown."""
     out = {}
-    for no, vs in versions.items():
+    cols = getattr(versions, 'cols', None)
+    # Each contract's versions are dropped once used, so the tuples and the records are not held twice.
+    for no in list(versions):
+        vs = versions.pop(no)
+        if cols:
+            vs = [dict(zip(cols, v)) for v in vs]
         # Ties on ord: the smallest buyer code, as tools/korea-site-checks.py attributes.
         vs.sort(key=lambda r: (r['ord'] or 0, r[key_col] is None, r[key_col] or ''))
         first, last = vs[0], vs[-1]
@@ -242,7 +276,7 @@ def contracts_from(versions, key_col):
                    'ref': first['legal_ref'] or '', 'reserve': first['reserve_price'], 'changes': len(later),
                    'window_complete': horizon <= DATA_END, 'long_term': '장기' in (first['term_type'] or ''),
                    'original': (first['ord'] or 0) == 0, 'notice_ord': (first.get('notice_ord') or '').strip(),
-                   'steps': steps, 'cuts': cuts, 'periods': periods, 'kind': first.get('supplier_kind')}
+                   'steps': steps, 'cuts': cuts, 'window_last': seq[-1] if seq else None, 'periods': periods, 'kind': first.get('supplier_kind')}
     return out
 
 
@@ -344,7 +378,16 @@ def price_checks(c, o):
     gap = None if not floor or not o['winner_rate'] else o['winner_rate'] - o['lower_rate']
     k7, b12 = PRICE_CHECKS
     return {k7: st(None if ratio is None or floor else 0.922 <= ratio < 1),
-            b12: st(None if gap is None else gap >= FLOOR_GAP_CUT)}
+            b12: st(None if gap is None else gap >= FLOOR_GAP_CUT),
+            'F1 exact at the floor': st(None if gap is None else 0 <= gap < 0.01),
+            'F2 close to the floor': st(None if gap is None else 0.01 <= gap < FLOOR_GAP_CUT)}
+
+
+def merged(a, b):
+    """Signal if either signals; clear only if both are clear."""
+    if 'signal' in (a['status'], b['status']):
+        return status(True)
+    return status(False if a['status'] == b['status'] == 'clear' else None)
 
 
 def notice_checks(n):
@@ -418,11 +461,13 @@ def ua_checks(c, o):
     window = c['window_complete'] and not c['long_term']
     return {
         'UA-C1 exactly two bids': st(None if o is None else o['bids'] == 2),
-        'UA-C2 only one valid bid': st(None if o is None or o['valid'] is None else o['bids'] >= 2 and o['valid'] == 1),
+        'UA-C2 only one valid bid': st(None if o is None or not o['valid'] else o['bids'] >= 2 and o['valid'] == 1),
         'UA-C9 award >= 98 % of reserve': st(None if not c['reserve'] or not c['amount'] else c['amount'] >= 0.98 * float(c['reserve'])),
         'UA-C11 price increase': st(None if c['long_term'] else seen(bool(c.get('steps')), window)),
         'UA-C12 term extension': st(None if not window else extended(c.get('periods'))),
         'UA-C13 amount cut': st(None if not window else c.get('cuts', 0) > 0),
+        'UA-C14 early termination (cut below 90 %)': st(None if not window or not c['amount'] or not c.get('window_last')
+                                                        else c['window_last'] < 0.9 * c['amount']),
         'UA-C15 individual supplier': st(None if c.get('kind') in (None, 'unknown') else c['kind'] == 'individual'),
         'UA-D2 private contract above the small-value limit': st(c['method'] == '수의계약' and c['amount'] > SMALL_LIMIT),
         'UA-K5 tight bids (CV < 3 %)': st(None if o is None or o['cv'] is None else o['cv'] < 0.03),
@@ -432,7 +477,7 @@ def ua_checks(c, o):
 def std_checks(o):
     st = status
     out = {name: st(None if o is None else lo <= o['bids'] <= hi) for name, (lo, hi) in zip(STD_CHECKS, COUNT_BINS)}
-    out['BID-VALID only one valid of 2+'] = st(None if o is None or o['valid'] is None else o['bids'] >= 2 and o['valid'] == 1)
+    out['BID-VALID only one valid of 2+'] = st(None if o is None or not o['valid'] else o['bids'] >= 2 and o['valid'] == 1)
     out['BID-VALID 2+ better rejected'] = st(None if o is None or o['dq_lower'] is None else o['dq_lower'] >= 2)
     return out
 
@@ -482,26 +527,33 @@ def build_checks(contracts, first_year=None, bids=None, budgets=None):
     split = set()
     for cs in small.values():
         cs.sort(key=lambda c: c['date'])
+        days = [c['date'].toordinal() for c in cs]
         for i, c in enumerate(cs):
-            near = [o for o in cs if abs((o['date'] - c['date']).days) <= 30]
+            # The contracts within 30 days either side: a slice of the date-sorted list (was a scan of the whole list
+            # per contract, quadratic for prolific pairs); same members, same order, same sum.
+            near = cs[bisect.bisect_left(days, days[i] - 30):bisect.bisect_right(days, days[i] + 30)]
             if len(near) >= 2 and sum(o['amount'] for o in near) > SMALL_LIMIT:
                 split.add(c['no'])
+    group_n = {k: sum(g.values()) for k, g in groups.items()}
 
     def checks(c):
         if not c.get('original', True):
             return {k: STATUS['unknown'] for k in CHECKS}
         opening = bids.opening(c['notice'], c.get('notice_ord', ''), c.get('supplier')) if bids and c['notice'] else None
-        return {**contract_checks(c), **bid_checks(opening, bids.refs if bids else {}, bids.history(opening) if bids else None),
+        d = {**contract_checks(c), **bid_checks(opening, bids.refs if bids else {}, bids.history(opening) if bids else None),
                 **notice_checks(bids.notice(c['notice']) if bids and c['notice'] else None),
                 **round_checks(c, budgets.get(c['notice']) if budgets and c['notice'] else None),
                 **ua_checks(c, opening), **std_checks(opening), **price_checks(c, opening)}
+        d['M1 contract changed'] = merged(d['G5 3+ changes'], d['UA-C11 price increase'])
+        d['M2 coordinated bids'] = merged(d['B4 low bid dispersion'], d['B7 same-minute bids'])
+        return d
 
     def contract_checks(c):
         key, s = (c['buyer'], c['year']), c['supplier']
         st = status
         private = c['method'] == '수의계약'
         g = groups.get(key + (c['business'],), {})
-        n = sum(g.values())
+        n = group_n.get(key + (c['business'],), 0)
         return {
             'G2 private contract': st(private),
             'G3 buyer share >= 5 %': st(None if not total[key] else c['amount'] / total[key] >= 0.05),
@@ -549,7 +601,8 @@ def prepare(args, make_checks):
                 labels[notice] = lab
     fin_path = BASE / 'ftc-suits/finality.json'
     finality = json.loads(fin_path.read_text()) if fin_path.exists() else {}
-    versions, key_col = scan(args.db, labels, args.buyer)
+    pre = getattr(args, 'pre2010', PRE2010)  # 1995–2009 contracts (owner 2026-11-04: old labels count too)
+    versions, key_col = scan([args.db] + ([pre] if pre and Path(pre).exists() else []), labels, args.buyer)
     contracts = contracts_from(versions, key_col)
     checks = make_checks(contracts)
     members, reps = set(), {}
@@ -595,6 +648,7 @@ def prepare(args, make_checks):
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     p.add_argument('--db', type=Path, default=BASE / 'opnstd.sqlite')
+    p.add_argument('--pre2010', type=Path, default=PRE2010, help='1995–2009 contracts, read with --db ("" to skip)')
     p.add_argument('--buyer', choices=('contract', 'demand'), default='contract')
     p.add_argument('--json', type=Path)
     p.add_argument('--budgets', type=Path, default=BASE / 'notice-budgets.sqlite',
