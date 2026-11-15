@@ -1719,3 +1719,22 @@ spec, 156,961 a readable spec (397 labelled), 34,541 single-bid with a readable 
 Nothing confirmed: the two accepted ranges fail on the holdout; single-bid sole-supplier and local-firm wording look
 enriched on the holdout but rest on 8 labelled contracts and were not accepted by CV. Korean labels are mostly
 works/services cartels whose specs are standard; the spec counts are kept for other uses (e.g. sole-source checks).
+
+## Price ratio outside KONEPS: DAPA and KOGAS (2026-11-15)
+
+Out-of-sample test of K6 / PRICE-RATIO on KFTC-rigged tenders bought outside KONEPS, linked to defence (DAPA, D2B)
+contracts and KOGAS bids by tools/match-korea-kftc-agencies.py (rerun 2026-11-15 after the KFTC refresh: 223 agency
+links, DAPA 89, LH 73, KOGAS 61; LH publishes no planned price). Tool: tools/korea-agency-price-ratio.py (award / planned
+price in %, DAPA published rate or award / planned amount, KOGAS rate; comparisons = the same agency's competitive
+records of the labels' business types and years; one CV range on folds 1-4, frozen fold 0;
+output research/calibration/korea-agency-price-ratio.json). 98 distinct labelled records (14 cases), 77 with a ratio.
+
+| Scope | Design labelled (cases) | Medians label / comparison | Range, CV | Design LR | Holdout LR | ≥ 95 % (K6 cut) LR |
+|---|---|---|---|---|---|---|
+| DAPA + KOGAS | 63 (10) | 90.8 / 87.9 | [76.2, 99.4), no | 1.40 [1.31, 1.49] | 1.13 (14 labelled) | 1.04 [0.74, 1.39] |
+| DAPA | 20 (4) | 96.5 / 87.8 | [88.9, 99.5), no | 2.14 [1.55, 2.64] | none in fold 0 | 1.31 [0.99, 1.60] |
+| KOGAS | 43 (6) | 88.8 / 88.0 | [76.5, 97.3), no | 1.13 | 1.10 | 1.01 |
+
+Reading: K6 does not carry over to KOGAS bids (rigged and other bids sit at the same ratio); DAPA labels sit higher
+(median 96.5 % vs 87.8 %), as on KONEPS, but 4 cases and no holdout labels cannot confirm it. No CV range accepted.
+Too few cases outside KONEPS to test the check there; K6 points on KONEPS are unaffected.

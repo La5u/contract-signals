@@ -195,3 +195,24 @@ Value-band control (reported): observed 1.6 / expected 1.1, LR 1.20 [0.48, 1.84]
 | Check | Final | First instance | Combined (buyers) | Comparisons | LR+ [95 %] | Learn / check | Points [95 %] | Decision |
 |---|---|---|---|---|---|---|---|---|
 | P08 direct exclusivity claim | NA | 0% (0/2) | 0% (0/2) (2) | 1% (118/19695) | 0.833 [0.67, 0.91] | 0.909 / 0.909 | 0.0 [0.0, 0.0] | no points |
+
+## Matrix cells from SECOP I fields (2026-11-15)
+
+Cross-country matrix concepts added to tools/colombia-pattern-checks.py (M measures) and rated on the same conviction
+labels (about 30 labelled contracts, 9–10 cases, 18–19 buyers; one CV range per numeric measure, CV only). Full run
+/mnt/data/contract-signals/patterns-1113/colombia-1115.* (old P rows unchanged).
+
+| Measure | Labelled (cases) | Result |
+|---|---|---|
+| M split contracts: earlier direct awards, same buyer/supplier/class, 365 days | 8 (2) | [min, 3), CV no |
+| M near threshold: amount / buyer-year largest minor-procedure amount | 2 (2) | CV no |
+| M early end: planned end minus liquidation date | – | not estimable (fewer than two scorable folds) |
+| M round-percentage increase (A1) | – | not estimable (too few labelled additions) |
+| M round amount (A3/A4) | 30 (10) | [2, 4) zeros, CV no |
+| M round budget (A5/A6) | 29 (9) | [min, 5), CV no |
+| M Benford deviation per supplier (A7) | 30 (10) | [0.183, max), CV no |
+| M restricted or invited procedure (selección abreviada de menor cuantía, régimen especial; non-direct only) | 9 (9 cases, one per case) | 22 % vs 24 %, 0.95 [0.53, 1.50] |
+| M individual supplier (cédula / persona natural) | 29 | 4 % vs 62 %, 0.55 (counter-direction: convicted contracts went to firms) |
+
+None is a candidate. Colombia's labels are too few for most of these (2–10 cases); the individual-supplier result is a
+strong counter-direction because most SECOP I direct awards are personal-service contracts with individuals.

@@ -1433,6 +1433,10 @@ EXACT += [
     ("All", "Todos", "Tous"),
     ("All countries", "Todos los países", "Tous les pays"),
     ("Amount changes", "Cambios de importe", "Modifications du montant"),
+    ("Review hint", "Indicio para revisar", "Piste de vérification"),
+    ("· large works; about twice as common in proven collusion cases, partly because long works change late. No points.",
+     "· obra grande; unas dos veces más frecuente en casos de colusión probados, en parte porque las obras largas cambian tarde. Sin puntos.",
+     "· travaux importants ; environ deux fois plus fréquent dans les ententes avérées, en partie parce que les longs travaux sont modifiés tard. Sans points."),
     ("Bid ratio", "Porcentaje de oferta", "Taux d’offre"),
     ("Bids opened", "Apertura de ofertas", "Ouverture des plis"),
     ("Business type", "Tipo de contrato", "Type de marché"),
@@ -1458,6 +1462,7 @@ EXACT += [
 ]
 PATTERNS += [
     ("{a} versions in all", "{a} versiones en total", "{a} versions au total"),
+    ("Last change {a} days after signing", "Último cambio {a} días después de la firma", "Dernière modification {a} jours après la signature"),
     ("{a} % of the reserve price", "{a} % del precio de reserva", "{a} % du prix de réserve"),
     ("floor {a} %", "umbral {a} %", "seuil {a} %"),
     ("· lower award limit {a} %", "· umbral inferior de adjudicación {a} %", "· seuil inférieur d’attribution {a} %"),
@@ -1479,4 +1484,17 @@ PATTERNS += [
     ("No index shown: nothing found in the checks that ran, but no {a} check could run on this record.",
      "Índice no mostrado: nada encontrado en las comprobaciones aplicadas, pero ninguna comprobación de {a} pudo aplicarse a este registro.",
      "Indice non affiché : rien trouvé dans les contrôles effectués, mais aucun contrôle de {a} n’a pu s’appliquer à cet enregistrement."),
+]
+
+# ---- Compact Korean record panel (2026-11-15) ----
+EXACT += [
+    ("· late change on large works: worth a look, no points", "· cambio tardío en obra grande: merece una revisión, sin puntos",
+     "· modification tardive sur des travaux importants : à examiner, sans points"),
+]
+PATTERNS += [
+    ("bids opened {a}", "ofertas abiertas el {a}", "plis ouverts le {a}"),
+    ("{a} after {b} days", "{a} después de {b} días", "{a} après {b} jours"),
+    ("· {a} versions", "· {a} versiones", "· {a} versions"),
+    ("· {a} pts", "· {a} pts", "· {a} pts"),
+    ("{a} pts", "{a} pts", "{a} pts"),
 ]

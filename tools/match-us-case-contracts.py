@@ -63,9 +63,25 @@ def usable_name(v):
     return len(n) >= 4 and not PLACEHOLDER.search(n)
 
 
+# Keywords for agency texts that name a component, base or office rather than the department (DOJ releases: "Fort
+# Bragg", "Army Corps of Engineers"); matched on the normalised text, whole words.
+AGENCY_KEYWORDS = [(r'\b(ARMY|NAVY|NAVAL|AIR FORCE|MARINE CORPS|DEFENSE|DEFENCE|FORT|CAMP|AIR BASE|AFB|CORPS OF ENGINEERS|'
+                    r'DLA|PENTAGON|MILITARY|NAVFAC|DEPARTMENT OF WAR)\b', '097'),
+                   (r'\b(VETERANS|VA MEDICAL|VAMC)\b', '036'), (r'\b(GENERAL SERVICES)\b', '047'),
+                   (r'\b(HOMELAND SECURITY|FEMA|COAST GUARD|CUSTOMS|BORDER PROTECTION|SECRET SERVICE)\b', '070'),
+                   (r'\b(ENERGY|NUCLEAR SECURITY)\b', '089'), (r'\b(AGRICULTURE|FOREST SERVICE)\b', '012'),
+                   (r'\b(INTERNATIONAL DEVELOPMENT)\b', '072'), (r'\b(STATE DEPARTMENT|DEPARTMENT OF STATE)\b', '019'),
+                   (r'\b(INTERIOR|NATIONAL PARK|BUREAU OF RECLAMATION|FISH AND WILDLIFE)\b', '014'),
+                   (r'\b(TRANSPORTATION|FEDERAL HIGHWAY|FEDERAL AVIATION)\b', '069'),
+                   (r'\b(POSTAL SERVICE)\b', '018'), (r'\b(ENVIRONMENTAL PROTECTION)\b', '068')]
+
+
 def agency_codes(texts, names):
-    """FPDS agency codes for free-text agency names: exact (normalised) name or a known abbreviation."""
+    """FPDS agency codes for free-text agency names: exact (normalised) name, a known abbreviation or a keyword."""
     out = set()
+    for t in texts:
+        n = norm_name(t)
+        out |= {code for pattern, code in AGENCY_KEYWORDS if re.search(pattern, n)}
     for t in texts:
         for part in re.split(r'[;,/]| and the ', t or ''):
             n = norm_name(re.sub(r'^U ?S ', '', norm_name(part)))

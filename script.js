@@ -935,32 +935,43 @@ function startExplorer() {
       supplier.append(status, sourceLink(p.source, 'Annuaire'));
     }
     if (!c.noticeEvidence || c.supplier) fact('Supplier', supplier, ...profileButton('supplier'));
-    fact(c.dataFamily === 'dncp' ? 'Period start' : c.noticeEvidence ? 'Published' : 'Date', formatDate(c));
-    if (!c.noticeEvidence || c.amount != null) fact('Amount', formatAmount(c));
+    // South Korea: the table row already shows date, amount, offers, procedure, bid ratio and index (owner 2026-11-15).
+    const korea = c.dataFamily === 'koneps';
+    if (!korea) fact(c.dataFamily === 'dncp' ? 'Period start' : c.noticeEvidence ? 'Published' : 'Date', formatDate(c));
+    if (!korea && (!c.noticeEvidence || c.amount != null)) fact('Amount', formatAmount(c));
     const offers = c.offers ?? (c.dataFamily === 'dncp' ? c.numberOfTenderers : null);
     if (c.offersConflict) fact('Offers', c.offersConflict.feed ? `unknown — DECP ${c.offersConflict.decp ?? '—'}, buyer feed ${c.offersConflict.feed.join(' / ')}` : `unknown — DECP ${c.offersConflict.decp ?? '—'}, notice ${c.offersConflict.notice ?? '—'}`);
-    else if (!c.noticeEvidence || offers != null) fact('Offers', offers == null ? '—' : String(offers));
+    else if (!korea && (!c.noticeEvidence || offers != null)) fact('Offers', offers == null ? '—' : String(offers));
     const procedureKind = NATIONAL_FAMILIES[c.dataFamily] ? (c.procedureDirect === true ? 'without competition' : c.procedureDirect === false ? 'competitive' : 'not classified') : null;
-    fact('Procedure', [c.procedure || '—', c.procedureCode].filter(Boolean).join(' · '), ...(procedureKind ? [' · ', element('span', procedureKind)] : []));
+    if (!korea) fact('Procedure', [c.procedure || '—', c.procedureCode].filter(Boolean).join(' · '), ...(procedureKind ? [' · ', element('span', procedureKind)] : []));
     if (c.dataFamily === 'koneps') {
       const krw = v => moneyFor(c).format(v);
       fact('Requesting institution', c.requestingInstitution);
-      if (c.winnerRate != null) fact('Bid ratio', `${percent(c.winnerRate)} of the reserve price`, ...(c.lowerRate != null ? [element('small', ` · lower award limit ${percent(c.lowerRate)}`, 'muted')] : []));
-      fact('Bids opened', c.openingDate);
+      fact('Tender', ...[c.openingDate ? `bids opened ${c.openingDate}` : null, c.pricing, c.termType].filter(Boolean).flatMap((v, i) => i ? [' · ', v] : [v]));
       fact('Tender notice', c.noticeName);
-      fact('Pricing', [c.pricing, c.termType].filter(Boolean).join(' · '));
       if (c.totalAmount != null) fact('Total contract amount', krw(c.totalAmount), element('small', ' all years', 'muted'));
       fact('Supplier region', c.supplierRegion);
-      // Only the versions that changed the amount; the count of all versions follows.
-      const steps = (Array.isArray(c.amountChanges) ? c.amountChanges : []).filter((v, i, all) => !i || v[1] !== all[i - 1][1]);
-      if (steps.length > 1) {
-        const list = element('ol', null, 'amount-changes');
-        for (const [date, amount] of steps) list.append(element('li', `${date || '—'} · ${amount == null ? '—' : krw(amount)}`));
-        fact('Amount changes', list, element('small', `${c.amountChanges.length} versions in all`, 'muted'));
-      }
+      // Amount changes as steps from the previous amount, dated from signing; versions that changed nothing else are counted.
+      const versions = Array.isArray(c.amountChanges) ? c.amountChanges : [];
+      const steps = versions.filter((v, i, all) => !i || v[1] !== all[i - 1][1]);
+      const daysFrom = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+      const changeParts = [];
+      steps.slice(1).forEach(([date, amount], i) => {
+        const before = steps[i][1];
+        const step = before > 0 && amount != null ? `${amount >= before ? '+' : '−'}${Math.abs(Math.round((amount / before - 1) * 1000) / 10)} %` : '?';
+        changeParts.push(versions[0][0] && date ? `${step} after ${daysFrom(versions[0][0], date)} days` : step);
+      });
+      // Review hint, no points (owner 2026-11-15): a late last version on large works. Range [343, ∞) days held on the
+      // frozen holdout (LR 3.1), but inside the largest quarter of works (≥ ₩96,446,500, comparison 75th percentile) it
+      // is about 2 and not separable from contract duration (research/calibration/korea-collusion-results.md, R6).
+      const versionDates = versions.map(v => v[0]).filter(Boolean);
+      const lateDays = c.businessType === '공사' && c.amount >= 96446500 && versionDates.length > 1 ? daysFrom(versionDates[0], versionDates.at(-1)) : null;
+      const hint = lateDays >= 343 ? element('small', ` · late change on large works: worth a look, no points`, 'muted') : null;
+      if (changeParts.length) fact('Amount changes', ...changeParts.flatMap((v, i) => i ? [', ', element('span', v)] : [element('span', v)]), ...(versions.length > steps.length ? [element('small', ` · ${versions.length} versions`, 'muted')] : []), ...(hint ? [hint] : []));
+      else if (hint) fact('Review hint', `Last change ${lateDays} days after signing`, hint);
     }
     if (c.durationMonths != null || c.durationOriginal) fact('Duration', ...(c.durationMonths != null ? durationParts(c.durationMonths) : [c.durationOriginal]));
-    fact('Index', scoreChip(c));
+    if (!korea) fact('Index', scoreChip(c));
     head.append(facts);
     const documentsBase = datasets[datasetSelect.value]?.documents;
     if (documentsBase && c.dataFamily === 'prozorro' && /^[a-f0-9]{2}/.test(c.procedureId || '')) head.append(prozorroDocuments(c, documentsBase));
@@ -998,6 +1009,8 @@ function startExplorer() {
     manageNotes.addEventListener('click', () => document.querySelector('#notes-dialog').showModal());
     head.append(manageNotes);
 
+    // The basis note only where points are not measured on this country's labelled cases (owner 2026-11-15: noise).
+    const basisNote = r => r.basis === 'measured' ? '' : `, ${r.pointsNote || BASIS_NOTE[r.basis]}`;
     const sections = [];
     const line = (parent, text, ...nodes) => { const p = element('p', text); p.append(...nodes); parent.append(p); return p; };
     const aside = (parent, text) => { const p = element('p', text, 'muted'); parent.append(p); return p; };
@@ -1024,24 +1037,18 @@ function startExplorer() {
         const name = element('strong', signal.kindLabel);
         if (KIND_REFERENCES[signal.kind]) name.title = `Also known as ${KIND_REFERENCES[signal.kind]}`;
         const pts = `${formatMultiplier(signal.weight)} (${signal.weight} pts)`;
-        item.append(name, element('span', ` · ${pts}, ${signal.pointsNote || BASIS_NOTE[signal.basis]}`, 'muted'), ...(counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(signal.explanation)));
+        item.append(name, element('span', ` · ${pts}${basisNote(signal)}`, 'muted'), ...(counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(signal.explanation)));
         triggered.append(item);
       }
       why.append(triggered);
     } else if (!assessment.excludedReason) line(why, breakdown.score == null ? 'Not assessed: no check could be evaluated.' : 'No threshold crossed in the evaluated checks.');
     // Checks with negative points (South Korea): evidence against, shown with what it subtracts.
     for (const r of evidenceAgainst(c)) {
-      line(why, null, element('strong', r.label), element('span', ' · evidence against', 'muted'),
-        element('span', ` · ${r.weight} pts, ${r.pointsNote || BASIS_NOTE[r.basis]}`, 'muted'), ...(r.counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(r.reason)));
+      line(why, null, element('strong', r.label),
+        element('span', ` · ${r.weight} pts${basisNote(r)}`, 'muted'), ...(r.counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(r.reason)));
     }
     if (breakdown.score != null) {
       const summary = element('p', null, 'muted');
-      const parts = Object.entries(breakdown.families).filter(([, v]) => v !== 0);
-      if (parts.length) {
-        summary.append(element('span', 'Index'), ` ${formatMultiplier(breakdown.score)} = 2^(${breakdown.score} / 10); points `);
-        parts.forEach(([k, v], i) => summary.append(i ? (v < 0 ? ' − ' : ' + ') : v < 0 ? '−' : '', element('span', k), ` ${Math.round(Math.abs(v) * 10) / 10}`));
-        summary.append('. ');
-      }
       if (breakdown.partlyChecked) summary.append(element('span', `No index shown: nothing found in the checks that ran, but no ${breakdown.unchecked.join(', ')} check could run on this record.`), ' ');
       summary.append(element('span', `${assessment.evaluated} of ${assessment.applicable} applicable checks evaluated.`));
       if (assessment.unknownApplicability) summary.append(' ', element('span', `${assessment.unknownApplicability} with unknown applicability.`));
@@ -1054,7 +1061,7 @@ function startExplorer() {
     const own = key => c[key] && !sharedNotes.has(c[key]) ? c[key] : null;
     pairs(record, [['Contract', c.contractId], ['Lot', c.lotId], ['CPV', c.cpv], ['Notice', c.noticeId], ['Published', c.publicationDate],
       ['Buyer SIRET', c.buyerSiret], ['Framework', c.frameworkId], ['Reference', c.contractId ? null : c.id]], 'muted');
-    for (const key of ['dateNote', 'amountBasis', 'notes', 'identifierNote']) if (own(key)) line(record, own(key));
+    for (const key of ['dateNote', 'amountBasis', 'notes', 'identifierNote']) if (own(key) && !(korea && key === 'amountBasis')) line(record, own(key));
     if (c.findingScope === 'aggregate') line(record, 'Finding scope: a set of orders examined by the CRC, not one award.');
     pairs(record, [['Modalities', [c.executionModalities, c.techniques].filter(x => x && x !== 'Sans objet').join(' · ')], ['Project', c.project ? `${c.project.title}. ${c.project.basis}` : null]]);
     if (c.dataFamily === 'dncp') {
@@ -1202,7 +1209,7 @@ function startExplorer() {
     for (const r of assessment.checks) {
       const item = element('li', null, `check-${r.status}`);
       item.append(element('strong', r.label), ' — ', element('span', states[r.status]));
-      if (r.weight != null && (r.status === 'signal' || r.weight < 0)) item.append(' · ', element('span', `${r.weight} pts, ${r.pointsNote || BASIS_NOTE[r.basis]}`));
+      if (r.weight != null && (r.status === 'signal' || r.weight < 0)) item.append(' · ', element('span', `${r.weight} pts${r.basis === 'measured' ? '' : `, ${r.pointsNote || BASIS_NOTE[r.basis]}`}`));
       item.append('. ', element('span', briefReason(r.reason), 'muted'));
       checks.append(item);
     }

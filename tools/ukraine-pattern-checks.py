@@ -36,6 +36,7 @@ CHECKS = {
     '1': 'Failed rounds before direct (count)', '2': 'Failed-round estimate increase (%)',
     '3': 'Buyer exact-ceiling share (%)',
     '3-ratio': 'Award / estimate (ratio)', '4': 'Direct unit-price premium (%)',
+    '4-buyer': 'Direct unit-price premium over the same buyer\'s competitive price, any supplier (%)',
     '5a': 'Matched independent-supplier lines (count)',
     '5a-spread': 'Matched-line markup spread (percentage points)',
     '5a-markup': 'Minimum matched-line markup (%)',
@@ -53,9 +54,14 @@ CHECKS = {
     '18': 'Related reciprocal subcontractor', '19': 'Bidders share contact or address',
     '20': 'Dates in wrong order', '21': 'Upheld complaint on awarded lot',
     '22': 'Buyer missing-key-field share (%)',
+    'Y3-deadline': 'Winner bid before the deadline (hours)', 'Y3-last': 'Winner submitted last, ties included',
+    'N2': 'Contract signed on a weekend',
+    '57': 'Rotation: co-bidders\' wins against this winner at the buyer within 365 days (count)',
+    '57-past': 'Rotation, past only: co-bidders\' wins against this winner at the buyer in the 365 days before (count)',
+    '57-share': 'Rotation share, past only: #57-past / earlier tenders at the buyer (365 days) where the winner and a co-bidder both bid',
 }
-DIRECT_CHECKS = {'4', '7a', '7b', '8'}
-BINARY = {'8', '9', '14', '18', '19', '20', '21'}
+DIRECT_CHECKS = {'4', '4-buyer', '7a', '7b', '8'}
+BINARY = {'8', '9', '14', '18', '19', '20', '21', 'Y3-last', 'N2'}
 UNAVAILABLE = {
     '1': 'No linked failed-round bidder/price history in contract-row cohort.',
     '2': 'No failed-round scope/version and estimate series in contract-row cohort.',
@@ -95,6 +101,27 @@ def item_key(item):
     unit = (item.get('unit') or {}).get('code')
     description = ' '.join(str(item.get('description') or '').casefold().split())
     return (cpv, unit, digest(description)) if cpv and unit and description else None
+
+
+def line_prices(contract, items):
+    """{item key: [price]} for #4-buyer: the item's unit value, or for a single-item contract its value / quantity
+    (unit prices are given on ~9 % of contracts; 2026-11-15 sample)."""
+    out = {}
+    for item in items:
+        key = item_key(item)
+        price = money((item.get('unit') or {}).get('value'))
+        if not price and len(items) == 1:
+            value, qty = money(contract.get('value')), number(item.get('quantity'))
+            if value and qty and qty > 0:
+                price = (value[0] / qty,) + value[1:]
+        if key and price:
+            out.setdefault(key, []).append(price)
+    return out
+
+
+# #4-buyer reference lines from the labelled buyers' competitive tenders outside the cohort (feed index mode only):
+# {digest(buyer EDRPOU): [{'date': date, 'prices': {key: [price]}}]}. Used by #4-buyer only, never rated.
+REFERENCES = {}
 
 
 def scoped_items(items, lot, lots):
@@ -147,6 +174,16 @@ def slim(row, tender, register):
             if len(values) >= 2:
                 out['checks']['15'] = (len(cheaper) if awarded[0] == values[-1]
                                        and all(rejected for _, rejected in cheaper) else 0)
+        # Bid timing (matrix rows 'winner submits close to deadline' / 'last', Korea Y3): the bid's own date, or its
+        # lot value's; known only when every selected bid has one and the tender period end is published.
+        end_at = cand.instant((tender.get('tenderPeriod') or {}).get('endDate'))
+        winner_ids = {s.get('id') for s in row.get('supplierIds') or [] if s.get('id')}
+        times = {b: cand.instant(bid.get('date') or (lv or {}).get('date')) for b, (bid, lv, _) in bidders.items()}
+        win_times = [t for b, t in times.items() if b in winner_ids and t]
+        if end_at and len(win_times) == 1 and win_times[0] <= end_at:
+            out['checks']['Y3-deadline'] = (end_at - win_times[0]).total_seconds() / 3600
+        if not unidentified and len(times) >= 2 and all(times.values()) and len(win_times) == 1:
+            out['checks']['Y3-last'] = win_times[0] >= max(times.values())
         feats = cand.bid_features(row, tender)
         contacts = [feats.get('K1 shared-contact'), feats.get('K2 shared-address')]
         out['checks']['19'] = True if True in contacts else False if all(v is False for v in contacts) else None
@@ -156,6 +193,7 @@ def slim(row, tender, register):
             price = money((item.get('unit') or {}).get('value'))
             if key and price:
                 out['prices'].setdefault(key, []).append(price)
+        out['line_prices'] = line_prices(contract, scoped_items(contract.get('items'), lot, lots))
         # Quantity change is measured only with a valid unawarded lot as context.
         requested = {i.get('id'): i for i in scoped_items(tender.get('items'), lot, lots)}
         pairs = [(requested.get(i.get('id')), i) for i in scoped_items(contract.get('items'), lot, lots)]
@@ -196,6 +234,13 @@ def slim(row, tender, register):
             age = (created - dates.pop()).days
             out['checks']['13'] = age if age >= 0 else None
     signed = cand.instant(contract.get('dateSigned'))
+    # Weekend signature (Korea N2): the local calendar date as published (Kyiv offset in the timestamp).
+    signed_text = str(contract.get('dateSigned') or '')
+    if len(signed_text) >= 10 and signed_text[:4].isdigit():
+        try:
+            out['checks']['N2'] = date.fromisoformat(signed_text[:10]).weekday() >= 5
+        except ValueError:
+            pass
     end = cand.instant((tender.get('tenderPeriod') or {}).get('endDate'))
     award_date = cand.instant(award.get('date'))
     notice = cand.instant(tender.get('noticePublicationDate') or tender.get('dateCreated'))
@@ -215,6 +260,7 @@ def add_history(rows):
     for r in rows:
         unique.setdefault(r['event'], r)
     ceiling, missing, competitive = defaultdict(list), defaultdict(list), defaultdict(list)
+    buyer_competitive = defaultdict(list)   # #4-buyer: same buyer's competitive lines, any supplier
     for r in unique.values():
         if r.get('scope'):
             by_scope[r['buyer'], r['scope']].append(r)
@@ -226,6 +272,8 @@ def add_history(rows):
         if not r['direct'] and r['offers'] is not None and r['offers'] > 1:
             for w in r['winners']:
                 competitive[w].append(r)
+            if r['buyer_known'] and r.get('line_prices'):
+                buyer_competitive[r['buyer']].append({'date': r['date'], 'prices': r['line_prices']})
     # Contract-level history is needed for same-day counts; repeated bid events use unique above.
     for r in {r['id']: r for r in rows}.values():
         for w in r['winners']:
@@ -242,6 +290,11 @@ def add_history(rows):
                 ratio = Fraction(str(p[0])) / Fraction(str(wp[0]))
                 ratios[winner, loser, ratio].append(r)
                 losses[r['buyer'], winner, loser].append((r['date'], p[0] >= wp[0]))
+    # #57 rotation (Korea B10/G2 as a count, no fixed cut-off): the buyer's bid events with identified bidders.
+    buyer_events = defaultdict(list)
+    for r in unique.values():
+        if r['date'] and r['buyer_known'] and len(r['bids']) >= 2:
+            buyer_events[r['buyer']].append(r)
     loss_index = defaultdict(list)
     for key, events in losses.items():
         loss_index[key[0], key[2]].append((key, events))
@@ -291,6 +344,22 @@ def add_history(rows):
                     if len(prices_at_date) == 1:
                         premiums.append(100 * (now[0] / prices_at_date.pop() - 1))
             c['4'] = max(premiums) if premiums else None
+
+            def premium_over(references):
+                found = []
+                for key, prices in (r.get('line_prices') or {}).items():
+                    if len(prices) != 1:
+                        continue
+                    now = prices[0]
+                    ref = [(p['date'], old[0]) for p in references if p['date'] and p['date'] < d
+                           for old in p['prices'].get(key, []) if old[1:] == now[1:]]
+                    if ref:
+                        latest = max(dt for dt, _ in ref)
+                        at = {price for dt, price in ref if dt == latest}
+                        if len(at) == 1:
+                            found.append(100 * (now[0] / at.pop() - 1))
+                return max(found) if found else None
+            c['4-buyer'] = premium_over(buyer_competitive[r['buyer']] + REFERENCES.get(r['buyer'], []))
         candidates = []
         for p in by_scope.get((r['buyer'], r.get('scope')), []):
             if not p['date'] or p['date'] >= d or not r['winners'] or not p['winners'] or r['winners'] & p['winners']:
@@ -315,6 +384,21 @@ def add_history(rows):
                     ratio = Fraction(str(p[0])) / Fraction(str(wp[0]))
                     repeated.append(sum(x['date'] <= d for x in ratios[winner, loser, ratio]))
         c['5b'] = max(repeated) if repeated else None
+        bidders = r['bids'].keys()
+        own = r['winners'] & bidders
+        if len(bidders) >= 2 and len(own) == 1:
+            w = next(iter(own))
+            others = bidders - {w}
+            c['57'] = sum(1 for p in buyer_events[r['buyer']] if p['event'] != r['event'] and abs((p['date'] - d).days) <= 365
+                          and w in p['bids'] and p['winners'] & others)
+            # Past-only variant (site-usable): earlier tenders only.
+            past = [p for p in buyer_events[r['buyer']] if p['event'] != r['event'] and 0 < (d - p['date']).days <= 365]
+            c['57-past'] = sum(1 for p in past if w in p['bids'] and p['winners'] & others)
+            # Controls for the rotation check (underscore keys are not rated): opportunities to rotate, buyer activity.
+            c['_cobid_past'] = sum(1 for p in past if w in p['bids'] and others & p['bids'].keys())
+            c['_buyer_past'] = len(past)
+            c['_nbids'] = len(bidders)
+            c['57-share'] = c['57-past'] / c['_cobid_past'] if c['_cobid_past'] else None
         histories = [entry for w in r['winners'] for entry in loss_index[r['buyer'], w]]
         cover = [len([v for dt, v in ev if dt < d]) for (buyer, winner, loser), ev in histories
                  if any(dt < d for dt, _ in ev) and all(v for dt, v in ev if dt < d)
@@ -350,7 +434,7 @@ def case_groups(rows):
     return {rid: root(keys[0]) for rid, keys in linked.items()}
 
 
-def index_candidates(index_dir, pairs, excluded):
+def index_candidates(index_dir, pairs, excluded, competitive=False):
     """Same-buyer direct-award candidates from tools/fetch-prozorro-feed-index.py parts (site search cannot list old
     direct awards). Returns {tenderID: (buyer, internal id)}; the last feed row of a tenderID wins (latest state)."""
     years = defaultdict(set)
@@ -365,7 +449,8 @@ def index_candidates(index_dir, pairs, excluded):
                 if r.get('buyer') in years and tid:
                     latest[tid] = r
     return {tid: (r['buyer'], r['id']) for tid, r in latest.items()
-            if tid not in excluded and r.get('status') == 'complete' and r.get('method') in pp.NON_COMPETITIVE
+            if tid not in excluded and r.get('status') == 'complete'
+            and (r.get('method') not in pp.NON_COMPETITIVE if competitive else r.get('method') in pp.NON_COMPETITIVE)
             and ('' in years[r['buyer']] or tid[3:7] in years[r['buyer']])}
 
 
@@ -442,6 +527,29 @@ def direct_comparisons(cohort, fetcher, sample, progress, index_dir=None, worker
                 break
             page += 1
         progress('direct comparison listings', pair_index, len(pairs), 'uncached listing page' if gaps else None)
+    references = {}
+    if index_dir:
+        # #4-buyer references: every complete competitive tender of the labelled buyers up to their last labelled year.
+        refs = index_candidates(index_dir, pairs | history, excluded, competitive=True)
+        urls = [vc.bc.tender_url(i) for _, i in refs.values()]
+        if workers > 1 and fetcher.network:
+            prefetch(fetcher, [u for u in urls if not fetcher.cached(u)], workers, progress)
+        for n, (tid, (buyer, internal)) in enumerate(sorted(refs.items()), 1):
+            raw = fetcher.fetch(vc.bc.tender_url(internal))
+            if n % 500 == 0:
+                progress('#4-buyer references', n, len(refs))
+            tender = json.loads(raw['body'])['data'] if raw and raw['status'] == 200 else None
+            if not tender or ((tender.get('procuringEntity') or {}).get('identifier') or {}).get('id') != buyer:
+                continue
+            for contract in tender.get('contracts') or []:
+                if contract.get('status') != 'active':
+                    continue
+                when = day(contract.get('dateSigned') or contract.get('date'))
+                prices = line_prices(contract, contract.get('items') or [])
+                if when and prices:
+                    references.setdefault(digest(buyer), []).append({'date': when, 'prices': prices})
+        REFERENCES.clear()
+        REFERENCES.update(references)
     out, inspected, uncached = {}, 0, 0
     ordered = sorted(candidates, key=digest)
     if workers > 1 and fetcher.network:
@@ -480,6 +588,7 @@ def direct_comparisons(cohort, fetcher, sample, progress, index_dir=None, worker
         'candidate_source': 'feed index' if index_dir else 'site search', 'listing_gaps': gaps, 'listed_candidates': len(candidates), 'inspected_candidates': inspected,
         'uncached_candidates': uncached, 'comparison_contracts': len(out),
         'history_only_contracts': sum(bool(r.get('history_only')) for r in out.values()),
+        'reference_buyers_4_buyer': len(references), 'reference_contracts_4_buyer': sum(map(len, references.values())),
         'candidate_scan_truncated': bool(sample and len(ordered) > sample)}
 
 
@@ -692,6 +801,14 @@ def main():
                            for row, record in zip(rows, records)], 'results': {}}
     for variant in ('all tenders', 'one per case'):
         rated_rows, skipped, results = rate(features, values, cases, keep, variant, args.temp, progress)
+        if not args.memory:
+            # Local research dump (hashed ids, buyer hashes, case keys, rotation measures) for control analyses.
+            with gzip.open(f"{prefix}-rows-{variant.replace(' ', '-')}.jsonl.gz", 'wt') as fh:
+                for r in rated_rows:
+                    fh.write(json.dumps({'id': digest(r['id']), 'groups': sorted(r['groups']), 'buyer': r['buyer'],
+                                         'case': str(r.get('case')), 'weight': r.get('weight'),
+                                         'checks': {k: v for k, v in r['checks'].items()
+                                                    if k.startswith(('57', '_', '15', '9-offers'))}}, default=str) + '\n')
         npos = sum('combined' in r['groups'] for r in rated_rows)
         ncomp = sum('comparison' in r['groups'] for r in rated_rows)
         direct_result = next(r for r in results if r['candidate'].startswith('4 '))

@@ -1,0 +1,1907 @@
+{
+ "collusion": {
+  "design_labelled": 5781,
+  "design_cases": 11,
+  "design_comparisons": 442518,
+  "holdout_labelled": 1169,
+  "holdout_cases": 2,
+  "results": [
+   {
+    "check": "offers",
+    "name": "Offers received (count)",
+    "labelled_known": 5413,
+    "comparison_known": 392050,
+    "cases": 11,
+    "range": [
+     7.0,
+     8.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.04269638604349657,
+    "cv_gain_se": 0.02209631530505067,
+    "scorable_folds": 4,
+    "design": {
+     "check": "offers chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 12.35,
+      "buyers": 421,
+      "tender_hits": 199,
+      "tenders": 5413,
+      "rate": 0.029
+     },
+     "comparison": {
+      "buyer_hits": 9.58,
+      "buyers": 389,
+      "tender_hits": 16430,
+      "tenders": 392050,
+      "rate": 0.025
+     },
+     "lr_raw": 1.135,
+     "lr_shrunk": 1.132,
+     "lr_ci": [
+      0.81,
+      1.511
+     ],
+     "lr_confident": 1.009,
+     "proposed_points": 1.8,
+     "proposed_points_ci": [
+      0.0,
+      6.0
+     ],
+     "decision_points": 0.1,
+     "interval": [
+      7.0,
+      8.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "offers chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 2.08,
+      "buyers": 25,
+      "tender_hits": 102,
+      "tenders": 1169,
+      "rate": 0.083
+     },
+     "comparison": {
+      "buyer_hits": 2.52,
+      "buyers": 95,
+      "tender_hits": 10262,
+      "tenders": 763483,
+      "rate": 0.027
+     },
+     "lr_raw": 2.645,
+     "lr_shrunk": 2.175,
+     "lr_ci": [
+      0.871,
+      4.359
+     ],
+     "lr_confident": 1.474,
+     "proposed_points": 11.2,
+     "proposed_points_ci": [
+      0.0,
+      21.2
+     ],
+     "decision_points": 5.6,
+     "interval": [
+      7.0,
+      8.0
+     ],
+     "decision": "5.6 points"
+    }
+   },
+   {
+    "check": "single-offer",
+    "name": "Single offer, competed award",
+    "design": {
+     "check": "single-offer",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 192.27,
+      "buyers": 415,
+      "tender_hits": 1928,
+      "tenders": 5306,
+      "rate": 0.463
+     },
+     "comparison": {
+      "buyer_hits": 131.63,
+      "buyers": 384,
+      "tender_hits": 65482,
+      "tenders": 372215,
+      "rate": 0.343
+     },
+     "lr_raw": 1.35,
+     "lr_shrunk": 1.342,
+     "lr_ci": [
+      1.238,
+      1.448
+     ],
+     "lr_confident": 1.305,
+     "proposed_points": 4.2,
+     "proposed_points_ci": [
+      3.1,
+      5.3
+     ],
+     "decision_points": 3.8,
+     "decision": "3.8 points"
+    },
+    "holdout": {
+     "check": "single-offer",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.33,
+      "buyers": 22,
+      "tender_hits": 25,
+      "tenders": 1165,
+      "rate": 0.015
+     },
+     "comparison": {
+      "buyer_hits": 32.41,
+      "buyers": 94,
+      "tender_hits": 51165,
+      "tenders": 753974,
+      "rate": 0.345
+     },
+     "lr_raw": 0.043,
+     "lr_shrunk": 0.342,
+     "lr_ci": [
+      0.276,
+      0.444
+     ],
+     "lr_confident": 0.316,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "not-competed",
+    "name": "Not competed (extent competed B/C/G/NDO)",
+    "design": {
+     "check": "not-competed",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 15.34,
+      "buyers": 427,
+      "tender_hits": 122,
+      "tenders": 5777,
+      "rate": 0.036
+     },
+     "comparison": {
+      "buyer_hits": 42.47,
+      "buyers": 389,
+      "tender_hits": 25219,
+      "tenders": 442336,
+      "rate": 0.109
+     },
+     "lr_raw": 0.326,
+     "lr_shrunk": 0.341,
+     "lr_ci": [
+      0.22,
+      0.493
+     ],
+     "lr_confident": 0.294,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "decision": "no points"
+    },
+    "holdout": {
+     "check": "not-competed",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 3.5,
+      "buyers": 25,
+      "tender_hits": 4,
+      "tenders": 1169,
+      "rate": 0.14
+     },
+     "comparison": {
+      "buyer_hits": 11.81,
+      "buyers": 95,
+      "tender_hits": 10347,
+      "tenders": 783499,
+      "rate": 0.124
+     },
+     "lr_raw": 1.092,
+     "lr_shrunk": 1.066,
+     "lr_ci": [
+      0.401,
+      2.057
+     ],
+     "lr_confident": 0.793,
+     "proposed_points": 0.9,
+     "proposed_points_ci": [
+      0.0,
+      10.4
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "one-source",
+    "name": "Only one source (SSS)",
+    "design": {
+     "check": "one-source",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 6.73,
+      "buyers": 427,
+      "tender_hits": 53,
+      "tenders": 5777,
+      "rate": 0.016
+     },
+     "comparison": {
+      "buyer_hits": 25.58,
+      "buyers": 389,
+      "tender_hits": 15696,
+      "tenders": 441969,
+      "rate": 0.066
+     },
+     "lr_raw": 0.236,
+     "lr_shrunk": 0.253,
+     "lr_ci": [
+      0.126,
+      0.432
+     ],
+     "lr_confident": 0.203,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "decision": "no points"
+    },
+    "holdout": {
+     "check": "one-source",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.0,
+      "buyers": 25,
+      "tender_hits": 1,
+      "tenders": 1169,
+      "rate": 0.04
+     },
+     "comparison": {
+      "buyer_hits": 9.55,
+      "buyers": 95,
+      "tender_hits": 9113,
+      "tenders": 783035,
+      "rate": 0.101
+     },
+     "lr_raw": 0.382,
+     "lr_shrunk": 0.559,
+     "lr_ci": [
+      0.244,
+      1.267
+     ],
+     "lr_confident": 0.312,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      3.4
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "mods",
+    "name": "Modifications after award (count)",
+    "labelled_known": 5781,
+    "comparison_known": 442518,
+    "cases": 11,
+    "skip": "fewer than two scorable folds"
+   },
+   {
+    "check": "growth",
+    "name": "Total obligated / options value at award (ratio)",
+    "labelled_known": 5780,
+    "comparison_known": 442432,
+    "cases": 11,
+    "range": [
+     0.9680755983905966,
+     1.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.012784203163080626,
+    "cv_gain_se": 0.00560375261747878,
+    "scorable_folds": 4,
+    "design": {
+     "check": "growth chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 13.12,
+      "buyers": 427,
+      "tender_hits": 138,
+      "tenders": 5780,
+      "rate": 0.031
+     },
+     "comparison": {
+      "buyer_hits": 6.59,
+      "buyers": 389,
+      "tender_hits": 3732,
+      "tenders": 442432,
+      "rate": 0.017
+     },
+     "lr_raw": 1.69,
+     "lr_shrunk": 1.674,
+     "lr_ci": [
+      1.033,
+      2.402
+     ],
+     "lr_confident": 1.417,
+     "proposed_points": 7.4,
+     "proposed_points_ci": [
+      0.5,
+      12.6
+     ],
+     "decision_points": 5.0,
+     "interval": [
+      0.9680755983905966,
+      1.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "growth chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.05,
+      "buyers": 25,
+      "tender_hits": 9,
+      "tenders": 1169,
+      "rate": 0.002
+     },
+     "comparison": {
+      "buyer_hits": 1.28,
+      "buyers": 95,
+      "tender_hits": 5375,
+      "tenders": 783458,
+      "rate": 0.013
+     },
+     "lr_raw": 0.108,
+     "lr_shrunk": 0.363,
+     "lr_ci": [
+      0.283,
+      0.48
+     ],
+     "lr_confident": 0.332,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      0.9680755983905966,
+      1.0
+     ],
+     "decision": "no points"
+    }
+   },
+   {
+    "check": "sol-days",
+    "name": "Solicitation to award (days)",
+    "labelled_known": 1383,
+    "comparison_known": 36757,
+    "cases": 5,
+    "range": [
+     80.0,
+     189.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.020962111169460007,
+    "cv_gain_se": 0.013342955193493938,
+    "scorable_folds": 3,
+    "design": {
+     "check": "sol-days chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 17.52,
+      "buyers": 242,
+      "tender_hits": 91,
+      "tenders": 1383,
+      "rate": 0.072
+     },
+     "comparison": {
+      "buyer_hits": 13.38,
+      "buyers": 267,
+      "tender_hits": 4831,
+      "tenders": 36757,
+      "rate": 0.05
+     },
+     "lr_raw": 1.398,
+     "lr_shrunk": 1.382,
+     "lr_ci": [
+      0.892,
+      2.063
+     ],
+     "lr_confident": 1.195,
+     "proposed_points": 4.7,
+     "proposed_points_ci": [
+      0.0,
+      10.4
+     ],
+     "decision_points": 2.6,
+     "interval": [
+      80.0,
+      189.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "sol-days chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.0,
+      "buyers": 4,
+      "tender_hits": 0,
+      "tenders": 6,
+      "rate": 0.0
+     },
+     "comparison": {
+      "buyer_hits": 5.52,
+      "buyers": 72,
+      "tender_hits": 697,
+      "tenders": 5980,
+      "rate": 0.077
+     },
+     "lr_raw": 0.0,
+     "lr_shrunk": 0.714,
+     "lr_ci": [
+      0.556,
+      0.909
+     ],
+     "lr_confident": 0.667,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      80.0,
+      189.0
+     ],
+     "decision": "no points"
+    }
+   }
+  ]
+ },
+ "collusion, no indictment-only cases": {
+  "design_labelled": 5755,
+  "design_cases": 9,
+  "design_comparisons": 442518,
+  "holdout_labelled": 1168,
+  "holdout_cases": 1,
+  "results": [
+   {
+    "check": "offers",
+    "name": "Offers received (count)",
+    "labelled_known": 5387,
+    "comparison_known": 392050,
+    "cases": 9,
+    "range": [
+     7.0,
+     8.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.059346402690327704,
+    "cv_gain_se": 0.02708450368841076,
+    "scorable_folds": 4,
+    "design": {
+     "check": "offers chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 12.4,
+      "buyers": 418,
+      "tender_hits": 199,
+      "tenders": 5387,
+      "rate": 0.03
+     },
+     "comparison": {
+      "buyer_hits": 9.58,
+      "buyers": 389,
+      "tender_hits": 16430,
+      "tenders": 392050,
+      "rate": 0.025
+     },
+     "lr_raw": 1.148,
+     "lr_shrunk": 1.144,
+     "lr_ci": [
+      0.826,
+      1.544
+     ],
+     "lr_confident": 1.015,
+     "proposed_points": 1.9,
+     "proposed_points_ci": [
+      0.0,
+      6.3
+     ],
+     "decision_points": 0.2,
+     "interval": [
+      7.0,
+      8.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "offers chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 2.08,
+      "buyers": 24,
+      "tender_hits": 102,
+      "tenders": 1168,
+      "rate": 0.087
+     },
+     "comparison": {
+      "buyer_hits": 2.52,
+      "buyers": 95,
+      "tender_hits": 10262,
+      "tenders": 763483,
+      "rate": 0.027
+     },
+     "lr_raw": 2.755,
+     "lr_shrunk": 2.239,
+     "lr_ci": [
+      0.94,
+      4.537
+     ],
+     "lr_confident": 1.549,
+     "proposed_points": 11.6,
+     "proposed_points_ci": [
+      0.0,
+      21.8
+     ],
+     "decision_points": 6.3,
+     "interval": [
+      7.0,
+      8.0
+     ],
+     "decision": "6.3 points"
+    }
+   },
+   {
+    "check": "single-offer",
+    "name": "Single offer, competed award",
+    "design": {
+     "check": "single-offer",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 190.75,
+      "buyers": 412,
+      "tender_hits": 1926,
+      "tenders": 5290,
+      "rate": 0.463
+     },
+     "comparison": {
+      "buyer_hits": 131.63,
+      "buyers": 384,
+      "tender_hits": 65482,
+      "tenders": 372215,
+      "rate": 0.343
+     },
+     "lr_raw": 1.349,
+     "lr_shrunk": 1.341,
+     "lr_ci": [
+      1.234,
+      1.453
+     ],
+     "lr_confident": 1.306,
+     "proposed_points": 4.2,
+     "proposed_points_ci": [
+      3.0,
+      5.4
+     ],
+     "decision_points": 3.9,
+     "decision": "3.9 points"
+    },
+    "holdout": {
+     "check": "single-offer",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.33,
+      "buyers": 21,
+      "tender_hits": 25,
+      "tenders": 1164,
+      "rate": 0.016
+     },
+     "comparison": {
+      "buyer_hits": 32.41,
+      "buyers": 94,
+      "tender_hits": 51165,
+      "tenders": 753974,
+      "rate": 0.345
+     },
+     "lr_raw": 0.045,
+     "lr_shrunk": 0.353,
+     "lr_ci": [
+      0.284,
+      0.462
+     ],
+     "lr_confident": 0.325,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "not-competed",
+    "name": "Not competed (extent competed B/C/G/NDO)",
+    "design": {
+     "check": "not-competed",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 14.59,
+      "buyers": 424,
+      "tender_hits": 112,
+      "tenders": 5751,
+      "rate": 0.034
+     },
+     "comparison": {
+      "buyer_hits": 42.47,
+      "buyers": 389,
+      "tender_hits": 25219,
+      "tenders": 442336,
+      "rate": 0.109
+     },
+     "lr_raw": 0.312,
+     "lr_shrunk": 0.328,
+     "lr_ci": [
+      0.209,
+      0.47
+     ],
+     "lr_confident": 0.283,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "decision": "no points"
+    },
+    "holdout": {
+     "check": "not-competed",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 3.5,
+      "buyers": 24,
+      "tender_hits": 4,
+      "tenders": 1168,
+      "rate": 0.146
+     },
+     "comparison": {
+      "buyer_hits": 11.81,
+      "buyers": 95,
+      "tender_hits": 10347,
+      "tenders": 783499,
+      "rate": 0.124
+     },
+     "lr_raw": 1.137,
+     "lr_shrunk": 1.097,
+     "lr_ci": [
+      0.434,
+      2.055
+     ],
+     "lr_confident": 0.816,
+     "proposed_points": 1.3,
+     "proposed_points_ci": [
+      0.0,
+      10.4
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "one-source",
+    "name": "Only one source (SSS)",
+    "design": {
+     "check": "one-source",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 5.95,
+      "buyers": 424,
+      "tender_hits": 44,
+      "tenders": 5751,
+      "rate": 0.014
+     },
+     "comparison": {
+      "buyer_hits": 25.58,
+      "buyers": 389,
+      "tender_hits": 15696,
+      "tenders": 441969,
+      "rate": 0.066
+     },
+     "lr_raw": 0.21,
+     "lr_shrunk": 0.228,
+     "lr_ci": [
+      0.11,
+      0.388
+     ],
+     "lr_confident": 0.179,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "decision": "no points"
+    },
+    "holdout": {
+     "check": "one-source",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.0,
+      "buyers": 24,
+      "tender_hits": 1,
+      "tenders": 1168,
+      "rate": 0.042
+     },
+     "comparison": {
+      "buyer_hits": 9.55,
+      "buyers": 95,
+      "tender_hits": 9113,
+      "tenders": 783035,
+      "rate": 0.101
+     },
+     "lr_raw": 0.398,
+     "lr_shrunk": 0.575,
+     "lr_ci": [
+      0.25,
+      1.319
+     ],
+     "lr_confident": 0.323,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      4.0
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "mods",
+    "name": "Modifications after award (count)",
+    "labelled_known": 5755,
+    "comparison_known": 442518,
+    "cases": 9,
+    "skip": "fewer than two scorable folds"
+   },
+   {
+    "check": "growth",
+    "name": "Total obligated / options value at award (ratio)",
+    "labelled_known": 5754,
+    "comparison_known": 442432,
+    "cases": 9,
+    "range": [
+     0.9680755983905966,
+     1.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.013264702431781072,
+    "cv_gain_se": 0.005685224523737272,
+    "scorable_folds": 4,
+    "design": {
+     "check": "growth chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 13.15,
+      "buyers": 424,
+      "tender_hits": 138,
+      "tenders": 5754,
+      "rate": 0.031
+     },
+     "comparison": {
+      "buyer_hits": 6.59,
+      "buyers": 389,
+      "tender_hits": 3732,
+      "tenders": 442432,
+      "rate": 0.017
+     },
+     "lr_raw": 1.706,
+     "lr_shrunk": 1.69,
+     "lr_ci": [
+      1.077,
+      2.43
+     ],
+     "lr_confident": 1.441,
+     "proposed_points": 7.6,
+     "proposed_points_ci": [
+      1.1,
+      12.8
+     ],
+     "decision_points": 5.3,
+     "interval": [
+      0.9680755983905966,
+      1.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "growth chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.05,
+      "buyers": 24,
+      "tender_hits": 9,
+      "tenders": 1168,
+      "rate": 0.002
+     },
+     "comparison": {
+      "buyer_hits": 1.28,
+      "buyers": 95,
+      "tender_hits": 5375,
+      "tenders": 783458,
+      "rate": 0.013
+     },
+     "lr_raw": 0.112,
+     "lr_shrunk": 0.373,
+     "lr_ci": [
+      0.29,
+      0.489
+     ],
+     "lr_confident": 0.342,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      0.9680755983905966,
+      1.0
+     ],
+     "decision": "no points"
+    }
+   },
+   {
+    "check": "sol-days",
+    "name": "Solicitation to award (days)",
+    "labelled_known": 1383,
+    "comparison_known": 36757,
+    "cases": 5,
+    "range": [
+     80.0,
+     189.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.020962111169460007,
+    "cv_gain_se": 0.013342955193493938,
+    "scorable_folds": 3,
+    "design": {
+     "check": "sol-days chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 17.52,
+      "buyers": 242,
+      "tender_hits": 91,
+      "tenders": 1383,
+      "rate": 0.072
+     },
+     "comparison": {
+      "buyer_hits": 13.38,
+      "buyers": 267,
+      "tender_hits": 4831,
+      "tenders": 36757,
+      "rate": 0.05
+     },
+     "lr_raw": 1.398,
+     "lr_shrunk": 1.382,
+     "lr_ci": [
+      0.873,
+      2.078
+     ],
+     "lr_confident": 1.185,
+     "proposed_points": 4.7,
+     "proposed_points_ci": [
+      0.0,
+      10.6
+     ],
+     "decision_points": 2.4,
+     "interval": [
+      80.0,
+      189.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "sol-days chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.0,
+      "buyers": 4,
+      "tender_hits": 0,
+      "tenders": 6,
+      "rate": 0.0
+     },
+     "comparison": {
+      "buyer_hits": 5.52,
+      "buyers": 72,
+      "tender_hits": 697,
+      "tenders": 5980,
+      "rate": 0.077
+     },
+     "lr_raw": 0.0,
+     "lr_shrunk": 0.714,
+     "lr_ci": [
+      0.556,
+      0.909
+     ],
+     "lr_confident": 0.667,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      80.0,
+      189.0
+     ],
+     "decision": "no points"
+    }
+   }
+  ]
+ },
+ "rigging incl. bribery": {
+  "design_labelled": 6914,
+  "design_cases": 15,
+  "design_comparisons": 442518,
+  "holdout_labelled": 1169,
+  "holdout_cases": 2,
+  "results": [
+   {
+    "check": "offers",
+    "name": "Offers received (count)",
+    "labelled_known": 6535,
+    "comparison_known": 392050,
+    "cases": 15,
+    "range": [
+     2.0,
+     3.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.016166799203564508,
+    "cv_gain_se": 0.011147395013568633,
+    "scorable_folds": 4,
+    "design": {
+     "check": "offers chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 70.39,
+      "buyers": 477,
+      "tender_hits": 914,
+      "tenders": 6535,
+      "rate": 0.148
+     },
+     "comparison": {
+      "buyer_hits": 54.02,
+      "buyers": 389,
+      "tender_hits": 53461,
+      "tenders": 392050,
+      "rate": 0.139
+     },
+     "lr_raw": 1.056,
+     "lr_shrunk": 1.054,
+     "lr_ci": [
+      0.897,
+      1.228
+     ],
+     "lr_confident": 0.998,
+     "proposed_points": 0.8,
+     "proposed_points_ci": [
+      0.0,
+      3.0
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      2.0,
+      3.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "offers chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 3.28,
+      "buyers": 25,
+      "tender_hits": 55,
+      "tenders": 1169,
+      "rate": 0.131
+     },
+     "comparison": {
+      "buyer_hits": 11.17,
+      "buyers": 95,
+      "tender_hits": 22396,
+      "tenders": 763483,
+      "rate": 0.118
+     },
+     "lr_raw": 1.079,
+     "lr_shrunk": 1.057,
+     "lr_ci": [
+      0.492,
+      1.829
+     ],
+     "lr_confident": 0.81,
+     "proposed_points": 0.8,
+     "proposed_points_ci": [
+      0.0,
+      8.7
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      2.0,
+      3.0
+     ],
+     "decision": "no points"
+    }
+   },
+   {
+    "check": "single-offer",
+    "name": "Single offer, competed award",
+    "design": {
+     "check": "single-offer",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 200.1,
+      "buyers": 461,
+      "tender_hits": 1973,
+      "tenders": 5477,
+      "rate": 0.434
+     },
+     "comparison": {
+      "buyer_hits": 131.63,
+      "buyers": 384,
+      "tender_hits": 65482,
+      "tenders": 372215,
+      "rate": 0.343
+     },
+     "lr_raw": 1.265,
+     "lr_shrunk": 1.259,
+     "lr_ci": [
+      1.162,
+      1.361
+     ],
+     "lr_confident": 1.224,
+     "proposed_points": 3.3,
+     "proposed_points_ci": [
+      2.2,
+      4.4
+     ],
+     "decision_points": 2.9,
+     "decision": "2.9 points"
+    },
+    "holdout": {
+     "check": "single-offer",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.33,
+      "buyers": 22,
+      "tender_hits": 25,
+      "tenders": 1165,
+      "rate": 0.015
+     },
+     "comparison": {
+      "buyer_hits": 32.41,
+      "buyers": 94,
+      "tender_hits": 51165,
+      "tenders": 753974,
+      "rate": 0.345
+     },
+     "lr_raw": 0.043,
+     "lr_shrunk": 0.342,
+     "lr_ci": [
+      0.276,
+      0.444
+     ],
+     "lr_confident": 0.316,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "not-competed",
+    "name": "Not competed (extent competed B/C/G/NDO)",
+    "design": {
+     "check": "not-competed",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 34.6,
+      "buyers": 483,
+      "tender_hits": 1073,
+      "tenders": 6907,
+      "rate": 0.072
+     },
+     "comparison": {
+      "buyer_hits": 42.47,
+      "buyers": 389,
+      "tender_hits": 25219,
+      "tenders": 442336,
+      "rate": 0.109
+     },
+     "lr_raw": 0.65,
+     "lr_shrunk": 0.657,
+     "lr_ci": [
+      0.489,
+      0.855
+     ],
+     "lr_confident": 0.598,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "decision": "no points"
+    },
+    "holdout": {
+     "check": "not-competed",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 3.5,
+      "buyers": 25,
+      "tender_hits": 4,
+      "tenders": 1169,
+      "rate": 0.14
+     },
+     "comparison": {
+      "buyer_hits": 11.81,
+      "buyers": 95,
+      "tender_hits": 10347,
+      "tenders": 783499,
+      "rate": 0.124
+     },
+     "lr_raw": 1.092,
+     "lr_shrunk": 1.066,
+     "lr_ci": [
+      0.401,
+      2.057
+     ],
+     "lr_confident": 0.793,
+     "proposed_points": 0.9,
+     "proposed_points_ci": [
+      0.0,
+      10.4
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "one-source",
+    "name": "Only one source (SSS)",
+    "design": {
+     "check": "one-source",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 21.42,
+      "buyers": 481,
+      "tender_hits": 993,
+      "tenders": 6902,
+      "rate": 0.045
+     },
+     "comparison": {
+      "buyer_hits": 25.58,
+      "buyers": 389,
+      "tender_hits": 15696,
+      "tenders": 441969,
+      "rate": 0.066
+     },
+     "lr_raw": 0.666,
+     "lr_shrunk": 0.673,
+     "lr_ci": [
+      0.465,
+      0.92
+     ],
+     "lr_confident": 0.593,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "decision": "no points"
+    },
+    "holdout": {
+     "check": "one-source",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 1.0,
+      "buyers": 25,
+      "tender_hits": 1,
+      "tenders": 1169,
+      "rate": 0.04
+     },
+     "comparison": {
+      "buyer_hits": 9.55,
+      "buyers": 95,
+      "tender_hits": 9113,
+      "tenders": 783035,
+      "rate": 0.101
+     },
+     "lr_raw": 0.382,
+     "lr_shrunk": 0.559,
+     "lr_ci": [
+      0.244,
+      1.267
+     ],
+     "lr_confident": 0.312,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      3.4
+     ],
+     "decision_points": 0.0
+    }
+   },
+   {
+    "check": "mods",
+    "name": "Modifications after award (count)",
+    "labelled_known": 6914,
+    "comparison_known": 442518,
+    "cases": 15,
+    "skip": "fewer than two scorable folds"
+   },
+   {
+    "check": "growth",
+    "name": "Total obligated / options value at award (ratio)",
+    "labelled_known": 6911,
+    "comparison_known": 442432,
+    "cases": 15,
+    "range": [
+     0.7908488024589809,
+     1.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.008216922305203767,
+    "cv_gain_se": 0.0019453685713868606,
+    "scorable_folds": 4,
+    "design": {
+     "check": "growth chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 18.81,
+      "buyers": 483,
+      "tender_hits": 315,
+      "tenders": 6911,
+      "rate": 0.039
+     },
+     "comparison": {
+      "buyer_hits": 12.46,
+      "buyers": 389,
+      "tender_hits": 8157,
+      "tenders": 442432,
+      "rate": 0.032
+     },
+     "lr_raw": 1.172,
+     "lr_shrunk": 1.168,
+     "lr_ci": [
+      0.838,
+      1.595
+     ],
+     "lr_confident": 1.041,
+     "proposed_points": 2.2,
+     "proposed_points_ci": [
+      0.0,
+      6.7
+     ],
+     "decision_points": 0.6,
+     "interval": [
+      0.7908488024589809,
+      1.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "growth chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.2,
+      "buyers": 25,
+      "tender_hits": 17,
+      "tenders": 1169,
+      "rate": 0.008
+     },
+     "comparison": {
+      "buyer_hits": 3.46,
+      "buyers": 95,
+      "tender_hits": 12238,
+      "tenders": 783458,
+      "rate": 0.036
+     },
+     "lr_raw": 0.194,
+     "lr_shrunk": 0.424,
+     "lr_ci": [
+      0.303,
+      0.636
+     ],
+     "lr_confident": 0.369,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      0.7908488024589809,
+      1.0
+     ],
+     "decision": "no points"
+    }
+   },
+   {
+    "check": "sol-days",
+    "name": "Solicitation to award (days)",
+    "labelled_known": 1392,
+    "comparison_known": 36757,
+    "cases": 6,
+    "range": [
+     80.0,
+     189.0
+    ],
+    "cv_accepted": false,
+    "cv_gain": -0.020495293843714252,
+    "cv_gain_se": 0.012954843365155747,
+    "scorable_folds": 3,
+    "design": {
+     "check": "sol-days chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 17.74,
+      "buyers": 243,
+      "tender_hits": 93,
+      "tenders": 1392,
+      "rate": 0.073
+     },
+     "comparison": {
+      "buyer_hits": 13.38,
+      "buyers": 267,
+      "tender_hits": 4831,
+      "tenders": 36757,
+      "rate": 0.05
+     },
+     "lr_raw": 1.41,
+     "lr_shrunk": 1.393,
+     "lr_ci": [
+      0.906,
+      2.069
+     ],
+     "lr_confident": 1.209,
+     "proposed_points": 4.8,
+     "proposed_points_ci": [
+      0.0,
+      10.5
+     ],
+     "decision_points": 2.7,
+     "interval": [
+      80.0,
+      189.0
+     ],
+     "decision": "CV rejected; no points"
+    },
+    "holdout": {
+     "check": "sol-days chosen",
+     "corruption": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "fraud": {
+      "buyer_hits": 0,
+      "buyers": 0,
+      "tender_hits": 0,
+      "tenders": 0,
+      "rate": null
+     },
+     "combined": {
+      "buyer_hits": 0.0,
+      "buyers": 4,
+      "tender_hits": 0,
+      "tenders": 6,
+      "rate": 0.0
+     },
+     "comparison": {
+      "buyer_hits": 5.52,
+      "buyers": 72,
+      "tender_hits": 697,
+      "tenders": 5980,
+      "rate": 0.077
+     },
+     "lr_raw": 0.0,
+     "lr_shrunk": 0.714,
+     "lr_ci": [
+      0.556,
+      0.909
+     ],
+     "lr_confident": 0.667,
+     "proposed_points": 0.0,
+     "proposed_points_ci": [
+      0.0,
+      0.0
+     ],
+     "decision_points": 0.0,
+     "interval": [
+      80.0,
+      189.0
+     ],
+     "decision": "no points"
+    }
+   }
+  ]
+ }
+}

@@ -40,6 +40,17 @@ MEASURES = {
     'P17-WORDS': (17, 'shared substantive title words with that design', 'words'),
     'P20-REVERSED': (20, 'signature or award before initiation publication', 'binary'),
     'P22-MISSING': (22, 'buyer distinct awards missing procedure, offers or amount', '%'),
+    # Matrix cells (2026-11-15); row 0 = cross-country matrix concept, not an investigator row.
+    'M-OFFERS': (0, 'offers received, competitive procedures (two or three bids / single offer)', 'offers'),
+    'M-RESTRICTED': (0, 'restricted or invited procedure (licitatie restransa, invitatie de participare, cerere de oferta)', 'binary'),
+    'M-NOTICE-DAYS': (0, 'days from participation notice to award notice, competitive procedures (short tender period)', 'days'),
+    'M-SIGN-GAP': (0, 'days from signature to award-notice publication (fast signature after award)', 'days'),
+    'M-SPLIT': (0, 'other direct awards, same buyer, winner and CPV group, in the 365 days before (split contracts)', 'count'),
+    'M-ROUND-AMOUNT': (0, 'trailing zeros of the integer contract amount in RON (round amount, A3/A4)', 'zeros'),
+    'M-ROUND-EST': (0, 'trailing zeros of the integer estimate in RON (round budget, A5/A6)', 'zeros'),
+    'M-BENFORD': (0, "winner's first-digit mean absolute deviation from Benford over its distinct contracts in the cohort (A7)", 'MAD'),
+    'M-THRESHOLD': (0, 'amount / largest amount of the same buyer, year and value-capped procedure (procedura simplificata, cerere de oferta, direct purchase)', 'ratio'),
+    'M-INDIVIDUAL': (0, 'winner identified by a 13-digit personal number (individual supplier)', 'binary'),
 }
 
 MISSING = {
@@ -349,6 +360,42 @@ def evaluate(ro, seap, extras, years):
             amount, estimate = r.get('value_ron_num'), e.get('estimate')
             if amount is not None and estimate is not None and estimate > 0 and e.get('estimate_currency') == 'RON':
                 ratios[i] = 100 * amount / estimate
+    directs = defaultdict(list)  # (buyer, winner, CPV group) -> signature dates of distinct direct awards
+    for buyer, indices in by_buyer.items():
+        for i in indices:
+            r, d = seap[i], ro.signed(seap[i])
+            w, cpv = ro.cui(r.get('winner_cui')), str(r.get('cpv') or '')
+            if w and d and len(cpv) >= 3 and kind(r) == 'direct':
+                directs[buyer, w, cpv[:3]].append(d)
+
+    def zeros(x):
+        if x is None or not math.isfinite(x) or x < 1:
+            return None
+        n, z = int(round(x)), 0
+        while n % 10 == 0 and z < 12:
+            n //= 10
+            z += 1
+        return z
+
+    capped = lambda r: next((v for v in ('procedura simplificata', 'cerere de oferta', 'cumparare directa', 'achizitie directa')
+                             if v in text(r.get('procedure'))), None)
+    cap_max = defaultdict(float)
+    for buyer, indices in by_buyer.items():
+        for i in indices:
+            r, c = seap[i], capped(seap[i])
+            if c and r.get('value_ron_num') and ro.year_of(r) is not None:
+                cap_max[buyer, ro.year_of(r), c] = max(cap_max[buyer, ro.year_of(r), c], r['value_ron_num'])
+    firsts = defaultdict(Counter)  # winner -> first-digit counts over distinct contracts (cohort = labelled buyers' rows)
+    for buyer, indices in by_buyer.items():
+        for i in indices:
+            w, x = ro.cui(seap[i].get('winner_cui')), seap[i].get('value_ron_num')
+            if w and x is not None and math.isfinite(x) and x >= 1:
+                firsts[w][str(int(x))[0]] += 1
+    benford = {}
+    for w, c in firsts.items():
+        n = sum(c.values())
+        benford[w] = sum(abs(c[str(k)] / n - math.log10(1 + 1 / k)) for k in range(1, 10)) / 9
+
     gaps, absent = {}, {}
     for buyer, indices in by_buyer.items():
         rates = [ratios[i] for i in indices if i in ratios]
@@ -395,7 +442,26 @@ def evaluate(ro, seap, extras, years):
         e = extras.get(i, {})
         notice, award = e.get('notice_date'), e.get('award_date')
         comparisons = ([d < notice] if notice and d else []) + ([award < notice] if notice and award else [])
+        proc = text(r.get('procedure'))
+        cpv3, est = cpv[:3], e.get('estimate') if e.get('estimate_currency') == 'RON' else None
+        wid = re.sub(r'\D', '', str(r.get('winner_cui') or ''))
+        matrix = {
+            'M-OFFERS': r.get('offers_num') if k == 'competitive' else None,
+            'M-RESTRICTED': (any(v in proc for v in ('restrans', 'invitatie de participare', 'cerere de oferta'))
+                             if k is not None else None),
+            'M-NOTICE-DAYS': (award - notice).days if k == 'competitive' and notice and award else None,
+            'M-SIGN-GAP': (award - d).days if award and d else None,
+            'M-SPLIT': (sum(1 for dd in directs.get((b, w, cpv3), []) if 0 < (d - dd).days <= 365)
+                        if k == 'direct' and b and w and d and len(cpv) >= 3 else None),
+            'M-ROUND-AMOUNT': zeros(r.get('value_ron_num')),
+            'M-ROUND-EST': zeros(est),
+            'M-BENFORD': benford.get(w) if w else None,
+            'M-THRESHOLD': (r['value_ron_num'] / cap_max[b, y, capped(r)]
+                            if capped(r) and r.get('value_ron_num') and cap_max.get((b, y, capped(r))) else None),
+            'M-INDIVIDUAL': (len(wid) == 13 and wid[0] in '12345678') if wid else None,
+        }
         result[i] = {
+            **matrix,
             'P03-RATIO': ratios.get(i), 'P03-BUYER-GAP': gaps.get(b),
             'P07-YEARS': streak, 'P09-TRANSITION': transition,
             'P09-OFFER-DROP': drop, 'P09-DAYS': since,

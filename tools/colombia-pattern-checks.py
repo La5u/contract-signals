@@ -42,8 +42,16 @@ MEASURES = {
     'P17 previous design': 'days since latest earlier design for buyer/supplier/category',
     'P17 design word overlap': 'shared non-generic normalized object words with that design',
     'P22 missing data share': 'percent of buyer-year contracts missing procedure or usable amount',
+    # Cross-country matrix cells (2026-11-15).
+    'M split contracts': 'other direct awards, same buyer, supplier and class, in the 365 days before (count)',
+    'M near threshold': 'amount / largest amount of the same buyer-year and minor procedure (minima cuantia, seleccion abreviada de menor cuantia)',
+    'M early end': 'days between liquidation and planned end of execution (positive = liquidated before the planned end)',
+    'M round-percentage increase': 'distance of the added percentage to the nearest whole percent (A1), contracts with additions',
+    'M round amount': 'trailing zeros of the integer contract amount (A3/A4)',
+    'M round budget': 'trailing zeros of the integer process budget (A5/A6)',
+    'M Benford deviation': "supplier's first-digit mean absolute deviation from Benford over its cached contracts (A7)",
 }
-BINARY = ['P08 direct exclusivity claim']
+BINARY = ['P08 direct exclusivity claim', 'M restricted or invited procedure', 'M individual supplier']
 CHECKS = list(MEASURES) + BINARY
 UNAVAILABLE = {
     1: 'Missing failed-round linkage and past bidder identities/prices.',
@@ -123,11 +131,39 @@ def estimate_gap(x, processes):
     return 100 * (amount / budget - 1)
 
 
+def day(value):
+    import datetime
+    m = re.match(r'((?:19|20)\d\d)-(\d\d)-(\d\d)', str(value or ''))
+    try:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+    except ValueError:
+        return None
+
+
+def zeros(x):
+    if x is None or x < 1:
+        return None
+    n, z = int(round(x)), 0
+    while n % 10 == 0 and z < 15:
+        n //= 10
+        z += 1
+    return z
+
+
+MINOR = ('minima cuantia', 'seleccion abreviada de menor cuantia')
+
+
+def minor(x):
+    v = norm(x.get('tipo_de_proceso'))
+    return next((m for m in MINOR if m in v), None)
+
+
 def context(years):
     ctx = {'pair_years': defaultdict(set), 'open_other': defaultdict(set),
            'monthly': defaultdict(list), 'open_objects': defaultdict(list),
            'design': defaultdict(list), 'buyer_gap': {}, 'processes': {}, 'missing': {},
-           'buyer_years': defaultdict(set)}
+           'buyer_years': defaultdict(set), 'directs': defaultdict(list), 'minor_max': defaultdict(float),
+           'firsts': defaultdict(Counter)}
     for (buyer, year), contracts in years.items():
         ctx['buyer_years'][buyer].add(year)
         processes = Counter(str(field(x, 'numero_de_proceso')) for x in contracts if field(x, 'numero_de_proceso'))
@@ -137,6 +173,12 @@ def context(years):
             supplier, cat, obj = x.get('contractor_hash'), category(x), object_key(x)
             proc, date = procedure(x), co.signed_date(x)
             amount = positive(x.get('cuantia_contrato'))
+            if supplier and cat and date and proc == 'direct':
+                ctx['directs'][buyer, supplier, cat].append(date)
+            if amount and minor(x):
+                ctx['minor_max'][buyer, year, minor(x)] = max(ctx['minor_max'][buyer, year, minor(x)], amount)
+            if supplier and amount and amount >= 1:
+                ctx['firsts'][supplier][str(int(amount))[0]] += 1
             gap = estimate_gap(x, processes)
             if gap is not None:
                 gaps.append(abs(gap))
@@ -203,6 +245,29 @@ def features(x, buyer, year, ctx):
             # Tied latest dates: largest overlap, no title-similarity threshold.
             values['P17 design word overlap'] = max(len(scope_words(title) & words) for d, words in earlier if d == latest)
     values['P22 missing data share'] = ctx['missing'][buyer, year]
+    if proc == 'direct' and supplier and cat and date:
+        values['M split contracts'] = sum(1 for d in ctx['directs'].get((buyer, supplier, cat), []) if 0 < (date - d).days <= 365)
+    m = minor(x)
+    if m and amount and ctx['minor_max'][buyer, year, m] > 0:
+        values['M near threshold'] = amount / ctx['minor_max'][buyer, year, m]
+    end, liquidated = day(x.get('fecha_fin_ejec_contrato')), day(x.get('fecha_liquidacion'))
+    if end and liquidated:
+        values['M early end'] = (end - liquidated).days
+    if amount and added is not None and added > 0:
+        pct = 100 * added / amount
+        values['M round-percentage increase'] = abs(pct - round(pct))
+    values['M round amount'] = zeros(amount)
+    values['M round budget'] = zeros(positive(field(x, 'cuantia_proceso')))
+    if supplier and ctx['firsts'].get(supplier):
+        c = ctx['firsts'][supplier]
+        n = sum(c.values())
+        values['M Benford deviation'] = sum(abs(c[str(k)] / n - math.log10(1 + 1 / k)) for k in range(1, 10)) / 9
+    v = norm(x.get('tipo_de_proceso'))
+    if proc is not None and proc != 'direct':
+        values['M restricted or invited procedure'] = 'seleccion abreviada de menor cuantia' in v or 'regimen especial' in v
+    kind = norm(field(x, 'tipo_identifi_del_contratista'))
+    if kind:
+        values['M individual supplier'] = 'cedula' in kind or 'persona natural' in kind or kind == 'nuip'
     values['_amount'] = amount
     return values
 

@@ -945,6 +945,8 @@ KO_EXACT = {
     "All": "전체",
     "All countries": "모든 국가",
     "Amount changes": "금액 변경",
+    "Review hint": "검토 참고",
+    "· large works; about twice as common in proven collusion cases, partly because long works change late. No points.": "· 대형 공사; 담합이 확인된 사건에서 약 두 배 흔하며, 일부는 장기 공사가 늦게 변경되기 때문입니다. 점수 없음.",
     "Bid ratio": "투찰률",
     "Bids opened": "개찰일",
     "Business type": "업무 구분",
@@ -1181,6 +1183,7 @@ KO_PATTERNS = {
     "This contract alone is at least 5 % of the contracting office’s contract amount for its signing year. Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value. Large purchases are often lawful.": "이 계약 하나가 계약 체결 연도에 해당 계약기관의 계약금액 중 5 % 이상을 차지합니다. 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액은 동일하게 비교했습니다. 대규모 구매는 적법한 경우가 많습니다.",
     "This supplier won at least 60 % of the contracting office’s contracts of this business type in the signing year (10 or more contracts). Among tenders the Fair Trade Commission found rigged, contracts tied to corruption convictions and contracts the Board of Audit and Inspection faulted, its rate was {a} times that of the same contracting offices’ other contracts, at equal contract value.": "이 계약상대자가 계약 체결 연도에 해당 계약기관의 이 업종 계약 중 60 % 이상을 낙찰받았습니다 (계약 10건 이상). 공정거래위원회가 담합으로 판단한 입찰, 부패 유죄 판결에 연관된 계약 및 감사원이 지적한 계약에서 이 경우의 비율은 동일 계약기관의 다른 계약의 {a}배였으며, 계약금액은 동일하게 비교했습니다.",
     "{a} versions in all": "총 {a}개 버전",
+    "Last change {a} days after signing": "계약 후 {a}일 만에 마지막 변경",
     "{a} % of the reserve price": "예정가격 대비 {a} %",
     "floor {a} %": "하한 {a} %",
     "· lower award limit {a} %": "· 낙찰하한율 {a} %",
@@ -1200,4 +1203,15 @@ KO_PATTERNS = {
 KO_EXACT.update({
     "Partly checked": "일부만 점검",
     "Index not shown: some checks could not run on this record.": "지수 미표시: 이 기록에는 일부 점검을 적용할 수 없었습니다.",
+})
+# Compact Korean record panel (2026-11-15)
+KO_EXACT.update({
+    "· late change on large works: worth a look, no points": "· 대형 공사의 늦은 변경: 검토할 만함, 점수 없음",
+})
+KO_PATTERNS.update({
+    "bids opened {a}": "{a} 개찰",
+    "{a} after {b} days": "{b}일 후 {a}",
+    "· {a} versions": "· {a}개 차수",
+    "· {a} pts": "· {a}점",
+    "{a} pts": "{a}점",
 })

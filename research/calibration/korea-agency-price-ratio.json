@@ -1,0 +1,447 @@
+{
+ "labelled": 98,
+ "labelled_with_rate": 77,
+ "cases": 11,
+ "by_agency": {
+  "dapa": 20,
+  "kogas": 57
+ },
+ "both": {
+  "design_labelled": 63,
+  "design_cases": 10,
+  "design_comparisons": 16977,
+  "holdout_labelled": 14,
+  "range": [
+   76.2,
+   99.38595969897406
+  ],
+  "cv_gain": 0.031253428227357216,
+  "cv_se": 0.08452871620104822,
+  "cv_accepted": false,
+  "design": {
+   "check": "award / planned price (%) chosen",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 19.0,
+    "buyers": 19,
+    "tender_hits": 63,
+    "tenders": 63,
+    "rate": 1.0
+   },
+   "comparison": {
+    "buyer_hits": 114.4,
+    "buyers": 184,
+    "tender_hits": 12225,
+    "tenders": 16977,
+    "rate": 0.622
+   },
+   "lr_raw": 1.61,
+   "lr_shrunk": 1.4,
+   "lr_ci": [
+    1.31,
+    1.488
+   ],
+   "lr_confident": 1.366,
+   "proposed_points": 4.9,
+   "proposed_points_ci": [
+    3.9,
+    5.7
+   ],
+   "decision_points": 4.5,
+   "interval": [
+    76.2,
+    99.38595969897406
+   ],
+   "decision": "4.5 points"
+  },
+  "holdout": {
+   "check": "award / planned price (%) chosen",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 3.0,
+    "buyers": 3,
+    "tender_hits": 14,
+    "tenders": 14,
+    "rate": 1.0
+   },
+   "comparison": {
+    "buyer_hits": 23.47,
+    "buyers": 36,
+    "tender_hits": 3305,
+    "tenders": 5343,
+    "rate": 0.652
+   },
+   "lr_raw": 1.544,
+   "lr_shrunk": 1.125,
+   "lr_ci": [
+    1.043,
+    1.257
+   ],
+   "lr_confident": 1.085,
+   "proposed_points": 1.7,
+   "proposed_points_ci": [
+    0.6,
+    3.3
+   ],
+   "decision_points": 1.2,
+   "interval": [
+    76.2,
+    99.38595969897406
+   ],
+   "decision": "1.2 points"
+  },
+  "k6_design": {
+   "check": "award / planned price (%) >= 95 (K6 reference)",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 7.77,
+    "buyers": 19,
+    "tender_hits": 23,
+    "tenders": 63,
+    "rate": 0.409
+   },
+   "comparison": {
+    "buyer_hits": 70.47,
+    "buyers": 184,
+    "tender_hits": 4451,
+    "tenders": 16977,
+    "rate": 0.383
+   },
+   "lr_raw": 1.066,
+   "lr_shrunk": 1.043,
+   "lr_ci": [
+    0.739,
+    1.388
+   ],
+   "lr_confident": 0.934,
+   "proposed_points": 0.6,
+   "proposed_points_ci": [
+    0.0,
+    4.7
+   ],
+   "decision_points": 0.0,
+   "interval": [
+    95,
+    Infinity
+   ],
+   "decision": "no points"
+  },
+  "label_median": 90.79046511627907,
+  "comparison_median": 87.94385895972621
+ },
+ "dapa": {
+  "design_labelled": 20,
+  "design_cases": 4,
+  "design_comparisons": 13158,
+  "holdout_labelled": 0,
+  "range": [
+   88.94053535685863,
+   99.48221932056454
+  ],
+  "cv_gain": 0.013789826149526369,
+  "cv_se": 0.19559046574475142,
+  "cv_accepted": false,
+  "design": {
+   "check": "award / planned price (%) chosen",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 7.42,
+    "buyers": 9,
+    "tender_hits": 15,
+    "tenders": 20,
+    "rate": 0.824
+   },
+   "comparison": {
+    "buyer_hits": 41.65,
+    "buyers": 173,
+    "tender_hits": 3289,
+    "tenders": 13158,
+    "rate": 0.241
+   },
+   "lr_raw": 3.403,
+   "lr_shrunk": 2.138,
+   "lr_ci": [
+    1.55,
+    2.641
+   ],
+   "lr_confident": 1.922,
+   "proposed_points": 11.0,
+   "proposed_points_ci": [
+    6.3,
+    14.0
+   ],
+   "decision_points": 9.4,
+   "interval": [
+    88.94053535685863,
+    99.48221932056454
+   ],
+   "decision": "9.4 points"
+  },
+  "holdout": null,
+  "k6_design": {
+   "check": "award / planned price (%) >= 95 (K6 reference)",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 5.92,
+    "buyers": 9,
+    "tender_hits": 12,
+    "tenders": 20,
+    "rate": 0.657
+   },
+   "comparison": {
+    "buyer_hits": 68.78,
+    "buyers": 173,
+    "tender_hits": 3763,
+    "tenders": 13158,
+    "rate": 0.398
+   },
+   "lr_raw": 1.652,
+   "lr_shrunk": 1.309,
+   "lr_ci": [
+    0.994,
+    1.596
+   ],
+   "lr_confident": 1.202,
+   "proposed_points": 3.9,
+   "proposed_points_ci": [
+    0.0,
+    6.7
+   ],
+   "decision_points": 2.7,
+   "interval": [
+    95,
+    Infinity
+   ],
+   "decision": "2.7 points"
+  },
+  "label_median": 96.52626482657033,
+  "comparison_median": 87.82510655302977
+ },
+ "kogas": {
+  "design_labelled": 43,
+  "design_cases": 6,
+  "design_comparisons": 3819,
+  "holdout_labelled": 14,
+  "range": [
+   76.47,
+   97.3
+  ],
+  "cv_gain": -0.0234300848083151,
+  "cv_se": 0.030030135693201895,
+  "cv_accepted": false,
+  "design": {
+   "check": "award / planned price (%) chosen",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 9.65,
+    "buyers": 10,
+    "tender_hits": 41,
+    "tenders": 43,
+    "rate": 0.965
+   },
+   "comparison": {
+    "buyer_hits": 8.67,
+    "buyers": 11,
+    "tender_hits": 2849,
+    "tenders": 3819,
+    "rate": 0.788
+   },
+   "lr_raw": 1.263,
+   "lr_shrunk": 1.131,
+   "lr_ci": [
+    1.086,
+    1.196
+   ],
+   "lr_confident": 1.111,
+   "proposed_points": 1.8,
+   "proposed_points_ci": [
+    1.2,
+    2.6
+   ],
+   "decision_points": 1.5,
+   "interval": [
+    76.47,
+    97.3
+   ],
+   "decision": "1.5 points"
+  },
+  "holdout": {
+   "check": "award / planned price (%) chosen",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 3.0,
+    "buyers": 3,
+    "tender_hits": 14,
+    "tenders": 14,
+    "rate": 1.0
+   },
+   "comparison": {
+    "buyer_hits": 1.62,
+    "buyers": 2,
+    "tender_hits": 469,
+    "tenders": 664,
+    "rate": 0.81
+   },
+   "lr_raw": 1.415,
+   "lr_shrunk": 1.096,
+   "lr_ci": [
+    1.02,
+    1.222
+   ],
+   "lr_confident": 1.048,
+   "proposed_points": 1.3,
+   "proposed_points_ci": [
+    0.3,
+    2.9
+   ],
+   "decision_points": 0.7,
+   "interval": [
+    76.47,
+    97.3
+   ],
+   "decision": "0.7 points"
+  },
+  "k6_design": {
+   "check": "award / planned price (%) >= 95 (K6 reference)",
+   "corruption": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "fraud": {
+    "buyer_hits": 0,
+    "buyers": 0,
+    "tender_hits": 0,
+    "tenders": 0,
+    "rate": null
+   },
+   "combined": {
+    "buyer_hits": 1.85,
+    "buyers": 10,
+    "tender_hits": 11,
+    "tenders": 43,
+    "rate": 0.185
+   },
+   "comparison": {
+    "buyer_hits": 1.68,
+    "buyers": 11,
+    "tender_hits": 688,
+    "tenders": 3819,
+    "rate": 0.153
+   },
+   "lr_raw": 1.018,
+   "lr_shrunk": 1.009,
+   "lr_ci": [
+    0.556,
+    1.388
+   ],
+   "lr_confident": 0.85,
+   "proposed_points": 0.1,
+   "proposed_points_ci": [
+    0.0,
+    4.7
+   ],
+   "decision_points": 0.0,
+   "interval": [
+    95,
+    Infinity
+   ],
+   "decision": "no points"
+  },
+  "label_median": 88.8,
+  "comparison_median": 88.0
+ }
+}

@@ -950,6 +950,8 @@ window.I18N_DICTS.es = {
   "All": "Todos",
   "All countries": "Todos los países",
   "Amount changes": "Cambios de importe",
+  "Review hint": "Indicio para revisar",
+  "· large works; about twice as common in proven collusion cases, partly because long works change late. No points.": "· obra grande; unas dos veces más frecuente en casos de colusión probados, en parte porque las obras largas cambian tarde. Sin puntos.",
   "Bid ratio": "Porcentaje de oferta",
   "Bids opened": "Apertura de ofertas",
   "Business type": "Tipo de contrato",
@@ -971,7 +973,8 @@ window.I18N_DICTS.es = {
   "all contracting institutions — contracts · KONEPS": "todas las entidades contratantes — contratos · KONEPS",
   "Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.": "Las fechas son inclusivas y usan la fecha de registro mostrada por cada fuente, no una fecha de firma universal. Los registros con fecha desconocida no coinciden con un rango de fechas activo. La cobertura se limita a las instantáneas publicadas.",
   "Partly checked": "Revisado en parte",
-  "Index not shown: some checks could not run on this record.": "Índice no mostrado: algunas comprobaciones no pudieron aplicarse a este registro."
+  "Index not shown: some checks could not run on this record.": "Índice no mostrado: algunas comprobaciones no pudieron aplicarse a este registro.",
+  "· late change on large works: worth a look, no points": "· cambio tardío en obra grande: merece una revisión, sin puntos"
  },
  "patterns": [
   [
@@ -1823,6 +1826,10 @@ window.I18N_DICTS.es = {
    "{a} versiones en total"
   ],
   [
+   "Last change {a} days after signing",
+   "Último cambio {a} días después de la firma"
+  ],
+  [
    "{a} % of the reserve price",
    "{a} % del precio de reserva"
   ],
@@ -1853,6 +1860,26 @@ window.I18N_DICTS.es = {
   [
    "No index shown: nothing found in the checks that ran, but no {a} check could run on this record.",
    "Índice no mostrado: nada encontrado en las comprobaciones aplicadas, pero ninguna comprobación de {a} pudo aplicarse a este registro."
+  ],
+  [
+   "bids opened {a}",
+   "ofertas abiertas el {a}"
+  ],
+  [
+   "{a} after {b} days",
+   "{a} después de {b} días"
+  ],
+  [
+   "· {a} versions",
+   "· {a} versiones"
+  ],
+  [
+   "· {a} pts",
+   "· {a} pts"
+  ],
+  [
+   "{a} pts",
+   "{a} pts"
   ]
  ]
 };

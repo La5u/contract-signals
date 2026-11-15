@@ -950,6 +950,8 @@ window.I18N_DICTS.ko = {
   "All": "전체",
   "All countries": "모든 국가",
   "Amount changes": "금액 변경",
+  "Review hint": "검토 참고",
+  "· large works; about twice as common in proven collusion cases, partly because long works change late. No points.": "· 대형 공사; 담합이 확인된 사건에서 약 두 배 흔하며, 일부는 장기 공사가 늦게 변경되기 때문입니다. 점수 없음.",
   "Bid ratio": "투찰률",
   "Bids opened": "개찰일",
   "Business type": "업무 구분",
@@ -971,7 +973,8 @@ window.I18N_DICTS.ko = {
   "all contracting institutions — contracts · KONEPS": "전체 발주기관 — 계약 · 나라장터(KONEPS)",
   "Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.": "날짜 범위는 시작일과 종료일을 포함하며, 공통 계약 체결일이 아니라 각 출처가 표시하는 레코드 날짜를 기준으로 합니다. 날짜를 알 수 없는 레코드는 날짜 범위가 설정되면 표시되지 않습니다. 수록 범위는 공개된 시점의 데이터로 한정됩니다.",
   "Partly checked": "일부만 점검",
-  "Index not shown: some checks could not run on this record.": "지수 미표시: 이 기록에는 일부 점검을 적용할 수 없었습니다."
+  "Index not shown: some checks could not run on this record.": "지수 미표시: 이 기록에는 일부 점검을 적용할 수 없었습니다.",
+  "· late change on large works: worth a look, no points": "· 대형 공사의 늦은 변경: 검토할 만함, 점수 없음"
  },
  "patterns": [
   [
@@ -1823,6 +1826,10 @@ window.I18N_DICTS.ko = {
    "총 {a}개 버전"
   ],
   [
+   "Last change {a} days after signing",
+   "계약 후 {a}일 만에 마지막 변경"
+  ],
+  [
    "{a} % of the reserve price",
    "예정가격 대비 {a} %"
   ],
@@ -1853,6 +1860,26 @@ window.I18N_DICTS.ko = {
   [
    "No index shown: nothing found in the checks that ran, but no {a} check could run on this record.",
    "지수 미표시: 수행된 점검에서는 발견된 것이 없지만, 이 기록에는 {a} 점검을 적용할 수 없었습니다."
+  ],
+  [
+   "bids opened {a}",
+   "{a} 개찰"
+  ],
+  [
+   "{a} after {b} days",
+   "{b}일 후 {a}"
+  ],
+  [
+   "· {a} versions",
+   "· {a}개 차수"
+  ],
+  [
+   "· {a} pts",
+   "· {a}점"
+  ],
+  [
+   "{a} pts",
+   "{a}점"
   ]
  ]
 };
