@@ -10,8 +10,8 @@ Controller: Lasu Shin, private person, France. French law and the GDPR apply to 
 | People | Sole traders and other individual suppliers; officials or parties named in decisions; visitors (host logs only) |
 | Data | Pseudonym, contracts and amounts; privately: names, identifiers, addresses as published at source; sanctions and verdict links (Art. 10) |
 | Sources | Official procurement portals, company registers, sanction lists, published decisions |
-| Recipients | Public (pseudonymised output); Cloudflare, GitHub; Google Drive (encrypted, rarely used data); Anthropic, OpenAI; DeepSeek except French criminal rulings; authorities receiving reports |
-| Transfers | United States (host, code, AI readers); China (DeepSeek); South Korea-origin data is imported, not exported |
+| Recipients | Public (pseudonymised output on `contracts.lasu.dev` and `kr.contracts.lasu.dev`); Cloudflare, GitHub; Google Drive (encrypted, rarely used data); Mistral AI (France/EU); Anthropic, OpenAI, Google Cloud / Vertex AI (US); DeepSeek / OpenCode China models except French criminal rulings and CRC prosecutor-referral reports; authorities receiving reports |
+| Transfers | United States (host, code, AI readers — EU-US DPF / SCCs); China (DeepSeek / OpenCode non-criminal and Korean decisions only; no EU adequacy decision); South Korea-origin data is imported, not exported |
 | Retention | Published while useful for scrutiny; private copies have no end date (owner's decision 2026-11-09) |
 | Security | Key and private list outside Git; private view on localhost only; raw snapshots not in Git |
 
@@ -29,10 +29,10 @@ Controller: Lasu Shin, private person, France. French law and the GDPR apply to 
 | Re-identification from contract text, buyer or amount | Remains; contract descriptions are published as the source wrote them. LIL Art. 46 5° forbids re-identifying French decision parties: never link them to real people in published output |
 | Sanction or verdict links (Art. 10) | Hashing does not take these outside Art. 10. Relies on Art. 85/LIL Art. 80; weakest point |
 | Private list leaks | Stored only on the owner's machines, key separate |
-| Transfer to China | French criminal rulings blocked from DeepSeek by `tools/extract-france-criminal-rulings.py`. Already read before the block: 1,369 files. Parties there are already reduced by the courts (for example "M. B...") |
+| Transfer to China | French criminal rulings and CRC prosecutor-referral reports blocked from China/non-adequate models by `tools/extract-france-criminal-rulings.py` and `tools/extract-france-crc-findings.py`. Already read before the block: 1,369 criminal files. Parties there are already reduced by the courts (for example "M. B...") |
 | Indefinite private retention | Conflicts with storage limitation unless the journalism exemption holds; owner's decision |
 
 ## Owner actions still open
 
-- LCEN: give the host full identity, since the site lists a name without a home address (non-professional route).
+- LCEN: owner confirmed civil identity and address provided to Cloudflare (2026-11-22).
 - Ask a lawyer whether reward money affects "non-professional" status and the journalism exemption.

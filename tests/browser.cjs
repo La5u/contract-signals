@@ -30,7 +30,7 @@ const server=http.createServer((req,res)=>{
  const panel='#detail-panel';
  const closePanel=async p=>{if(await p.locator(panel).isVisible())await p.click('#detail-close');};
  const openRow=async(p,toggle)=>{await closePanel(p);await toggle.click();await p.locator(panel).waitFor();};
- await page.goto(base);
+ await page.goto(base+'/#dataset=decp');
  assert.equal(await page.locator('h1').textContent(),'Contract Signals');
  assert.equal(await page.title(),'Contract Signals: explore public procurement records');
  assert.equal(await page.locator('.brand img, .brand svg').count(),0,'branding icon is favicon-only');
@@ -446,7 +446,7 @@ const server=http.createServer((req,res)=>{
  await fresh.selectOption('#theme','auto');assert.equal(await fresh.evaluate(()=>document.documentElement.dataset.theme),undefined);
  await fresh.close();
  const emptyFilter=await browser.newPage({locale:'en-GB'});
- await emptyFilter.goto(base+'/#adjudicated=1&indicator=disqualified-better-bid');
+ await emptyFilter.goto(base+'/#dataset=decp&adjudicated=1&indicator=disqualified-better-bid');
  await emptyFilter.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 5286'));
  await emptyFilter.click('#advanced-filters > summary');
  await emptyFilter.locator('.context-filters > summary').click();
@@ -543,7 +543,7 @@ const server=http.createServer((req,res)=>{
  {
   const pn=await browser.newPage({locale:'en-GB',viewport:{width:1280,height:900},acceptDownloads:true});
   pn.on('pageerror',e=>errors.push(e.message));
-  await pn.goto(base);
+  await pn.goto(base+'/#dataset=decp');
   await pn.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 5286'));
   const record={id:'base-1',buyer:'Public buyer',supplier:'Maria Exemplo / Company Lda',supplierNamesPublished:['Maria Exemplo','Company Lda'],
    supplierIndividual:[true,false],description:'Synthetic service contract',amount:1000,date:'2025-01-02'};
@@ -566,7 +566,7 @@ const server=http.createServer((req,res)=>{
  {
   const prof=await browser.newPage({locale:'en-GB',viewport:{width:1280,height:900}});
   prof.on('pageerror',e=>errors.push(e.message));
-  await prof.goto(base);
+  await prof.goto(base+'/#dataset=decp');
   await prof.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 5286'));
   await openRow(prof,prof.locator('.row-toggle').first());
   await prof.locator('#detail-panel .profile-link').first().click();
@@ -591,7 +591,7 @@ const server=http.createServer((req,res)=>{
  for(const [lang,sort,sector,amount,signals] of [['es','Ordenar','Servicios informáticos','108.800,00\u00a0€',/^Señales: /],['fr','Trier','Services informatiques','108\u202f800,00\u00a0€',/^Signaux : /]]){
   const lp=await browser.newPage({locale:'en-GB',viewport:{width:1280,height:900}});
   lp.on('pageerror',e=>errors.push(e.message));
-  await lp.goto(base+'/?lang='+lang);
+  await lp.goto(base+'/?lang='+lang+'#dataset=decp');
   await lp.waitForFunction(()=>/5286 \/ 5286/.test(document.querySelector('#status').textContent));
   assert.equal(await lp.evaluate(()=>document.documentElement.lang),lang);
   assert.equal(await lp.locator('#lang').inputValue(),lang);
@@ -610,7 +610,7 @@ const server=http.createServer((req,res)=>{
  // The selector remembers the choice in this browser only, and English drops the parameter.
  const switcher=await browser.newPage({locale:'en-GB',viewport:{width:1280,height:900}});
  switcher.on('pageerror',e=>errors.push(e.message));
- await switcher.goto(base+'/?lang=fr');
+ await switcher.goto(base+'/?lang=fr#dataset=decp');
  await switcher.waitForFunction(()=>/5286/.test(document.querySelector('#status').textContent));
  await Promise.all([switcher.waitForNavigation(),switcher.selectOption('#lang','en')]);
  assert.equal(new URL(switcher.url()).searchParams.get('lang'),null);
@@ -619,7 +619,7 @@ const server=http.createServer((req,res)=>{
  await switcher.close();
  const mobile=await browser.newPage({locale:'en-GB',viewport:{width:390,height:844}});
  mobile.on('pageerror',e=>errors.push(e.message));
- await mobile.goto(base);
+ await mobile.goto(base+'/#dataset=decp');
  await mobile.waitForFunction(()=>document.querySelector('#status').textContent.includes('/ 5286'));
  assert.equal(await mobile.locator('#advanced-filters').getAttribute('open'),null);
  assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

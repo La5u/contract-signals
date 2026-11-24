@@ -81,6 +81,7 @@ function koreaRecords(meta, shard, buyer, rows = shard.buyers[buyer[0]] || []) {
       amount: typeof latest === 'number' && latest >= 0 ? latest : null, currency: 'KRW',
       amountBasis: original != null && original !== latest ? `Contract amount of the latest version in the period; the original contract was ₩${original.toLocaleString('en')} (${versions} versions).` : 'Contract amount (계약금액) of the latest version in the period.',
       procedureMethod: method, requestingInstitution: demand && demand !== buyerName ? demand : null,
+      demandPlace: g('demandPlace') == null ? null : shard.places?.[g('demandPlace')] ?? null,
       winnerRate: g('winnerRate'), lowerRate: g('lowerRate'),
       pricing: g('pricing') == null ? null : meta.pricings?.[g('pricing')] ?? null, termType: g('termType') == null ? null : meta.termTypes?.[g('termType')] ?? null,
       totalAmount: g('totalAmount'), supplierRegion: g('supplierRegion'), openingDate: g('openingDate'), noticeName: g('noticeName'),
@@ -242,6 +243,10 @@ function verificationLinks(c) {
     for (const complaint of c.complaints || []) for (const d of complaint.documents) add(d.url, `DNCP resolution on complaint ${complaint.id} · ${d.title || 'PDF'}${d.date ? ` · ${d.date}` : ''}`);
   }
   if (c.dataFamily === 'secop2') add(c.processUrl, 'Process page on SECOP II');
+  if (c.dataFamily === 'koneps' && c.noticeId && /^[A-Z0-9]{8,20}$/.test(c.noticeId)) {
+    add(`${KOREA_BASE}/t/${c.noticeId}.json`, 'Tender file: every notice version with attachment links, every bid of the opening, contract changes (JSON, no login; notices from September 2024)');
+    add(`${globalThis.location?.origin || 'https://contracts.lasu.dev'}/koneps-research.html`, 'How to research a KONEPS record');
+  }
   if (c.dataFamily === 'chile') add(c.portalUrl, 'Tender page on Mercado Público (bids, evaluation and award documents; address built from the tender code)');
   if (c.dataFamily === 'fts') add(c.portalUrl, 'Notice page on Find a Tender (full award notice; address built from the notice ID)');
   if (c.dataFamily === 'prozorro') {

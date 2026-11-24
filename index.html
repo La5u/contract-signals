@@ -47,6 +47,7 @@
     </label>
     <label class="dataset-selector"><span id="source-label" data-no-i18n>Source / cohort</span>
       <select id="dataset">
+        <option value="korea" data-country="South Korea">all contracting institutions — contracts · KONEPS</option>
         <option value="decp" data-country="France">eight buyers — contracts · DECP</option>
         <option value="tours" data-country="France">Tours — procurement notices · BOAMP/TED</option>
         <option value="consultations" data-country="France">3 Feb 2025 — consultation notices · BOAMP</option>
@@ -59,7 +60,6 @@
         <option value="portugal" data-country="Portugal">IP / Cávado / Lisboa — award notices · TED</option>
         <option value="romania" data-country="Romania">Finance / Cluj county / Cluj-Napoca — award notices · TED</option>
         <option value="uk" data-country="United Kingdom">FCDO / Lincolnshire / Milton Keynes — award notices · Find a Tender</option>
-        <option value="korea" data-country="South Korea">all contracting institutions — contracts · KONEPS</option>
         <option value="ukraine" data-country="Ukraine">Health / Vinnytsia / Dnipro — contracts · Prozorro</option>
         <option value="ukraineSample" data-country="Ukraine">open tenders Jun–Aug 2026, random sample — contracts · Prozorro</option>
       </select>
@@ -75,12 +75,18 @@
 <main>
   <section class="primary-controls" aria-label="Explore contracts">
     <div id="korea-picker" class="korea-picker" hidden>
+      <div class="korea-maps">
+        <figure id="korea-map" class="korea-map" hidden aria-label="Province map: click a province to choose it"></figure>
+        <figure id="korea-district-map" class="korea-map" hidden aria-label="City and district map of the chosen province: click one to choose it"></figure>
+        <figure id="korea-ward-map" class="korea-map" hidden aria-label="Ward map of the chosen city: click a ward to choose it"></figure>
+      </div>
       <nav id="korea-region" class="korea-facet" aria-label="Province"></nav>
       <nav id="korea-city" class="korea-facet child" aria-label="City or district" hidden></nav>
+      <nav id="korea-ward" class="korea-facet child" aria-label="Ward" hidden></nav>
     </div>
   </section>
   <div class="picker-row" aria-label="Dataset overview">
-    <label id="korea-search-wrap" class="korea-search-label" hidden><span class="visually-hidden">Contracting institution</span><input id="korea-search" type="search" placeholder="Institution name or code" title="Name or code, e.g. 서울특별시 or 1230000; empty = most flagged" autocomplete="off"></label>
+    <label id="korea-search-wrap" class="korea-search-label" hidden><span class="visually-hidden">Contracting institution</span><input id="korea-search" type="search" placeholder="Pick an institution (e.g. 강남구, 1230000)" title="Choose an institution to load all of its contracts; leave empty for the most flagged nationwide" autocomplete="off"></label>
     <details class="dataset-details">
       <summary>Dataset</summary>
       <div class="details-body">
@@ -113,9 +119,9 @@
           <label>Record date from<input id="date-from" type="date"></label>
           <label>Record date to<input id="date-to" type="date"></label>
           <p class="field-help">Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.</p>
-          <label>Buyer name or ID contains<input id="filter-buyer" type="search" autocomplete="off"></label>
-          <label>Supplier name contains<input id="filter-supplier" type="search" autocomplete="off"></label>
-          <label>Procedure contains<input id="filter-procedure" type="search" autocomplete="off"></label>
+          <label>Buyer name or ID contains<input id="filter-buyer" type="search" placeholder="e.g. Paris, 강남구, SIRET…" autocomplete="off"></label>
+          <label>Supplier name contains<input id="filter-supplier" type="search" placeholder="e.g. company name…" autocomplete="off"></label>
+          <label>Procedure contains<input id="filter-procedure" type="search" placeholder="e.g. direct, open, 제한경쟁…" autocomplete="off"></label>
           <label>Minimum amount<input id="minimum" type="number" min="0" step="any" placeholder="Any"></label>
           <label>CPV sector<select id="sector"><option value="">All sectors</option></select></label>
           <label>Project<select id="project"><option value="">All records</option></select></label>
@@ -150,7 +156,7 @@
       <section id="profile-panel" class="project-panel profile-panel" aria-label="Buyer or supplier profile" hidden></section>
       <div class="results-bar">
         <div class="toolbar">
-          <label class="search"><span class="visually-hidden">Search</span><input id="search" type="search" placeholder="Search buyer, supplier, subject, ID…" autocomplete="off"></label>
+          <label class="search"><span class="visually-hidden">Search</span><input id="search" type="search" placeholder="Filter contracts: buyer, supplier, subject, ID…" autocomplete="off"></label>
           <label class="checkbox basic-signal-filter"><input id="flagged" type="checkbox">Signals only</label>
           <label class="inline-label">Sort<select id="sort-field"><option value="score">Index</option><option value="priority">Priority (index × amount)</option><option value="amount">Amount</option><option value="date">Date</option><option value="publication">Publication date</option><option value="sector">CPV sector</option><option value="buyer">Buyer</option><option value="supplier">Supplier</option><option value="offers">Offers</option><option value="indicators">Signals</option><option value="increase">Amount increase (%)</option><option value="official">Official findings first</option><option value="recent-signal" hidden>Signals · newest first</option></select></label>
           <button id="sort-direction" type="button" class="ghost small" aria-label="Sort descending">↓</button>

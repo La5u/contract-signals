@@ -9,6 +9,7 @@ require('../tools/engine.cjs').load(ctx);
 const catalogue = [...html.matchAll(/<option value="([^"]+)" data-country="([^"]+)">([^<]+)<\/option>/g)]
   .map(([, value, country, textContent]) => ({ value, dataset: { country }, textContent }));
 assert.equal(catalogue.length, 15);
+assert.equal(catalogue[0].value, 'korea', 'South Korea is the default dataset');
 assert.equal(new Set(catalogue.map(option => option.value)).size, 15);
 assert.match(html, /id="country"/);
 assert.match(html, /Source \/ cohort/);

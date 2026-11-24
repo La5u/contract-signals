@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Researching a Korean tender (KONEPS) · Contract Signals</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+<main>
+  <h1>Researching a Korean tender (KONEPS)</h1>
+  <p><a href="/">Back to the explorer</a> · <a href="privacy.html">Privacy and legal notice</a></p>
+  <p>A signal is a reason to look, not proof. This page collects what investigators kept rediscovering when they
+    looked at a Korean record: how to get the full tender without a KONEPS login or a data.go.kr key, and the
+    pitfalls of the public APIs.</p>
+
+  <h2>The tender file: one URL per notice, no key</h2>
+  <p><code>https://kr.contracts.lasu.dev/t/&lt;notice number&gt;.json</code>, for example
+    <code>https://kr.contracts.lasu.dev/t/R25BK01044145.json</code>. It holds, for notices published since
+    1 September 2024:</p>
+  <ul>
+    <li><b>versions</b>: every order and re-notice of the notice as the Public Procurement Service publishes it
+      (BidPublicInfoService): buyer, method, budget and estimated price, lower award limit, deadlines, award method,
+      and <b>attachments</b> with direct download links
+      (<code>g2b.go.kr/pn/pnp/pnpe/UntyAtchFile/downloadFile.do?bidPbancNo=…&amp;fileSeq=N…</code>), which work
+      without login and from outside Korea;</li>
+    <li><b>opening</b>: every bid of the opening (getOpengResultListInfoOpengCompt): rank, bidder, amount, bid rate,
+      submission time and the status remark (<code>status</code>, e.g. 정상 valid, 적격점수미달 below the
+      qualification score);</li>
+    <li><b>contracts</b>: the contracts signed on this notice, with the amount at each change order.</li>
+  </ul>
+  <p>Bidders appear by business registration number when they are companies; sole traders appear under the same
+    keyed pseudonym the explorer uses, and only the winner is named. Officials' names, telephone numbers, e-mails and
+    addresses are left out. A notice outside the window, or one the files were built before, answers 404.</p>
+
+  <h2>Identifiers</h2>
+  <ul>
+    <li><code>R25BK…</code> (from 2025) or an 11-digit number such as <code>20240912436</code> (until early 2025) is a
+      <b>notice number</b> (<code>bidNtceNo</code>); the order <code>bidNtceOrd</code> is usually <code>000</code>,
+      a re-notice gets the next order or a new number.</li>
+    <li><code>R26TA…</code> is a <b>decision contract number</b> (<code>dcsnCntrctNo</code>), not the unified contract
+      number <code>untyCntrctNo</code>.</li>
+    <li>A business registration number whose middle two digits are 81–88 belongs to a company; 01–79 and 90–99 mostly
+      to sole traders.</li>
+  </ul>
+
+  <h2>Pitfalls of the data.go.kr APIs</h2>
+  <ul>
+    <li><code>resultCode 08</code> (필수값 입력 에러, required parameter missing): <code>inqryDiv=1</code> needs both
+      <code>inqryBgnDate</code>/<code>inqryEndDate</code> (or <code>inqryBgnDt</code>/<code>inqryEndDt</code>,
+      depending on the service).</li>
+    <li><code>resultCode 07</code>: the date window is too long (often more than 7 days; for some lists one year).</li>
+    <li>In date-window searches the API silently ignores <code>ntceNo</code>, <code>dcsnCntrctNo</code> and
+      <code>cntrctNm</code>, and returns thousands of rows: page through and filter locally, or use the
+      per-notice query (<code>inqryDiv=2</code> with <code>bidNtceNo</code>) where the service has one.</li>
+    <li>Opening results come back empty for some goods tenders even with <code>bidClsfcNo</code>/<code>rbidNo</code>
+      set.</li>
+    <li>Contract lists show each contract once, at its latest change order; the change history of a notice is a
+      separate operation (<code>getBidPblancListInfoChgHstry…</code>).</li>
+  </ul>
+
+  <h2>Other sources</h2>
+  <ul>
+    <li>Municipal file servers often need a session cookie and a <code>Referer</code> header (a Busan
+      <code>getFile</code> returned an empty file without them).</li>
+    <li>ALIO (public institutions' disclosures, alio.go.kr): <code>itemReportListSusi.json</code> needs
+      <code>apbaType</code> (e.g. <code>A2005</code>); attachments come from
+      <code>/download/file.json?f=101&amp;d=&lt;disclosure number&gt;</code>.</li>
+    <li>Many notices and specifications are HWP or HWPX files: extract the text first (for example with
+      <code>hwp5txt</code> or by unzipping HWPX); some web readers cannot open them.</li>
+  </ul>
+</main>
+</body>
+</html>

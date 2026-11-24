@@ -92,10 +92,13 @@ function startExplorer() {
   }
   const koreaSearch = document.querySelector('#korea-search');
   const koreaResults = document.querySelector('#korea-results');
-  const koreaJson = (path, signal) => fetch(`${KOREA_BASE}/${path}`, { signal, cache: 'no-store' }).then(response => {
-    if (!response.ok) throw Object.assign(new Error(`${KOREA_BASE}/${path}: HTTP ${response.status}`), { status: response.status });
-    return response.json();
-  });
+  const koreaJson = (path, signal) => {
+    const url = `${KOREA_BASE}/${path}`;
+    return (!signal && globalThis.takeDataset?.(url)) || fetch(url, { signal, cache: 'no-store' }).then(response => {
+      if (!response.ok) throw Object.assign(new Error(`${url}: HTTP ${response.status}`), { status: response.status });
+      return response.json();
+    });
+  };
   function koreaIndex() {
     if (!koreaBuyers) koreaBuyers = Promise.all([koreaJson('meta.json'), koreaJson('buyers.json')]).then(([meta, buyers]) => {
       koreaMeta = meta;
@@ -109,17 +112,26 @@ function startExplorer() {
   const koreaKey = text => String(text || '').toLowerCase().replace(/\s+/g, '');
   // Province and city as rows (city appears once a province is chosen); institution type, with its kinds indented
   // under it, as one dropdown next to the institution search. All choices combine; each list counts contracts under
-  // the other choices. buyer[6] is [province, city, kind] or null.
-  const koreaFacet = { type: '', sub: '', region: '', city: '' };
-  const koreaFacetValue = {
-    type: b => b[2] || 'Other', sub: b => b[6]?.[2] || 'Other',
-    region: b => b[6]?.[0] || 'Unknown', city: b => b[6]?.[1] || 'Other'
-  };
-  const koreaParent = { sub: 'type', city: 'region' };
-  const KOREA_ROWS = { region: ['#korea-region', 'Province'], city: ['#korea-city', 'City or district'] };
+  // the other choices. buyer[6] is [province, city, kind, ward] or null. Province, city and ward (구 of a big city)
+  // are where the requesting institution (수요기관) is: buyer[7], when present, splits the buyer's contracts as
+  // [[province, city, ward, n], ...] (PPS buys for institutions everywhere); otherwise all of them are at buyer[6].
+  const koreaFacet = { type: '', sub: '', region: '', city: '', ward: '' };
+  const koreaFacetValue = { type: b => b[2] || 'Other', sub: b => b[6]?.[2] || 'Other' };
+  const koreaPlaceValue = { region: p => p?.[0] || 'Unknown', city: p => p?.[1] || 'Other', ward: p => p?.[2] || 'Other' };
+  const koreaPlaces = b => b[7] || [[b[6]?.[0] ?? null, b[6]?.[1] ?? null, b[6]?.[3] ?? null, b[3]]];
+  const koreaParent = { sub: 'type', city: 'region', ward: 'city' };
+  const koreaClear = key => { for (const [child, p] of Object.entries(koreaParent)) if (p === key) { koreaFacet[child] = ''; koreaClear(child); } };
+  const KOREA_ROWS = { region: ['#korea-region', 'Province'], city: ['#korea-city', 'City or district'], ward: ['#korea-ward', 'Ward'] };
   const koreaTypeSelect = document.querySelector('#korea-type');
   const SEP = '\u001f';
-  const koreaMatches = (b, skip) => Object.keys(koreaFacet).every(k => (Array.isArray(skip) ? skip.includes(k) : k === skip) || !koreaFacet[k] || koreaFacetValue[k](b) === koreaFacet[k]);
+  const skipped = (k, skip) => Array.isArray(skip) ? skip.includes(k) : k === skip;
+  const koreaInPlace = (p, skip) => Object.keys(koreaPlaceValue).every(k => skipped(k, skip) || !koreaFacet[k] || koreaPlaceValue[k](p) === koreaFacet[k]);
+  // Contracts of buyer b under the current choices (except those in skip); 0 when the buyer is out.
+  const koreaCount = (b, skip) => Object.keys(koreaFacetValue).every(k => skipped(k, skip) || !koreaFacet[k] || koreaFacetValue[k](b) === koreaFacet[k])
+    ? koreaPlaces(b).reduce((n, p) => n + (koreaInPlace(p, skip) ? p[3] : 0), 0) : 0;
+  const koreaMatches = (b, skip) => koreaCount(b, skip) > 0;
+  // A record's place: its requesting institution's when that lies elsewhere, else its buyer's.
+  const koreaRecordInPlace = (record, buyer) => koreaInPlace(record.demandPlace || [buyer[6]?.[0], buyer[6]?.[1], buyer[6]?.[3]]);
   let koreaFacetBuyers = [];
   function koreaFacetChanged() {
     showKoreaResults(koreaFacetBuyers);
@@ -130,6 +142,275 @@ function startExplorer() {
     [koreaFacet.type, koreaFacet.sub = ''] = koreaTypeSelect.value.split(SEP);
     koreaFacetChanged();
   });
+  const KOREA_SVG = 'http://www.w3.org/2000/svg';
+  const svgNode = (tag, attrs = {}, parent) => {
+    const node = document.createElementNS(KOREA_SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.append(node);
+    return node;
+  };
+  // Bounding box of an M/L/Z path (build-korea-map.py), used for the parent map's zoom locator frame.
+  function shapeBBox(d) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const m of String(d || '').matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)) {
+      const x = Number(m[1]), y = Number(m[2]);
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    return minX <= maxX ? { x: minX, y: minY, w: maxX - minX, h: maxY - minY } : null;
+  }
+  const koreaMapState = new WeakMap();
+  const koreaMapBoxes = {};
+  function formatMapArea(r, n, ko) {
+    const label = ko ? r.name : (r.en && r.en !== r.name ? `${r.en} (${r.name})` : r.name);
+    const unit = typeof i18nTranslate === 'function' ? i18nTranslate('contracts') : 'contracts';
+    return `${label} · ${n.toLocaleString('en')} ${unit}`;
+  }
+  function setMapHover(box, value) {
+    const state = koreaMapState.get(box);
+    if (!state) return;
+    const prev = state.hover || '';
+    if (prev === (value || '')) return;
+    state.hover = value || '';
+    const { svg, key, areas, labels, byName, totals, readout } = state;
+    const toggle = (name, on) => {
+      if (!name) return;
+      for (const el of svg.querySelectorAll(`[data-value="${CSS.escape(name)}"]`)) el.classList.toggle('is-hover', on);
+      const nav = document.querySelector(KOREA_ROWS[key][0]);
+      const btn = nav?.querySelector(`button[data-value="${CSS.escape(name)}"]`);
+      if (btn) btn.classList.toggle('is-hover', on);
+    };
+    toggle(prev, false);
+    toggle(state.hover, true);
+    if (state.hover) {
+      const g = areas.querySelector(`g.area[data-value="${CSS.escape(state.hover)}"]`);
+      if (g) areas.append(g);
+      const t = labels.querySelector(`text.name[data-value="${CSS.escape(state.hover)}"]`);
+      if (t) labels.append(t);
+    } else if (koreaFacet[key]) {
+      const sel = areas.querySelector(`g.area[data-value="${CSS.escape(koreaFacet[key])}"]`);
+      if (sel) areas.append(sel);
+    }
+    updateMapReadout(box);
+  }
+  function updateMapReadout(box) {
+    const state = koreaMapState.get(box);
+    if (!state) return;
+    const { key, byName, totals, readout, hover } = state;
+    const ko = document.documentElement.lang === 'ko';
+    const active = hover || koreaFacet[key] || '';
+    const r = active && byName.get(active);
+    readout.classList.toggle('is-hover', Boolean(hover && r));
+    readout.textContent = r ? formatMapArea(r, totals.get(active) || 0, ko) : '';
+  }
+  // Tight viewBox around all rendered shapes and island dots (trims blank sea margins left by dropped islets).
+  function tightViewBox(fallback, shapes) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const grow = (x, y) => {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    };
+    for (const r of shapes) {
+      const b = shapeBBox(r.d);
+      if (b) { grow(b.x, b.y); grow(b.x + b.w, b.y + b.h); }
+      if (r.x !== undefined && r.y !== undefined) { grow(r.x - 18, r.y - 10); grow(r.x + 18, r.y + 10); }
+      for (const i of r.islands || []) { grow(i.cx - 24, i.cy - 6); grow(i.cx + 6, i.cy + 18); }
+    }
+    if (!(minX < maxX && minY < maxY)) return fallback;
+    const pad = 8;
+    const x = minX - pad, y = minY - pad, w = maxX - minX + pad * 2, h = maxY - minY + pad * 2;
+    return `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+  }
+  // Highlight the zoomed child map's area with a framing box on its parent map and separate parent vs active panels.
+  function updateKoreaMapChrome() {
+    const visible = [koreaMapBox, koreaDistrictBox, koreaWardBox].filter(b => !b.hidden);
+    for (const b of [koreaMapBox, koreaDistrictBox, koreaWardBox]) {
+      b.classList.toggle('is-parent', !b.hidden && b !== visible.at(-1));
+      b.classList.toggle('is-active', !b.hidden && b === visible.at(-1));
+    }
+    const drawLocator = (box, targetName) => {
+      const state = koreaMapState.get(box);
+      if (!state) return;
+      state.locator.replaceChildren();
+      const r = targetName && state.byName.get(targetName);
+      const bbox = r && shapeBBox(r.d);
+      if (!bbox) return;
+      const [vx, vy, vw, vh] = state.viewBox.split(/\s+/).map(Number);
+      const pad = Math.max(5, Math.min(vw, vh) * 0.015);
+      const minSize = Math.min(vw, vh) * 0.075;
+      let w = Math.max(bbox.w + pad * 2, minSize);
+      let h = Math.max(bbox.h + pad * 2, minSize);
+      const cx = bbox.x + bbox.w / 2, cy = bbox.y + bbox.h / 2;
+      let x = cx - w / 2, y = cy - h / 2;
+      if (x < vx + 3) x = vx + 3;
+      if (y < vy + 3) y = vy + 3;
+      if (x + w > vx + vw - 3) { x = Math.max(vx + 3, vx + vw - 3 - w); w = Math.min(w, vw - 6); }
+      if (y + h > vy + vh - 3) { y = Math.max(vy + 3, vy + vh - 3 - h); h = Math.min(h, vh - 6); }
+      const attrs = { x: x.toFixed(1), y: y.toFixed(1), width: w.toFixed(1), height: h.toFixed(1), rx: '3' };
+      svgNode('rect', { ...attrs, class: 'locator-halo' }, state.locator);
+      svgNode('rect', { ...attrs, class: 'locator-box' }, state.locator);
+    };
+    drawLocator(koreaMapBox, !koreaDistrictBox.hidden ? koreaFacet.region : '');
+    drawLocator(koreaDistrictBox, !koreaWardBox.hidden ? koreaFacet.city : '');
+  }
+  // A clickable area (shape or label) that toggles koreaFacet[key] = value and syncs hover across shape, label and list.
+  function mapClickable(box, node, key, value, focusable) {
+    node.dataset.value = value;
+    const choose = () => {
+      koreaFacet[key] = koreaFacet[key] === value ? '' : value;
+      koreaClear(key);
+      koreaFacetChanged();
+    };
+    node.addEventListener('click', choose);
+    node.addEventListener('pointerenter', () => setMapHover(box, value));
+    node.addEventListener('pointerleave', () => {
+      if (koreaMapState.get(box)?.hover === value) setMapHover(box, '');
+    });
+    if (focusable) {
+      node.setAttribute('role', 'button');
+      node.setAttribute('tabindex', '0');
+      node.addEventListener('focus', () => setMapHover(box, value));
+      node.addEventListener('blur', () => {
+        if (koreaMapState.get(box)?.hover === value) setMapHover(box, '');
+      });
+      node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+    }
+    return node;
+  }
+  // Shapes [{name, en, short?, d, x, y, ax?, ay?, islands?}] as clickable groups with labels above them; then
+  // highlight, density shading, live readout, locator square and label language are refreshed on every call.
+  function drawMap(box, viewBox, shapes, key, totals, { mapId = viewBox, title = '', clearKey = '' } = {}) {
+    let state = koreaMapState.get(box);
+    if (!state || state.mapId !== mapId) {
+      const head = element('figcaption', null, 'korea-map-head');
+      const titleWrap = element('span', null, 'korea-map-title-wrap');
+      const titleEl = element('span', '', 'korea-map-title');
+      const clearBtn = element('button', typeof i18nTranslate === 'function' ? i18nTranslate('Clear') : 'Clear', 'korea-map-clear');
+      clearBtn.type = 'button';
+      clearBtn.addEventListener('click', () => {
+        const k = box.dataset.clearKey;
+        if (!k || !koreaFacet[k]) return;
+        koreaFacet[k] = '';
+        koreaClear(k);
+        koreaFacetChanged();
+      });
+      titleWrap.append(titleEl, clearBtn);
+      const readout = element('span', '', 'korea-map-readout');
+      readout.setAttribute('aria-live', 'polite');
+      head.append(titleWrap, readout);
+      const canvas = element('div', null, 'korea-map-canvas');
+      const tight = tightViewBox(viewBox, shapes);
+      const [, , tw, th] = tight.split(/\s+/).map(Number);
+      const svg = svgNode('svg', { viewBox: tight, role: 'group' });
+      svg.dataset.view = tight;
+      if (tw > 0 && th > 0) svg.style.aspectRatio = `${tw} / ${th}`;
+      svg.addEventListener('pointerleave', () => setMapHover(box, ''));
+      const areas = svgNode('g', { class: 'areas' }, svg);
+      const locator = svgNode('g', { class: 'locator', 'aria-hidden': 'true' }, svg);
+      const labels = svgNode('g', { class: 'labels' }, svg);
+      for (const r of shapes) {
+        const g = mapClickable(box, svgNode('g', { class: 'area' }, areas), key, r.name, true);
+        svgNode('title', {}, g);
+        svgNode('path', { d: r.d }, g);
+        if (r.ax !== undefined) {  // small region labelled beside it
+          svgNode('line', { x1: r.ax, y1: r.ay, x2: r.x, y2: r.y + (r.y > r.ay ? -7 : 7) }, labels);
+          svgNode('circle', { cx: r.ax, cy: r.ay, r: 2.2 }, labels);
+        }
+        mapClickable(box, svgNode('text', { x: r.x, y: r.y, class: 'name' }, labels), key, r.name);
+        for (const i of r.islands || []) {  // islets under a pixel (Dokdo): a dot and a small label
+          svgNode('circle', { cx: i.cx, cy: i.cy, r: 2.2 }, labels);
+          const t = mapClickable(box, svgNode('text', { x: i.cx - 5, y: i.cy + 12, class: 'island' }, labels), key, r.name);
+          t.dataset.en = i.en;
+          t.dataset.short = i.short;
+        }
+      }
+      canvas.append(svg);
+      box.replaceChildren(head, canvas);
+      state = { mapId, viewBox: tight, key, svg, areas, locator, labels, titleEl, clearBtn, readout, hover: '' };
+      koreaMapState.set(box, state);
+    }
+    const ko = document.documentElement.lang === 'ko';
+    const byName = new Map(shapes.map(r => [r.name, r]));
+    state.byName = byName;
+    state.totals = totals;
+    state.titleEl.textContent = title;
+    box.dataset.clearKey = clearKey;
+    state.clearBtn.hidden = !clearKey || !koreaFacet[clearKey];
+    const maxTotal = Math.max(0, ...shapes.map(r => totals.get(r.name) || 0));
+    let selectedArea = null;
+    for (const g of state.areas.querySelectorAll('g.area')) {
+      const name = g.dataset.value, r = byName.get(name), n = totals.get(name) || 0;
+      const isOn = koreaFacet[key] === name;
+      g.classList.toggle('on', isOn);
+      g.classList.toggle('empty', maxTotal > 0 && n === 0);
+      g.style.setProperty('--heat', n > 0 && maxTotal > 0 ? (0.05 + 0.13 * Math.log1p(n) / Math.log1p(maxTotal)).toFixed(3) : '0');
+      g.setAttribute('aria-pressed', String(isOn));
+      const text = `${name}${r.en && r.en !== name ? ` (${r.en})` : ''} · ${n.toLocaleString('en')} contracts`;
+      g.setAttribute('aria-label', text);
+      g.querySelector('title').textContent = text;
+      if (isOn) selectedArea = g;
+    }
+    if (selectedArea) state.areas.append(selectedArea);
+    for (const t of state.labels.querySelectorAll('text.name')) {
+      const r = byName.get(t.dataset.value);
+      t.textContent = ko ? (r.short || r.name) : (r.en || r.name);
+    }
+    for (const t of state.labels.querySelectorAll('text.island')) t.textContent = ko ? t.dataset.short : t.dataset.en;
+    updateMapReadout(box);
+    box.hidden = false;
+    updateKoreaMapChrome();
+  }
+  // Province map (assets/korea-provinces.json); once a province is chosen, its cities and districts beside it
+  // (assets/korea-districts.json, loaded on the first choice). Both from tools/build-korea-map.py.
+  const koreaMapBox = document.querySelector('#korea-map');
+  const koreaDistrictBox = document.querySelector('#korea-district-map');
+  const koreaWardBox = document.querySelector('#korea-ward-map');
+  koreaMapBoxes.region = koreaMapBox;
+  koreaMapBoxes.city = koreaDistrictBox;
+  koreaMapBoxes.ward = koreaWardBox;
+  const loadJson = path => (globalThis.takeDataset?.(path) || fetch(path).then(r => r.ok ? r.json() : null)).catch(() => null);
+  let koreaMap = null, koreaDistricts = null;
+  let koreaMapData = null, koreaDistrictData = null;
+  const koreaMapTitle = (name, en) => document.documentElement.lang === 'ko' ? name : (en && en !== name ? en : name);
+  function renderKoreaMap(totals) {
+    koreaMap ||= loadJson('assets/korea-provinces.json').then(m => (koreaMapData = m));
+    koreaMap.then(map => {
+      if (!map) return;
+      const title = typeof i18nTranslate === 'function' ? i18nTranslate('Province') : 'Province';
+      drawMap(koreaMapBox, map.viewBox, map.regions, 'region', totals, { mapId: 'provinces', title, clearKey: 'region' });
+    });
+  }
+  // Wards of the chosen city, for cities divided into 구 (수원시, 창원시, …).
+  function renderKoreaWardMap(totals) {
+    const { region: province, city } = koreaFacet;
+    if (!province || !city) { koreaWardBox.hidden = true; updateKoreaMapChrome(); return; }
+    koreaDistricts ||= loadJson('assets/korea-districts.json').then(d => (koreaDistrictData = d));
+    koreaDistricts.then(all => {
+      const map = all?.[province]?.wards?.[city];
+      if (!map || koreaFacet.city !== city) { koreaWardBox.hidden = !map || !koreaFacet.city; updateKoreaMapChrome(); return; }
+      const cityInfo = all?.[province]?.cities?.find(c => c.name === city);
+      drawMap(koreaWardBox, map.viewBox, map.cities, 'ward', totals, {
+        mapId: `${province}/${city}`, title: koreaMapTitle(city, cityInfo?.en), clearKey: 'city'
+      });
+    });
+  }
+  function renderKoreaDistrictMap(totals) {
+    const province = koreaFacet.region;
+    if (!province) { koreaDistrictBox.hidden = true; updateKoreaMapChrome(); return; }
+    koreaDistricts ||= loadJson('assets/korea-districts.json').then(d => (koreaDistrictData = d));
+    koreaDistricts.then(all => {
+      const map = all?.[province];
+      if (!map || koreaFacet.region !== province) { koreaDistrictBox.hidden = !map || !koreaFacet.region; updateKoreaMapChrome(); return; }
+      const provInfo = koreaMapData?.regions?.find(r => r.name === province);
+      drawMap(koreaDistrictBox, map.viewBox, map.cities, 'city', totals, {
+        mapId: province, title: koreaMapTitle(province, provInfo?.en), clearKey: 'region'
+      });
+    });
+  }
   function renderKoreaFacets(buyers) {
     koreaFacetBuyers = buyers;
     for (const [key, [selector, label]] of Object.entries(KOREA_ROWS)) {
@@ -137,31 +418,46 @@ function startExplorer() {
       const parent = koreaParent[key];
       const totals = new Map();
       if (!parent || koreaFacet[parent]) for (const b of buyers) if (koreaMatches(b, key)) {
-        const v = koreaFacetValue[key](b);
-        totals.set(v, (totals.get(v) || 0) + b[3]);
+        for (const p of koreaPlaces(b)) if (koreaInPlace(p, key)) {
+          const v = koreaPlaceValue[key](p);
+          totals.set(v, (totals.get(v) || 0) + p[3]);
+        }
       }
       row.hidden = Boolean(parent) && !koreaFacet[parent];
+      const mapBox = koreaMapBoxes[key];
       const button = (value, text, count) => {
         const item = element('button', text, value === koreaFacet[key] ? 'on' : '');
         item.type = 'button';
+        if (value) {
+          item.dataset.value = value;
+          item.addEventListener('pointerenter', () => setMapHover(mapBox, value));
+          item.addEventListener('pointerleave', () => {
+            if (koreaMapState.get(mapBox)?.hover === value) setMapHover(mapBox, '');
+          });
+        }
         if (count !== undefined) item.append(element('span', count.toLocaleString('en'), 'muted'));
         item.addEventListener('click', () => {
           koreaFacet[key] = value === koreaFacet[key] ? '' : value;
-          for (const [child, p] of Object.entries(koreaParent)) if (p === key) koreaFacet[child] = '';
+          koreaClear(key);
           koreaFacetChanged();
         });
         return item;
       };
       row.replaceChildren(element('span', label, 'facet-label'), button('', 'All'), ...[...totals].sort((a, b) => b[1] - a[1]).map(([v, n]) => button(v, v, n)));
+      if (key === 'region') renderKoreaMap(totals);
+      if (key === 'city') renderKoreaDistrictMap(totals);
+      if (key === 'ward') renderKoreaWardMap(totals);
     }
     // Types, each followed by its kinds, counted under the province and city choices.
     const types = new Map();
-    for (const b of buyers) if (koreaMatches(b, ['type', 'sub'])) {
+    for (const b of buyers) {
+      const n = koreaCount(b, ['type', 'sub']);
+      if (!n) continue;
       const t = koreaFacetValue.type(b), k = koreaFacetValue.sub(b);
       if (!types.has(t)) types.set(t, { n: 0, kinds: new Map() });
       const entry = types.get(t);
-      entry.n += b[3];
-      entry.kinds.set(k, (entry.kinds.get(k) || 0) + b[3]);
+      entry.n += n;
+      entry.kinds.set(k, (entry.kinds.get(k) || 0) + n);
     }
     const options = [['', 'All types']];
     for (const [t, { n, kinds }] of [...types].sort((a, b) => b[1].n - a[1].n)) {
@@ -184,7 +480,7 @@ function startExplorer() {
     koreaResults.replaceChildren(...found.map(b => {
       const item = element('li');
       const short = koreaFacet.region && b[1].startsWith(koreaFacet.region + ' ') ? b[1].slice(koreaFacet.region.length + 1) : b[1];
-      const button = element('button', `${short} · ${b[3].toLocaleString('en')} contracts`, 'link-button');
+      const button = element('button', `${short} · ${koreaCount(b).toLocaleString('en')} contracts`, 'link-button');
       button.type = 'button';
       button.addEventListener('click', () => chooseKoreaBuyer(b[0]));
       item.append(button);
@@ -215,7 +511,7 @@ function startExplorer() {
         const top = await koreaTop;
         if (version !== loadVersion) return;
         const chosen = Object.values(koreaFacet).some(Boolean) ? buyers.filter(b => koreaMatches(b)) : buyers;
-        const records = chosen.flatMap(b => koreaRecords(koreaMeta, top, b));
+        const records = chosen.flatMap(b => koreaRecords(koreaMeta, top, b).filter(r => koreaRecordInPlace(r, b)));
         const scope = Object.values(koreaFacet).filter(Boolean).join(' · ');
         document.querySelector('#dataset-note').textContent = scope
           ? `${scope}: ${records.length.toLocaleString('en')} of the ${top.count.toLocaleString('en')} highest-scored contracts nationwide; choose an institution to see all of its contracts.`
@@ -232,7 +528,14 @@ function startExplorer() {
     koreaSearch.value = buyer[1];
     status.textContent = `Loading ${buyer[3]} contracts of ${buyer[1]}…`;
     const shards = await Promise.all(koreaParts(buyer).map(n => koreaShard(n)));
-    if (version === loadVersion) accept(shards.flatMap(shard => koreaRecords(koreaMeta, shard, buyer)));
+    if (version !== loadVersion) return;
+    const records = shards.flatMap(shard => koreaRecords(koreaMeta, shard, buyer));
+    const here = records.filter(r => koreaRecordInPlace(r, buyer));
+    if (here.length < records.length) {
+      const scope = [koreaFacet.region, koreaFacet.city, koreaFacet.ward].filter(Boolean).join(' · ');
+      document.querySelector('#dataset-note').textContent = `${scope}: ${here.length.toLocaleString('en')} of the ${records.length.toLocaleString('en')} contracts of ${buyer[1]}, those requested by institutions there. Choose All provinces to see every one.`;
+    }
+    accept(here);
   }
   // First-page preview (prefetch.js, tools/build-first-pages.cjs): the default view's top rows,
   // shown read-only until the full dataset is in. Filters, sorting, export and the record panel
@@ -713,7 +1016,8 @@ function startExplorer() {
       button.setAttribute('aria-expanded', String(openId === c.id));
       button.setAttribute('aria-controls', 'detail-panel');
       button.title = `${c.description} — open details, evidence and sources`;
-      objectCell.append(button, element('small', c.buyer, 'mobile-buyer'));
+      const mobileSub = [c.buyer, c.amount != null ? formatAmount(c) : null].filter(Boolean).join(' · ');
+      objectCell.append(button, element('small', mobileSub, 'mobile-buyer'));
       const mark = reviewOf(c)?.status;
       if (mark) objectCell.append(element('span', REVIEW_STATUSES[mark], `review-tag review-${mark}`));
       if (c.dataStatus !== 'verified') objectCell.append(element('small', provenance[c.dataStatus], 'provenance'));
@@ -935,13 +1239,12 @@ function startExplorer() {
       supplier.append(status, sourceLink(p.source, 'Annuaire'));
     }
     if (!c.noticeEvidence || c.supplier) fact('Supplier', supplier, ...profileButton('supplier'));
-    // South Korea: the table row already shows date, amount, offers, procedure, bid ratio and index (owner 2026-11-15).
     const korea = c.dataFamily === 'koneps';
-    if (!korea) fact(c.dataFamily === 'dncp' ? 'Period start' : c.noticeEvidence ? 'Published' : 'Date', formatDate(c));
-    if (!korea && (!c.noticeEvidence || c.amount != null)) fact('Amount', formatAmount(c));
+    fact(c.dataFamily === 'dncp' ? 'Period start' : c.noticeEvidence ? 'Published' : 'Date', formatDate(c));
+    if (!c.noticeEvidence || c.amount != null) fact('Amount', formatAmount(c));
     const offers = c.offers ?? (c.dataFamily === 'dncp' ? c.numberOfTenderers : null);
     if (c.offersConflict) fact('Offers', c.offersConflict.feed ? `unknown — DECP ${c.offersConflict.decp ?? '—'}, buyer feed ${c.offersConflict.feed.join(' / ')}` : `unknown — DECP ${c.offersConflict.decp ?? '—'}, notice ${c.offersConflict.notice ?? '—'}`);
-    else if (!korea && (!c.noticeEvidence || offers != null)) fact('Offers', offers == null ? '—' : String(offers));
+    else if (!c.noticeEvidence || offers != null) fact('Offers', offers == null ? '—' : String(offers));
     const procedureKind = NATIONAL_FAMILIES[c.dataFamily] ? (c.procedureDirect === true ? 'without competition' : c.procedureDirect === false ? 'competitive' : 'not classified') : null;
     if (!korea) fact('Procedure', [c.procedure || '—', c.procedureCode].filter(Boolean).join(' · '), ...(procedureKind ? [' · ', element('span', procedureKind)] : []));
     if (c.dataFamily === 'koneps') {
@@ -949,7 +1252,7 @@ function startExplorer() {
       fact('Requesting institution', c.requestingInstitution);
       fact('Tender', ...[c.openingDate ? `bids opened ${c.openingDate}` : null, c.pricing, c.termType].filter(Boolean).flatMap((v, i) => i ? [' · ', v] : [v]));
       fact('Tender notice', c.noticeName);
-      if (c.totalAmount != null) fact('Total contract amount', krw(c.totalAmount), element('small', ' all years', 'muted'));
+      if (c.totalAmount != null && c.totalAmount !== c.amount) fact('Total contract amount', krw(c.totalAmount), element('small', ' all years', 'muted'));
       fact('Supplier region', c.supplierRegion);
       // Amount changes as steps from the previous amount, dated from signing; versions that changed nothing else are counted.
       const versions = Array.isArray(c.amountChanges) ? c.amountChanges : [];
@@ -971,7 +1274,7 @@ function startExplorer() {
       else if (hint) fact('Review hint', `Last change ${lateDays} days after signing`, hint);
     }
     if (c.durationMonths != null || c.durationOriginal) fact('Duration', ...(c.durationMonths != null ? durationParts(c.durationMonths) : [c.durationOriginal]));
-    if (!korea) fact('Index', scoreChip(c));
+    fact('Index', scoreChip(c));
     head.append(facts);
     const documentsBase = datasets[datasetSelect.value]?.documents;
     if (documentsBase && c.dataFamily === 'prozorro' && /^[a-f0-9]{2}/.test(c.procedureId || '')) head.append(prozorroDocuments(c, documentsBase));
@@ -1030,11 +1333,14 @@ function startExplorer() {
     if (indicators.length) {
       const triggered = element('ul', null, 'triggered-indicators');
       const counted = new Set();
+      const kindCounts = new Map();
+      for (const s of indicators) kindCounts.set(s.kind, (kindCounts.get(s.kind) || 0) + 1);
       for (const signal of [...indicators].sort((a, b) => b.weight - a.weight)) {
         const counts = !counted.has(signal.family);
         counted.add(signal.family);
         const item = element('li', null, `severity-line severity-${signal.severity}`);
-        const name = element('strong', signal.kindLabel);
+        const heading = (signal.kind === 'bid-pattern' || kindCounts.get(signal.kind) > 1) && signal.label ? signal.label : signal.kindLabel;
+        const name = element('strong', heading);
         if (KIND_REFERENCES[signal.kind]) name.title = `Also known as ${KIND_REFERENCES[signal.kind]}`;
         const pts = `${formatMultiplier(signal.weight)} (${signal.weight} pts)`;
         item.append(name, element('span', ` · ${pts}${basisNote(signal)}`, 'muted'), ...(counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(signal.explanation)));

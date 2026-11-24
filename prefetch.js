@@ -30,15 +30,23 @@
   if (location.protocol === 'file:') return;
   let key = '', params = new URLSearchParams();
   try { params = new URLSearchParams(location.hash.replace(/^#/, '')); key = params.get('dataset') || ''; } catch { /* no hash */ }
-  key = aliases[key] || key || 'decp';
-  const get = file => {
-    const request = fetch(file).then(response => {
-      if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  key = aliases[key] || key || 'korea';
+  const get = (file, opts) => {
+    const request = fetch(file, opts).then(response => {
+      if (!response.ok) throw Object.assign(new Error(`${file}: HTTP ${response.status}`), { status: response.status });
       return response.json();
     });
     request.catch(() => {}); // reported when script.js awaits it
     started.set(file, request);
   };
+  if (key === 'korea') {
+    const koreaBase = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? `${location.origin}/korea-site` : 'https://kr.contracts.lasu.dev';
+    get('assets/korea-provinces.json');
+    for (const file of ['meta.json', 'buyers.json', ...(!params.get('buyer') ? ['top.json'] : [])]) {
+      get(`${koreaBase}/${file}`, { cache: 'no-store' });
+    }
+    return;
+  }
   params.delete('dataset');
   if (files[key] && ![...params.keys()].length) get(window.firstPageFile(key));
   for (const file of files[key] || []) get(file);

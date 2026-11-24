@@ -104,6 +104,8 @@ const INDICATOR_KINDS = {
   'one-valid-bid': 'Only one valid bid among several',
   'floor-hit': 'Winning bid exactly at the lower award limit',
   'bid-pattern': 'Unusual pattern of bid amounts',
+  'long-bidding-period': 'Long bidding period',
+  'slow-signing': 'Long delay from bid opening to signing',
 };
 // Short names for the table chips; the full name is in the tooltip, the filter and the record panel.
 const KIND_SHORT = {
@@ -117,6 +119,7 @@ const KIND_SHORT = {
   'legalGround': 'Legal ground', 'unitPrice': 'Unit price', 'exclusivity': 'Exclusivity',
   'buyer-share': 'Buyer share', 'award-near-reserve': 'Near reserve', 'floor-gap': 'Above floor', 'restricted-competition': 'Restricted',
   'supplier-dependence': 'Dependence', 'few-bidders': 'Two bids', 'one-valid-bid': 'One valid bid', 'floor-hit': 'At floor', 'bid-pattern': 'Bid pattern',
+  'long-bidding-period': 'Long period', 'slow-signing': 'Slow signing',
 };
 // Table chips for clear checks that subtract points (evidence against).
 const KIND_AGAINST_SHORT = { 'kr-floor-gap': 'Near floor', 'kr-single-bid': 'Single bid', 'kr-price-increase': 'Price raised',
@@ -147,7 +150,8 @@ const KIND_OF_CHECK = {
   'kr-award-near-reserve': 'award-near-reserve', 'kr-supplier-dependence': 'supplier-dependence', 'kr-buyer-share': 'buyer-share',
   'kr-concentration': 'concentration', 'kr-restricted-competition': 'restricted-competition',
   'kr-two-bids': 'few-bidders', 'kr-single-bid': 'single-offer', 'kr-one-valid-bid': 'one-valid-bid', 'kr-exact-floor': 'floor-hit',
-  'kr-price-increase': 'amount-increase', 'kr-amendments': 'contract-amendments', 'kr-bid-gap': 'bid-pattern', 'kr-bid-dispersion': 'bid-pattern', 'kr-same-minute': 'bid-pattern',
+  'kr-price-increase': 'amount-increase', 'kr-amendments': 'contract-amendments', 'kr-bid-gap': 'bid-pattern', 'kr-bid-dispersion': 'bid-pattern', 'kr-same-minute': 'bid-pattern', 'kr-cover-bid-high': 'bid-pattern',
+  'kr-bid-skew': 'bid-pattern', 'kr-long-window': 'long-bidding-period', 'kr-slow-signing': 'slow-signing',
   'kr-floor-gap': 'floor-gap',
   'short-bidding-period': 'short-bidding-period', 'late-publication': 'late-publication', 'notice-late-change': 'late-notice-change',
 };
@@ -217,7 +221,7 @@ const MEASURED_CHECKS = new Set(['ua-single-offer', 'ua-direct-award', 'ua-direc
   'ua-contract-amendments', 'ua-term-extension', 'ua-buyer-share', 'secop2-buyer-share', 'secop2-repeated-plurality',
   'kr-award-near-reserve', 'kr-supplier-dependence', 'kr-buyer-share', 'kr-concentration', 'kr-restricted-competition',
   'kr-two-bids', 'kr-single-bid', 'kr-one-valid-bid', 'kr-bid-gap', 'kr-bid-dispersion', 'kr-same-minute', 'kr-floor-gap', 'kr-exact-floor',
-  'kr-price-increase', 'kr-amendments']);
+  'kr-price-increase', 'kr-amendments', 'kr-cover-bid-high', 'kr-bid-skew', 'kr-long-window', 'kr-slow-signing']);
 const MEASURED_CHECKS_BY_COUNTRY = { ROU: new Set(['ted-repeated-direct', 'ted-concentration', 'ro-buyer-share', 'ro-supplier-dependence']) };
 
 // Score 4.0 (owner, 2026-10-29): the index is a multiplier, 2^(points / 10). Points are 10 x log2 of a likelihood

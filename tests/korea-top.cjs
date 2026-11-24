@@ -111,7 +111,7 @@ async function browserTests() {
     assert.match(await page.locator('#status').textContent(),/^4 \/ 4 results/);
     await page.goto(base+'/#dataset=global');
     await page.waitForFunction(()=>/ results/.test(document.querySelector('#status').textContent));
-    assert.equal(await page.locator('#dataset').inputValue(),'decp');
+    assert.equal(await page.locator('#dataset').inputValue(),'korea');
     assert.deepEqual(errors,[]);
     console.log('Korea top view: filters, record panel, export, missing file, stale response and old global links passed');
   } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

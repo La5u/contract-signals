@@ -69,6 +69,16 @@ class KoreaSite(unittest.TestCase):
         return {no: dict(zip(CHECKS, letters)) for no, letters, _ in rows}
 
     def build(self, *argv):
+        # Letters appended after korea-site-checks.py (Z1, J1, Q1, D1) by their own tools: unknown here.
+        path = self.dir / 'site-checks.tsv'
+        extra = build_site.CHECK_ORDER[len(CHECKS):]
+        lines = path.read_text().splitlines()
+        if extra and not lines[0].split('\t')[-2].startswith(extra[-1]):
+            rows = [l.split('\t') for l in lines]
+            rows[0][-1:-1] = extra
+            for r in rows[1:]:
+                r[1] += 'u' * len(extra) if r[1] else ''
+            path.write_text(''.join('\t'.join(r) + '\n' for r in rows))
         with contextlib.redirect_stdout(io.StringIO()):
             build_site.main(['--db', str(self.db), '--out', str(self.dir / 'site'),
                              '--checks', str(self.dir / 'site-checks.tsv'), '--bids', str(self.dir / 'bid-features.sqlite'), *argv])
@@ -182,7 +192,7 @@ class KoreaSite(unittest.TestCase):
         self.assertEqual((top['count'], top['limit']), (1, 5000))
         self.assertIn('top.json', ' '.join(meta['notes']))
         self.assertEqual(meta['columns'][19:21], ['checks', 'bids'])
-        self.assertEqual(meta['columns'][-1], 'changes')
+        self.assertEqual(meta['columns'][-2:], ['changes', 'demandPlace'])
 
     def test_failed_top_build_keeps_the_previous_one(self):
         self.checks([version('C', 0, '2025-01-01', 100, 'A')])

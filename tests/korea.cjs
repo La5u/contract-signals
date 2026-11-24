@@ -36,7 +36,7 @@ assert.deepEqual(['kr-supplier-dependence', 'kr-buyer-share', 'kr-floor-gap'].ma
 assert.deepEqual(['kr-two-bids', 'kr-concentration', 'kr-bid-gap', 'kr-floor-gap', 'kr-award-near-reserve'].map(id => by[id].status), ['unknown', 'unknown', 'clear', 'clear', 'not-applicable']);
 assert.equal(by['kr-restricted-competition'].weight, -0.8, 'a negative signal is shown and counts against');
 assert.equal(run('getIndicators', prepared[0]).filter(r => r.id === 'kr-restricted-competition').length, 0, 'evidence against is not an indicator');
-assert.equal(by['kr-exact-floor'].status, 'unknown');
+assert.equal(by['kr-exact-floor'], undefined, 'B8 has no points (dropped 2026-11-17), so it is not shown');
 assert.equal(by['kr-award-near-reserve'].weight, null);
 assert.deepEqual(['kr-two-bids', 'kr-supplier-dependence', 'kr-floor-gap'].map(id => by[id].family), ['competition', 'concentration', 'price']);
 assert.ok(checks.filter(r => r.id.startsWith('kr-')).every(r => r.basis === 'measured'));

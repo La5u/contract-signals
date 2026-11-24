@@ -56,7 +56,11 @@ CHECK_ORDER = ['G2', 'G3', 'G4', 'G5', 'G6', 'N1', 'N2', 'N4', 'N5', 'U2', 'K1',
                'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'K7', 'B12',
                # 2026-11-02 (tools/korea-site-checks.py SITE_EXTRA): exactly two bids, one valid bid, and the checks the
                # court-conviction labels rate (B8 exact floor hit, UA-C11 price increase).
-               'BC2', 'BV1', 'B8', 'C11']
+               'BC2', 'BV1', 'B8', 'C11',
+               # 2026-11-20 (tools/korea-site-z1.py append): losing bid at 92-106 % of the estimated price.
+               'Z1',
+               # 2026-11-24 (tools/korea-site-neon.py append): bid skew, submission window, opening to signing.
+               'J1', 'Q1', 'D1']
 KINDS = ['corporation', 'individual', 'public-body', 'association', 'foreign', 'unknown']
 LINK = 'https://www.g2b.go.kr/link/FIUA027_01/single/?ctrtNo={}&ctrtChgOrd={}&prcmBsneSeCd={}&srchName=ctrtCrst&openUrl=Y'
 
@@ -66,6 +70,10 @@ PROVINCES = {'강원도': '강원특별자치도', '전라북도': '전북특별
 PROVINCE_NAMES = {'서울특별시', '부산광역시', '대구광역시', '인천광역시', '대전광역시', '울산광역시', '세종특별자치시', '경기도',
                   '강원특별자치도', '충청북도', '충청남도', '전북특별자치도', '전남광주통합특별시', '경상북도', '경상남도',
                   '제주특별자치도', *PROVINCES}
+
+
+NATIONWIDE = '전국'  # province bucket of central-government head offices and purchases for all institutions
+NATIONWIDE_CODES = {'1230000'}  # 조달청 head office (not in the registry): central purchases for every institution
 
 
 def individual_code(bizrno, name):
@@ -105,7 +113,8 @@ def pseudonymise_site(out, db_path):
 
 
 def places(path):
-    """code -> [province, city or district, subcategory] from the latest registry entry of each institution."""
+    """code -> [province, city or district, subcategory, ward] from the latest registry entry of each institution; ward
+    is the 구 of a city that has them (수원시 장안구), else None."""
     latest = {}
     if path.exists():
         with path.open(encoding='utf-8') as f:
@@ -115,10 +124,15 @@ def places(path):
                     latest[r['code']] = r
     out = {}
     for code, r in latest.items():
+        if r.get('jurisdiction') == '국가기관' and code == r.get('top_code'):
+            # A ministry or national agency head office: its seat (often Sejong) says little about whom it buys for.
+            out[code] = [NATIONWIDE, None, r.get('type1') or r.get('type2'), None]
+            continue
         words = (r.get('region') or '').split()
         province = words[0] if words and words[0] in PROVINCE_NAMES else None
         city = words[1] if province and len(words) > 1 and words[1][-1:] in ('시', '군', '구') else None
-        out[code] = [PROVINCES.get(province, province), city, r.get('type1') or r.get('type2')]
+        ward = words[2] if city and city.endswith('시') and len(words) > 2 and words[2].endswith('구') else None
+        out[code] = [PROVINCES.get(province, province), city, r.get('type1') or r.get('type2'), ward]
     return out
 
 
@@ -155,7 +169,69 @@ def with_places(buyers, institutions):
     for b in buyers:
         del b[6:]
         b.extend([None] * (6 - len(b)))
-        b.append(registry.get(b[0]) or name_place(b[1], stems))
+        b.append([NATIONWIDE, None, None] if b[0] in NATIONWIDE_CODES else registry.get(b[0]) or name_place(b[1], stems))
+
+
+def demand_places(site, db_path, institutions, start):
+    """Place each contract where the institution that requested it (수요기관) is, not where the contracting office is:
+    PPS (조달청) and other central buyers contract for schools, towns and agencies across the country. Rows whose
+    requesting institution lies elsewhere get demandPlace, an index into their file's places list ([province, city,
+    ward]; [null, null, null] when the requesting institution cannot be placed); buyers.json entries with such rows get
+    an eighth entry [[province, city, ward, contracts], ...] covering all their contracts, which the pickers count."""
+    registry = places(institutions)
+    stems = place_stems(registry)
+    buyers = json.loads((site / 'buyers.json').read_text(encoding='utf-8'))
+    spot = lambda p: [p[0], p[1], p[3] if len(p) > 3 else None] if p else [None, None, None]
+    home = {b[0]: spot(b[6]) for b in buyers}
+    db = sqlite3.connect(f'file:{db_path}?mode=ro', uri=True)
+    moved = {}
+    for no, bcode, dcode, dname in db.execute(
+            'select c.cntrct_no, c.last_buyer_code, v.demand_code, v.demand_name from contracts c '
+            'join versions v on v.cntrct_no = c.cntrct_no and v.ord = c.last_ord '
+            "where c.last_date_seen >= ? and coalesce(v.demand_code, '') not in ('', c.last_buyer_code)", (start,)):
+        # '각 수요기관' (every requesting institution): framework purchases for buyers across the country
+        place = ([NATIONWIDE, None, None] if (dname or '').replace(' ', '') == '각수요기관' else
+                 spot(registry.get(dcode) or name_place(dname or '', stems)))
+        if place != home.get(bcode):
+            moved[no] = place
+    db.close()
+    meta = json.loads((site / 'meta.json').read_text(encoding='utf-8'))
+    if 'demandPlace' not in meta['columns']:
+        meta['columns'].append('demandPlace')
+    meta['notes'] = [n for n in meta['notes'] if not n.startswith('demandPlace:')]
+    meta['notes'].append("demandPlace: index into the file's places list ([province, city, ward]) when the requesting "
+                         "institution (수요기관) lies outside the buyer's place; [null, null, null] when it cannot be "
+                         'placed. buyers.json: an eighth entry [[province, city, ward, contracts], ...] for buyers with '
+                         'such contracts. Province 전국: central-government head offices and purchases for all institutions.')
+    (site / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
+    col, no_col = meta['columns'].index('demandPlace'), meta['columns'].index('contractNo')
+    spread = {}
+    for path in [*sorted((site / 's').glob('*.json')), site / 'top.json']:
+        if not path.exists():
+            continue
+        shard = json.loads(path.read_text(encoding='utf-8'))
+        shard['places'] = []
+        for code, rows in shard['buyers'].items():
+            for r in rows:
+                del r[col:]
+                place = moved.get(r[no_col])
+                if place:
+                    r.extend([None] * (col - len(r)))
+                    r.append(index(shard['places'], place))
+                if path.name != 'top.json':
+                    key = tuple(place or home.get(code) or [None, None, None])
+                    count = spread.setdefault(code, {})
+                    count[key] = count.get(key, 0) + 1
+        if not shard['places']:
+            del shard['places']
+        path.write_text(json.dumps(shard, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    for b in buyers:
+        del b[7:]
+        count = spread.get(b[0], {})
+        if any(k != tuple(home[b[0]]) for k in count):
+            b.append([[*k, n] for k, n in sorted(count.items(), key=lambda kv: -kv[1])])
+    (site / 'buyers.json').write_text(json.dumps(buyers, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(f'{len(moved):,} contracts placed at their requesting institution; {sum(len(b) > 7 for b in buyers):,} buyers spread')
 
 
 def add_places(path, institutions):
@@ -221,7 +297,8 @@ def main(argv=None):
     if args.pseudonymise_only:
         return pseudonymise_site(Path(args.out), args.db)
     if args.places_only:
-        return add_places(Path(args.out) / 'buyers.json', args.institutions)
+        add_places(Path(args.out) / 'buyers.json', args.institutions)
+        return demand_places(Path(args.out), args.db, args.institutions, args.start)
     db = sqlite3.connect(f'file:{args.db}?mode=ro', uri=True)
     # The checks go into a temporary database joined to the query, so 2.7 million of them are not held in memory.
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
@@ -367,7 +444,7 @@ def main(argv=None):
                   'pricing, termType: indexes into pricings (총액/단가) and termTypes (단기/장기/계속비). totalAmount: total contract amount of a multi-year contract, when it differs.',
                   'supplierRegion: the supplier\'s registered region (not for individuals). noticeName: tender notice title when it differs from the contract name.',
                   'changes: [date, amount] at each contract version, for contracts with more than one version in the data.',
-                  'Individual businesses keep their published trade name; their business registration number is left out.',
+                  'Suppliers identified as individuals are pseudonymised with a keyed hash; their business registration number is left out.',
                   'Officials, representatives, phone numbers, e-mails and street addresses are not included.'],
     }
     (out / 'meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -375,7 +452,9 @@ def main(argv=None):
         '# Read by the explorer only; kept out of search engines (docs/personal-data.md).\n'
         f'/*\n  Access-Control-Allow-Origin: {args.origin}\n  Vary: Origin\n  X-Robots-Tag: noindex\n'
         '  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n', encoding='utf-8')
-    (out / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf-8')
+    # Per-tender files (/t/, tools/build-korea-tender-files.py): open to user-triggered AI readers, still not indexed.
+    (out / 'robots.txt').write_text('User-agent: ChatGPT-User\nUser-agent: Claude-User\nUser-agent: Perplexity-User\n'
+                                    'Allow: /t/\nDisallow: /\n\nUser-agent: *\nDisallow: /\n', encoding='utf-8')
     (out / 'index.html').write_text(
         '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Contract Signals · Korean data files</title>'
         f'<p>Data files for <a href="{args.origin}/#dataset=korea">Contract Signals</a>: South Korean public contracts '
@@ -391,6 +470,7 @@ def main(argv=None):
         raise SystemExit(f'over the Cloudflare Pages free limits (20,000 files, 25 MiB per file); {final} left as it was, '
                          f'build in {out}')
     subprocess.run(['node', str(Path(__file__).with_name('build-korea-top.cjs')), str(out)], check=True)
+    demand_places(out, args.db, args.institutions, args.start)
     if Path(args.out) == BASE / 'site':  # never from a test's or trial's output folder
         write_private(people)
     if final.exists():
