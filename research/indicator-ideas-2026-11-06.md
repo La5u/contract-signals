@@ -1,7 +1,7 @@
 # New indicator ideas, 2026-11-06
 
 Brainstorm only: nothing here is fixed in a plan or rated. Sources: a Terra (high) brainstorm over
-`docs/indicators.md`, `IDEAS.md`, `research/korea-new-apis-fields.md` and the cross-country matrix, checked against the
+`docs/indicators.md`, `research/korea-new-apis-fields.md` and the cross-country matrix, checked against the
 existing plans (`korea-labels-plan.md`), plus ideas from the spec-text download. Before any rate, each idea that is
 taken up gets a fixed definition in the country plan, as usual (one CV-chosen range per continuous measure, size only
 as a control, tested in every labelled country with the fields).
