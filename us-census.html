@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>U.S. Census Bureau — 8(a) contracting, FY2021–2025 · Bidwatch</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/us-census.css">
+  <script src="/theme.js"></script>
+  <script defer src="/us-census.js"></script>
+</head>
+<body>
+<main>
+  <nav><a href="/">Bidwatch</a> / U.S. case study · <a href="#request">Records request</a> ·
+    <a href="docs/us-census.md">Method and sources</a></nav>
+  <h1>U.S. Census Bureau — 8(a) contracting, FY2021–2025</h1>
+  <p>How did Census define and price the work behind these awards? In this selection,
+    <strong>33 of 42</strong> original award values fall between $4 million and $4.5 million inclusive.
+    The values cluster near the <a href="https://www.govinfo.gov/content/pkg/CFR-2024-title48-vol1/pdf/CFR-2024-title48-vol1-sec19-805-1.pdf">8(a) competition threshold</a>
+    for nonmanufacturing work at the time. Public award data do not establish whether the requirements were distinct.</p>
+  <p>We included every contract listed in the November 2026 records request. The two offices,
+    1333LC and 13ADEP, reported these awards as sole-source contracts under the federal 8(a) small business program.
+    This selected group cannot tell us how common the pattern was across Census. No scores are assigned.</p>
+
+  <h2>Original awards</h2>
+  <p>Each procurement instrument identifier (PIID) opens USAspending. Values include options at signing.
+    Later changes can affect the totals shown there. Companies are listed only as award recipients.</p>
+  <div class="lookup">
+    <label>Search awards <input type="search" placeholder="PIID, date, office, recipient or value" disabled></label>
+    <output aria-live="polite">Loading awards…</output>
+    <a href="data/us-census/awards.json">Award data</a> · <a href="data/us-census/coverage.json">Coverage</a>
+  </div>
+  <noscript>Enable JavaScript to search, or open the award data above.</noscript>
+  <div class="awards" tabindex="0" role="region" aria-label="Scrollable award table">
+    <table aria-label="Original Census awards">
+      <thead><tr>
+        <th><button class="sort-header" data-key="piid">PIID</button></th>
+        <th><button class="sort-header" data-key="date">Signed</button></th>
+        <th><button class="sort-header" data-key="office">Office</button></th>
+        <th><button class="sort-header" data-key="vendor">Recipient</button></th>
+        <th class="numeric"><button class="sort-header" data-key="value">Value (USD)</button></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h2 id="request">Freedom of Information Act request</h2>
+  <ol>
+    <li><strong>November 29, 2026</strong> — Requested records on the scope, cost estimates, acquisition planning,
+      Small Business Administration acceptance and price negotiations for these awards.</li>
+    <li><strong>November 30</strong> — Census acknowledged the request.</li>
+    <li><strong>December 10</strong> — Census denied the fee waiver. The records request remains open.</li>
+    <li><strong>December 12</strong> — Fee estimate pending. No records released. The fee waiver appeal is in draft and has not been filed.</li>
+  </ol>
+  <h2>What could the records clarify?</h2>
+  <ul>
+    <li>Which deliverables, schedules and teams did each statement of work cover?</li>
+    <li>How did the agency estimate costs, account for options and evaluate competition before award?</li>
+    <li>What responsibilities, if any, moved between the two contracting offices?</li>
+  </ul>
+</main>
+</body>
+</html>
