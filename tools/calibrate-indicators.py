@@ -17,11 +17,11 @@ KINDS = ['single-offer', 'direct-award', 'repeated-single-offer', 'repeated-dire
          'short-bidding-period', 'late-notice-change', 'long-duration', 'amount-increase',
          'term-extension', 'late-publication', 'cap', 'execution', 'legalGround', 'unitPrice', 'exclusivity', 'contract-amendments',
          'buyer-share', 'award-near-reserve', 'restricted-competition', 'supplier-dependence', 'few-bidders', 'bid-pattern', 'floor-gap',
-         'one-valid-bid', 'floor-hit']
+         'one-valid-bid', 'floor-hit', 'long-bidding-period', 'slow-signing']
 FAMILIES = (['competition'] * 9 + ['execution'] * 3 + ['transparency'] + ['execution'] * 2 + ['competition', 'execution', 'competition']
-            + ['execution'] + ['competition'] * 9)
+            + ['execution'] + ['competition'] * 10 + ['execution'])
 # Representative site constants / graduated maxima; proxy, not actual data scores.
-POINTS = np.array([12, 18, 40, 60, 40, 40, 12, 40, 5, 40, 40, 40, 16, 20, 10, 5, 3, 1, 8, 30, 12.7, 3.7, 9.2, 14.8, 12.1, 18, 0, 0])  # one-valid-bid, floor-hit: on the site, no points (2026-11-02)
+POINTS = np.array([12, 18, 40, 60, 40, 40, 12, 40, 5, 40, 40, 40, 16, 20, 10, 5, 3, 1, 8, 30, 12.7, 3.7, 9.2, 14.8, 12.1, 18, 0, 0, 6.4, 7.4])  # one-valid-bid, floor-hit: on the site, no points (2026-11-02)
 CAPS = np.array([60., 40., 16.])
 FAMILY_NAMES = ['competition', 'execution', 'transparency']
 N = len(KINDS)
@@ -90,7 +90,8 @@ def generate(scenario, seed):
         latent = rng.binomial(1, expit(-3 + family_score(x, POINTS) / 25 + buyer_effect))
     if scenario == 'nonlinear-pair-interaction':
         x = (rng.random((n, N)) < np.clip(p0 * 2, 0, .8)).astype(float)
-        interaction = (x[:, :9] * x[:, 9:]).sum(axis=1)
+        half = N // 2
+        interaction = (x[:, :half] * x[:, half:2 * half]).sum(axis=1)
         latent = rng.binomial(1, expit(-2.5 + 2.5 * interaction + buyer_effect))
     known = rng.random((n, N)) > .08
     if scenario == 'missingness':

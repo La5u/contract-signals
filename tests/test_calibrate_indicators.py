@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-# Offline calibration is optional; do not add scientific packages to the site's CI/runtime.
+# CI installs the scientific packages. Local runs can omit them.
 if any(importlib.util.find_spec(name) is None for name in ('numpy', 'scipy', 'sklearn')):
     raise unittest.SkipTest('Offline calibration needs optional numpy, scipy and sklearn')
 import numpy as np
@@ -83,8 +83,16 @@ class CalibrationTests(unittest.TestCase):
         script = (Path(__file__).parents[1] / 'scoring.js').read_text()
         block = script.split('const INDICATOR_KINDS = {', 1)[1].split('};', 1)[0]
         self.assertEqual(set(c.KINDS), set(re.findall(r"'([^']+)':", block)))
-        self.assertEqual(len(c.KINDS), 28)
+        self.assertEqual(len(c.KINDS), 30)
+        self.assertEqual(len(c.FAMILIES), c.N)
+        self.assertEqual(len(c.POINTS), c.N)
         np.testing.assert_array_equal(c.family_score(np.zeros((2, c.N)), c.POINTS), [0, 0])
+
+    def test_pair_interaction(self):
+        observed, known, latent, discovery, _ = c.generate('nonlinear-pair-interaction', 0)
+        self.assertEqual(observed.shape, (len(latent), c.N))
+        self.assertEqual(known.shape, observed.shape)
+        self.assertEqual(len(latent), len(discovery))
 
 
 if __name__ == '__main__':
