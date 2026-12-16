@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light dark">
-  <title>Contract Signals: explore public procurement records</title>
+  <title>Bidwatch: explore public procurement records</title>
   <meta name="description" content="Explore published public procurement records from several countries and see risk signals, all in your browser. A signal is a reason to look, not proof.">
   <link rel="canonical" href="https://contracts.lasu.dev/">
-  <meta property="og:title" content="Contract Signals: explore public procurement records">
+  <meta property="og:title" content="Bidwatch: explore public procurement records">
   <meta property="og:description" content="Explore published public procurement records from several countries and see risk signals, all in your browser. A signal is a reason to look, not proof.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://contracts.lasu.dev/">
-  <meta property="og:site_name" content="Contract Signals">
+  <meta property="og:site_name" content="Bidwatch">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="agency.css">
   <script src="theme.js"></script>
   <script src="datasets.js"></script>
   <script src="prefetch.js"></script>
@@ -31,14 +32,14 @@
   <script src="records.js" data-engine defer></script>
   <script src="views.js" data-engine defer></script>
   <script src="script.js" defer></script>
+  <script src="agency.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#results">Skip to results</a>
 <header class="topbar">
   <div class="brand">
     <div>
-      <h1>Contract Signals</h1>
-      <p class="tagline">Explore published procurement records.</p>
+      <h1>Bidwatch</h1>
     </div>
   </div>
   <div class="topbar-sources">
@@ -73,6 +74,9 @@
   </div>
 </header>
 <main>
+  <div class="picker-row" aria-label="Dataset overview">
+    <label id="korea-search-wrap" class="korea-search-label" hidden><span class="visually-hidden">Contracting institution</span><input id="korea-search" type="search" placeholder="Pick an institution (e.g. 강남구, 1230000)" title="Choose an institution to load all of its contracts; leave empty for the most flagged nationwide" autocomplete="off"></label>
+    <details id="regions"><summary></summary>
   <section class="primary-controls" aria-label="Explore contracts">
     <div id="korea-picker" class="korea-picker" hidden>
       <div class="korea-maps">
@@ -85,8 +89,7 @@
       <nav id="korea-ward" class="korea-facet child" aria-label="Ward" hidden></nav>
     </div>
   </section>
-  <div class="picker-row" aria-label="Dataset overview">
-    <label id="korea-search-wrap" class="korea-search-label" hidden><span class="visually-hidden">Contracting institution</span><input id="korea-search" type="search" placeholder="Pick an institution (e.g. 강남구, 1230000)" title="Choose an institution to load all of its contracts; leave empty for the most flagged nationwide" autocomplete="off"></label>
+    </details>
     <details class="dataset-details">
       <summary>Dataset</summary>
       <div class="details-body">
@@ -162,6 +165,7 @@
           <button id="sort-direction" type="button" class="ghost small" aria-label="Sort descending">↓</button>
           <select id="sort" hidden aria-label="Sort state"><option value="score">Index · descending</option><option value="score-asc">Index · ascending</option><option value="priority">Priority · extra stake first</option><option value="official">Official findings first · outside the index</option><option value="amount">Amount · descending</option><option value="amount-asc">Amount · ascending</option><option value="recent-signal">Signals · newest first</option><option value="date">Date · newest first</option><option value="date-asc">Date · oldest first</option><option value="publication">Notice publication · newest first</option><option value="publication-asc">Notice publication · oldest first</option><option value="sector">CPV sector · A–Z</option><option value="sector-desc">CPV sector · Z–A</option><option value="buyer">Buyer · A–Z</option><option value="buyer-desc">Buyer · Z–A</option><option value="supplier">Supplier · A–Z</option><option value="supplier-desc">Supplier · Z–A</option><option value="offers">Offers · ascending</option><option value="offers-desc">Offers · descending</option><option value="increase">Amount increase (%) · descending</option><option value="indicators">Indicators · most signals first</option><option value="indicators-asc">Indicators · fewest signals first</option></select>
           <label class="inline-label">Group<select id="group-by"><option value="">No grouping</option><option value="project">Documented project</option><option value="sector">CPV sector</option><option value="buyer">Buyer</option><option value="supplier">Supplier (SIREN)</option></select></label>
+          <button type="button" id="columns" aria-pressed="false"></button>
         </div>
         <p id="status" role="status" aria-live="polite">Loading data…</p>
         <p class="export-actions" role="group" aria-label="Export all filtered records">
@@ -190,7 +194,7 @@
     </section>
   </div>
 
-  <footer><p><a href="us-census.html">U.S. Census Bureau 8(a) case study</a></p><p>Explore published public procurement records from several countries and see risk signals, all in your browser.</p><p>A signal is a reason to look, not proof.</p><p>No account or analytics. Imported files stay in your browser.</p><p><a href="privacy.html">Privacy and legal notice</a></p></footer>
+  <footer><a href="privacy.html">Privacy and legal notice</a></footer>
   <noscript><p>Enable JavaScript to load and explore the data.</p></noscript>
 </main>
 
@@ -224,19 +228,6 @@
   </section>
 </dialog>
 
-<dialog id="notes-dialog" class="help-dialog" aria-labelledby="notes-title">
-  <div class="dialog-head">
-    <h2 id="notes-title">Review notes</h2>
-    <button id="notes-close" type="button" class="ghost small icon-only" aria-label="Close">✕</button>
-  </div>
-  <section class="dialog-content">
-    <p>Notes stay in this browser. Shared links do not include them. Exported notes are plain text.</p>
-    <p><a href="docs/personal-data.md">Personal data in these records</a></p>
-    <p class="button-row"><button id="export-review" type="button" class="link-button">Export notes</button> <label class="link-like">Import notes<input id="import-review" type="file" accept=".json,application/json" class="visually-hidden"></label></p>
-    <p id="review-status" class="field-help" role="status" aria-live="polite"></p>
-  </section>
-</dialog>
-
 <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
   <div class="dialog-head">
     <h2 id="help-title">Help</h2>
@@ -251,10 +242,10 @@
       <span class="score-chip level-none">×1.0 · no threshold crossed in evaluated checks</span><span class="score-chip level-context">×1.0 · signals without measured weight</span><span class="score-chip level-offset">×1.0 · signals offset by evidence against</span><span class="score-chip level-below">below ×1.0 · less frequent among proven cases, not low risk</span><span class="score-chip level-unknown">Partly checked · nothing found, but some checks could not run</span><span class="score-chip level-low">below ×1.5</span><span class="score-chip level-moderate">×1.5–3</span><span class="score-chip level-high">×3–6</span><span class="score-chip level-extreme">×6 and more</span><span class="score-chip level-unknown">Not assessed ≠ zero</span><span class="badge official">Official finding · outside the index</span>
     </div>
     <p>CSV/JSON exports include all filtered results. Copy page includes only the current page.</p>
-    <p>Review marks and notes are saved in this browser, not in shared links. Export notes to keep or share them.</p>
     <p>Keyboard: / search · j/k next/previous record · Esc close.</p>
   </section>
   <p><a href="docs/score-v3.md">Full methodology</a> · <a href="docs/indicators.md">Indicator catalogue</a></p>
+  <p><a href="us-census.html">U.S. Census Bureau 8(a) case study</a></p>
 </dialog>
 </body>
 </html>

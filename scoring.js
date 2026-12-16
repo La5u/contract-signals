@@ -291,7 +291,7 @@ function formatMultiplier(points) {
   const m = indexMultiplier(points);
   if (m == null) return 'Not assessed';
   // Below 1 (net evidence against): two decimals where one would round back up to ×1.0.
-  return `×${m < 1 && m.toFixed(1) === '1.0' ? m.toFixed(2) : m < 10 ? m.toFixed(1) : Math.round(m)}`;
+  return `×${m < 1 && m.toFixed(1) === '1.0' ? m.toFixed(2) : m.toFixed(1)}`;
 }
 function graduated(value, start, end, low, high) {
   return Math.round((low + (high - low) * Math.min(1, Math.max(0, (value - start) / (end - start)))) * 10) / 10;

@@ -2,7 +2,7 @@
 # python tools/i18n-strings.py. A string missing here stays in English. First pass translated by Terra
 # (2026-11-04) with a KONEPS glossary (발주기관, 계약상대자, 투찰, 낙찰하한율, 수의계약, ...), checked by Claude.
 
-KO_TITLE = "Contract Signals: 공공조달 데이터 탐색"
+KO_TITLE = "Bidwatch: 공공조달 데이터 탐색"
 
 KO_EXACT = {
     "Help": "도움말",

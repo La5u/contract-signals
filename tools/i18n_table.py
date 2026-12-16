@@ -1,7 +1,7 @@
 # Interface strings: (English, Spanish, French). Edit here, then run python tools/i18n-strings.py.
 # English keys must match the rendered text exactly (whitespace is normalised).
 
-TITLES = {"es": "Contract Signals: explorar la contratación pública", "fr": "Contract Signals : explorer la commande publique"}
+TITLES = {"es": "Bidwatch: explorar la contratación pública", "fr": "Bidwatch : explorer la commande publique"}
 
 EXACT = [
     # ---- Concise help and provenance ----

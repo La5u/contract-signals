@@ -34,6 +34,8 @@ assert.deepEqual([...measured].sort(), ['colombia-secop2:secop2-buyer-share', 'c
 // Borrowed points are the lowest any labelled country measured: single offer and direct award are 0 (Romania).
 assert.equal(vm.runInContext('BORROWED_KIND_POINTS', ctx)['single-offer'].points, 0);
 assert.equal(vm.runInContext('BORROWED_KIND_POINTS', ctx)['term-extension'].points, 1.2);
+assert.equal(vm.runInContext('formatMultiplier(40)', ctx), '×16.0');
+assert.equal(vm.runInContext('formatMultiplier(45.7)', ctx), '×23.8');
 assert.equal(vm.runInContext('formatMultiplier(10)', ctx), '×2.0');
 assert.equal(vm.runInContext('formatMultiplier(0)', ctx), '×1.0');
 assert.equal(vm.runInContext('formatMultiplier(null)', ctx), 'Not assessed');

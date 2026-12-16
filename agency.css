@@ -1,0 +1,157 @@
+@media screen {
+  :root:root:root { --brand:var(--ink); --brand-ink:var(--bg); --link:var(--ink-2); --accent:var(--ink); --row-alt:var(--surface); }
+  .topbar,main {max-width:1380px}
+  .brand h1 {font-size:23px;letter-spacing:-.6px}
+  footer {margin-top:10px;padding-top:10px;border:0}
+  footer a {color:var(--ink-3)}
+  input::placeholder {color:var(--ink-3);opacity:1}
+  @supports (color:light-dark(black,white)) {
+    :root:root:root {
+      --bg:light-dark(#fff,#26282b);
+      --surface:var(--bg);
+      --surface-2:light-dark(#f4f5f6,#303337);
+      --surface-3:light-dark(#e9ebed,#393d41);
+      --ink:light-dark(#1b1f23,#c9cbce);
+      --ink-2:light-dark(#3d444b,#b9bdc1);
+      --ink-3:light-dark(#5f6870,#a8adb3);
+      --line:light-dark(#dfe2e5,#393c40);
+      --line-strong:light-dark(#b4bac0,#55595f);
+      --row-hover:light-dark(#f6f7f8,#303337);
+      --row-open:light-dark(#eef0f3,#373a3f);
+      --accent-soft:var(--row-open);
+      --none-fg:var(--ink-3); --unk-fg:var(--ink-3);
+      --low-fg:var(--ink-2); --review-fg:var(--ink-2);
+      --mod-fg:var(--ink); --high-fg:var(--ink); --ext-fg:var(--ink); --official-fg:var(--ink);
+    }
+  }
+  .brand-former,#source-label {display:none}
+  .picker-row {gap:12px 24px;margin:0 0 16px}
+  #regions:has(#korea-picker[hidden]) {display:none}
+  .picker-row > details > summary,.filter-panel > summary .filter-toggle-label {text-decoration:none}
+  .picker-row summary:hover {text-decoration:underline}
+  .toolbar {gap:10px 14px;padding-block:14px;border-top:1px solid var(--line)}
+  .toolbar .search {flex:1 1 270px;max-width:500px}
+  .toolbar .search input {width:100%}
+  .toolbar select,.toolbar input[type=search],#korea-search,#columns {min-height:35px;font-size:13px}
+  #columns {color:var(--ink);background:var(--surface);border:1px solid var(--line-strong)}
+  #columns:hover {background:var(--surface-2)}
+  .results-bar {margin-bottom:13px}
+  .table-wrap {border:0;border-top:1px solid var(--line-strong);height:clamp(380px,calc(100vh - 330px),900px)}
+  .main-table {font-size:13px}
+  .main-table th {font-size:12px;padding-block:12px}
+  .main-table td {padding-block:14px}
+  td.col-index .score-chip {font-size:13px}
+  .main-table .sort-header:not([data-direction="ascending"],[data-direction="descending"])::after,.main-table th.numeric .sort-header:not([data-direction="ascending"],[data-direction="descending"])::before {content:none}
+  .korea-maps {filter:grayscale(1)}
+}
+@media screen and (min-width:761px) {
+  body:not(.expanded-columns) .main-table :is(.col-sector,.col-procedure,.col-offers,.col-extra) {display:none}
+  body:not(.expanded-columns) .main-table {min-width:0}
+  body:not(.expanded-columns) .main-table .col-subject .row-toggle {max-width:none}
+  .main-table .row-toggle {font-size:14px}
+}
+@media screen and (max-width:760px) {
+  .topbar,.picker-row,.toolbar {gap:8px 12px}
+  .toolbar {padding-block:8px}
+  .toolbar .search {flex-basis:100%}
+  .picker-row {margin-bottom:9px}
+  .table-wrap {height:60vh}
+  .expanded-columns .main-table {min-width:1150px;table-layout:auto}
+  .expanded-columns #results .main-table tr > :is(th,td) {display:table-cell}
+  .expanded-columns #results .main-table:is(.no-procedure) .col-procedure,
+  .expanded-columns #results .main-table.no-extra .col-extra,
+  .expanded-columns #results .main-table.no-sector .col-sector,
+  .expanded-columns #results .main-table.no-offers .col-offers {display:none}
+  .expanded-columns .main-table :is(.mobile-buyer,.mobile-signals) {display:none}
+}
+@media screen {
+  body:not(.expanded-columns) .signal-list[data-more] .badge:nth-child(n+3) {display:none}
+  body:not(.expanded-columns) .signal-list[data-more]::after {content:attr(data-more);color:var(--ink-2);font-size:12px}
+  body:not(.expanded-columns) .contract-row td.col-signals .badge {background:none;border:none;padding:0 3px 0 0;font-size:12px}
+  body:not(.expanded-columns) .signal-list .badge:nth-child(2)::before {content:"· ";color:var(--ink-3)}
+  body:not(.expanded-columns) .mobile-signals {overflow:hidden;max-height:3em}
+  .topbar-sources select {filter:grayscale(1)}
+}
+
+/* Use size and spacing for hierarchy, including dynamically rendered records. */
+body, body *, body *::before, body *::after, body ::placeholder, body ::file-selector-button {
+  font-weight: 400 !important;
+}
+.brand h1 {font-weight:700 !important}
+
+#detail-body .severity-line {border:0;padding:0;margin:0}
+.review-fold > summary {font-size:14px;padding:4px 0}
+.severity-line summary {display:flex;align-items:baseline;gap:7px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+/* Draw disclosure arrows without depending on installed symbol fonts. */
+.picker-row > details > summary::before,.severity-line summary::before {
+  content:"";display:inline-block;width:5px;height:5px;flex:none;
+  border:solid var(--ink-3);border-width:1.5px 1.5px 0 0;
+  transform:translateY(-2px) rotate(45deg);margin-right:7px;
+}
+.picker-row > details[open] > summary::before,.severity-line details[open] summary::before {
+  content:"";transform:translateY(-3px) rotate(135deg);
+}
+.filter-panel > summary::before {transform:rotate(45deg);margin-right:1px}
+.picker-row > .filter-panel[open] > summary::before {transform:rotate(135deg)}
+.severity-line summary span:last-child {margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.severity-line .review-fold > p {margin:6px 0 6px 16px;color:var(--ink-2)}
+#detail-body .detail-section {padding:6px 0}
+@media print {
+  .review-box {display:none}
+}
+
+@media screen {
+  .review-box {display:flex;align-items:center;margin-top:12px}
+  .detail-panel {width:min(820px,100%)}
+  .detail-head h2 {font-size:16px;margin:2px 0 10px}
+  .detail-facts {display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;font-size:12.5px}
+  .detail-facts > div {max-width:100%;overflow-wrap:anywhere}
+  .detail-facts dt,.detail-facts dd {display:inline;margin:0}
+  .detail-facts dt {margin-right:5px;color:var(--ink-3);font-size:12px}
+  .detail-facts dd {font-variant-numeric:tabular-nums}
+  .detail-facts .profile-link {color:var(--ink-2)}
+}
+
+@media screen {
+  .topbar {padding-block:14px;gap:32px;border-color:var(--line)}
+  .topbar-sources {gap:10px}
+  .topbar-sources .country-selector select,.topbar-sources .dataset-selector select {
+    min-height:34px;border-radius:6px;border-color:transparent;background-color:var(--surface-2);padding-inline:10px;
+  }
+  .topbar-sources select:is(:hover,:focus-visible) {border-color:var(--line-strong)}
+  .topbar-actions {position:relative;display:flex;align-items:center;gap:4px}
+  .topbar-actions .lang-selector:has(#theme) {display:none}
+  .topbar-actions .lang-selector:has(#lang) {font-size:0;gap:0}
+  .topbar-actions #lang {font-size:13px;min-height:36px;border:1px solid transparent;
+    background:transparent;padding:4px 6px;border-radius:6px;cursor:pointer}
+  .topbar-actions #lang:hover {background:var(--surface-2)}
+  .topbar-actions #lang:focus-visible {outline:2px solid var(--accent)}
+  .topbar-actions #lang option {background:var(--surface);color:var(--ink)}
+  .topbar-actions > button {
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-width:36px;height:36px;padding:0 8px;border:0;border-radius:6px;color:var(--ink-2);font-size:13px;
+  }
+  .topbar-actions svg {width:19px;height:19px}
+  .topbar-actions button:hover {background:var(--surface-2);color:var(--ink)}
+  #extra-actions {
+    position:absolute;z-index:35;top:calc(100% + 6px);right:0;min-width:215px;
+    padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--surface);
+    box-shadow:0 6px 24px rgb(0 0 0 / .12);
+  }
+  #extra-actions button {
+    display:block;text-align:left;width:100%;padding:9px 12px;color:var(--ink);
+    font-size:13px;border:0;border-radius:5px;text-decoration:none;white-space:nowrap;
+  }
+  #system-theme[aria-pressed=true]::after {content:"✓";float:right;margin-left:12px}
+}
+
+@media screen and (min-width:761px) {
+  .brand {flex-basis:auto}
+  .main-table > thead > tr > th.col-signals {width:20em}
+  .contract-row td.col-signals {min-width:14em;max-width:22em}
+  .contract-row td.col-signals .badge {white-space:normal}
+  .contract-row .row-toggle {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .signal-list {display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
+  .signal-list .badge {font-size:12px}
+  .expanded-columns .signal-list .badge + .badge::before {content:"· ";color:var(--ink-3)}
+}

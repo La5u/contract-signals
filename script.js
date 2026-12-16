@@ -1,4 +1,4 @@
-// The explorer page (index.html): loading, filters, table, record panel, review notes and exports.
+// The explorer page (index.html): loading, filters, table, record panel, review marks and exports.
 // Scoring and records come from the engine files loaded before it (tools/engine.cjs).
 'use strict';
 
@@ -82,6 +82,18 @@ function startExplorer() {
   let linkEvidenceStarted = false;
   // South Korea: load the ranked subset, or a chosen buyer's shards.
   let koreaBuyer = '', koreaMeta = null, koreaBuyers = null, koreaTop = null;
+  const [mapLabel, full, compact, allSignals, unassessed, excluded] = ({
+    ko: ['지역 지도','모든 열','간단히 보기','모두 신호 있음','미평가 항목','미반영'],
+    es: ['Mapa regional','Todas las columnas','Vista compacta','todos con señales','Controles sin evaluar','No sumado'],
+    fr: ['Carte des régions','Toutes les colonnes','Vue compacte','tous avec signal','Contrôles non évalués','Non ajouté']
+  })[document.documentElement.lang] || ['Region map','All columns','Compact view','all with signals','Unassessed checks','Not added'];
+  const columns = document.querySelector('#columns');
+  columns.textContent = full;
+  columns.addEventListener('click', () => {
+    const expanded = document.body.classList.toggle('expanded-columns');
+    columns.setAttribute('aria-pressed', expanded);
+    columns.textContent = expanded ? compact : full;
+  });
   const koreaPicker = document.querySelector('#korea-picker');
   // The institution box (under the province rows) and the type filter (in the advanced filters) show with the picker.
   function setKoreaPicker(on) {
@@ -412,6 +424,8 @@ function startExplorer() {
     });
   }
   function renderKoreaFacets(buyers) {
+    document.querySelector('#regions summary').textContent =
+      [mapLabel, koreaFacet.region, koreaFacet.city, koreaFacet.ward].filter(Boolean).join(' · ');
     koreaFacetBuyers = buyers;
     for (const [key, [selector, label]] of Object.entries(KOREA_ROWS)) {
       const row = document.querySelector(selector);
@@ -559,7 +573,7 @@ function startExplorer() {
     return response.json();
   }).then(data => {
     supplierProceedings = validateSupplierProceedings(data);
-    if (loaded && !usingLocalFile) {
+    if (loaded && !usingLocalFile && contracts.length) {
       render();
       const record = openId && contracts.find(c => c.id === openId);
       if (record) renderDetail(record);
@@ -1051,8 +1065,9 @@ function startExplorer() {
       const sectorCell = element('td', sector.code === 'unknown' ? '' : sector.label, 'col-sector');
       row.append(objectCell, sectorCell, procedureCell(c), amountCell(c), element('td', c.offers ?? '', 'numeric col-offers'), extraCell(c));
       const badges = element('td', null, 'col-signals');
-      // Comma-separated as text, so a line breaks after a comma, never before one.
-      const addBadge = badge => { if (badges.querySelector('.badge')) badges.append(', '); badges.append(badge); };
+      const list = element('div', null, 'signal-list');
+      badges.append(list);
+      const addBadge = badge => list.append(badge);
       // Every signal is shown, heaviest first. Within a family only the
       // heaviest counts; the others are marked as not added to the index.
       const counted = new Set();
@@ -1080,6 +1095,7 @@ function startExplorer() {
         badge.title = label.long;
         addBadge(badge);
       }
+      if (list.children.length > 2) list.dataset.more = '+' + (list.children.length - 2);
       if (ordered.length) objectCell.append(element('small', `Signals: ${ordered.map(i => i.kindLabel).join(' · ')}`, 'mobile-signals'));
       if (against.length) objectCell.append(element('small', `Against: ${against.map(r => `${r.label} (${r.weight} pts)`).join(' · ')}`, 'mobile-signals'));
       for (const label of contextLabels(c)) objectCell.append(element('small', `Context: ${label.short}`, 'mobile-signals context'));
@@ -1114,17 +1130,23 @@ function startExplorer() {
     document.querySelector('#clear-filters').disabled = !active;
     const signals = visible.filter(c => getIndicators(c).length).length;
     const unknown = visible.filter(c => getVigilanceScore(c) == null).length;
-    status.textContent = `${visible.length} / ${contracts.length} results · ${signals} with a heuristic signal · ${unknown} not assessed`;
+    const translate = window.i18nTranslate || (text => text);
+    const counts = translate(`${visible.length} / ${contracts.length} results · ${signals} with a heuristic signal · ${unknown} not assessed`).split(' · ');
+    if (visible.length === contracts.length) counts[0] = counts[0].replace(`${visible.length} / ${contracts.length}`, String(visible.length));
+    if (signals && signals === visible.length) counts[1] = allSignals;
+    status.dataset.total = contracts.length;
+    status.textContent = counts.slice(0, !visible.length ? 1 : unknown ? 3 : 2).join(' · ');
     pagination.hidden = false;
     copyPage.disabled = !pageRows.length;
     exportCsv.disabled = exportJson.disabled = !visible.length;
     previous.disabled = page === 0;
     next.disabled = page >= pageCount - 1;
-    document.querySelector('#page-status').textContent = `Page ${page + 1} / ${pageCount} · ${pageSize} rows per page`;
+    document.querySelector('#page-status').textContent = translate(`Page ${page + 1} / ${pageCount} · ${pageSize} rows per page`).split(' · ')[0];
     renderReviewSummary();
     markOpenRow();
     updateDetailPosition();
     if (previewing) {
+      delete status.dataset.total;
       status.textContent = `Top ${pageRows.length} of ${previewTotal} records by index. Loading the full dataset to filter, sort and open records…`;
       pagination.hidden = true;
       copyPage.disabled = exportCsv.disabled = exportJson.disabled = true;
@@ -1135,9 +1157,10 @@ function startExplorer() {
 
   // Side panel with everything known about one record, organised for review.
   function detailSection(id, title) {
-    const section = element('section', null, 'detail-section');
+    const folded = id === 'record' || id === 'verify';
+    const section = element(folded ? 'details' : 'section', null, folded ? 'detail-section review-fold' : 'detail-section');
     section.id = `detail-${id}`;
-    section.append(element('h3', title, 'section-title'));
+    section.append(element(folded ? 'summary' : 'h3', title, 'section-title'));
     return section;
   }
   // Prozorro document links: published in each tender record, stored per tender (tools/build-prozorro-documents.py),
@@ -1185,6 +1208,17 @@ function startExplorer() {
     }).catch(() => { status.textContent = ' · could not load the document list'; });
     return box;
   }
+  const frenchKoreaLabels = {
+    'kr-bid-skew': 'Offres groupées au-dessus de l’offre retenue',
+    'kr-supplier-dependence': 'Fournisseur ≥ 25 % des achats annuels',
+    'kr-cover-bid-high': 'Offre perdante entre 92 et 106 % du prix estimé',
+    'kr-slow-signing': 'Signature au moins 29 jours après ouverture',
+    'kr-floor-gap': 'Offre retenue ≥ 1,01 point au-dessus du seuil',
+    'kr-buyer-share': 'Contrat ≥ 5 % des achats annuels',
+    'kr-bid-gap': 'Écart élevé entre les deux offres les plus basses',
+    'kr-same-minute': 'Offres déposées la même minute',
+    'kr-long-window': 'Délai de soumission de 25 jours ou plus'
+  };
   function renderDetail(c) {
     // Only what is specific to this record. Dataset-wide notes live in “Scope and limits”;
     // method text lives in “How to read · Method”.
@@ -1198,10 +1232,13 @@ function startExplorer() {
     title.id = 'detail-title';
     head.append(title);
     const facts = element('dl', null, 'detail-facts');
+    const extraFacts = element('dl', null, 'detail-facts');
     const fact = (label, ...values) => {
       if (!values.length || values[0] == null || values[0] === '') return;
       const box = element('div'); box.append(element('dt', label));
-      const dd = element('dd'); dd.append(...values); box.append(dd); facts.append(box);
+      const dd = element('dd'); dd.append(...values); box.append(dd);
+      const extra = ['Tender','Tender notice','Supplier region','Requesting institution'].includes(label);
+      (extra ? extraFacts : facts).append(box);
     };
     const profileButton = role => {
       if (!profileKey(c, role)) return [];
@@ -1280,7 +1317,7 @@ function startExplorer() {
     if (documentsBase && c.dataFamily === 'prozorro' && /^[a-f0-9]{2}/.test(c.procedureId || '')) head.append(prozorroDocuments(c, documentsBase));
     if (c.dataStatus && c.dataStatus !== 'verified') head.append(element('p', provenance[c.dataStatus] || c.dataStatus, 'detail-status'));
 
-    // Reviewer's own mark and note.
+    // Browser-local review status.
     const review = element('div', null, 'review-box');
     const current = reviewOf(c) || {};
     const statusSelect = element('select');
@@ -1288,29 +1325,13 @@ function startExplorer() {
     statusSelect.setAttribute('aria-label', 'Your review');
     for (const [value, label] of [['', 'Not marked'], ...Object.entries(REVIEW_STATUSES)]) { const option = element('option', label); option.value = value; statusSelect.append(option); }
     statusSelect.value = current.status || '';
-    const note = element('textarea');
-    note.id = 'detail-review-note';
-    note.rows = 1;
-    note.maxLength = 10000;
-    note.setAttribute('aria-label', 'Note');
-    note.placeholder = typeof i18nTranslate === 'function' ? i18nTranslate('Note (stays in this browser)') : 'Note (stays in this browser)';
-    note.value = current.note || '';
     const saved = element('span', '', 'field-help');
     saved.setAttribute('role', 'status');
     const savedText = () => reviewStorageWorks ? 'Saved' : 'Not saved: storage blocked';
     statusSelect.addEventListener('change', () => { setReview(c, { status: statusSelect.value || null }); saved.textContent = savedText(); render(); });
-    let noteTimer = null;
-    note.addEventListener('input', () => {
-      clearTimeout(noteTimer);
-      noteTimer = setTimeout(() => { setReview(c, { note: note.value }); saved.textContent = savedText(); }, 400);
-    });
-    review.append(statusSelect, note, saved);
-    head.append(review);
-    const manageNotes = element('button', 'Manage notes', 'link-button');
-    manageNotes.type = 'button';
-    manageNotes.id = 'manage-notes';
-    manageNotes.addEventListener('click', () => document.querySelector('#notes-dialog').showModal());
-    head.append(manageNotes);
+    const reviewLabel = element('label', 'Review status');
+    reviewLabel.htmlFor = statusSelect.id;
+    review.append(reviewLabel, statusSelect, saved);
 
     // The basis note only where points are not measured on this country's labelled cases (owner 2026-11-15: noise).
     const basisNote = r => r.basis === 'measured' ? '' : `, ${r.pointsNote || BASIS_NOTE[r.basis]}`;
@@ -1330,29 +1351,33 @@ function startExplorer() {
     // 1. Signals: the triggered checks with this record's own facts.
     const why = detailSection('signals', 'Signals');
     if (assessment.excludedReason) line(why, assessment.excludedReason);
-    if (indicators.length) {
-      const triggered = element('ul', null, 'triggered-indicators');
-      const counted = new Set();
-      const kindCounts = new Map();
-      for (const s of indicators) kindCounts.set(s.kind, (kindCounts.get(s.kind) || 0) + 1);
-      for (const signal of [...indicators].sort((a, b) => b.weight - a.weight)) {
-        const counts = !counted.has(signal.family);
-        counted.add(signal.family);
-        const item = element('li', null, `severity-line severity-${signal.severity}`);
-        const heading = (signal.kind === 'bid-pattern' || kindCounts.get(signal.kind) > 1) && signal.label ? signal.label : signal.kindLabel;
-        const name = element('strong', heading);
-        if (KIND_REFERENCES[signal.kind]) name.title = `Also known as ${KIND_REFERENCES[signal.kind]}`;
-        const pts = `${formatMultiplier(signal.weight)} (${signal.weight} pts)`;
-        item.append(name, element('span', ` · ${pts}${basisNote(signal)}`, 'muted'), ...(counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(signal.explanation)));
-        triggered.append(item);
-      }
-      why.append(triggered);
-    } else if (!assessment.excludedReason) line(why, breakdown.score == null ? 'Not assessed: no check could be evaluated.' : 'No threshold crossed in the evaluated checks.');
-    // Checks with negative points (South Korea): evidence against, shown with what it subtracts.
-    for (const r of evidenceAgainst(c)) {
-      line(why, null, element('strong', r.label),
-        element('span', ` · ${r.weight} pts${basisNote(r)}`, 'muted'), ...(r.counts ? [] : [element('span', ' · not added (same family)', 'muted')]), element('p', briefReason(r.reason)));
+    const triggered = element('ul', null, 'triggered-indicators');
+    const counted = new Set();
+    const kindCounts = new Map();
+    for (const r of indicators) kindCounts.set(r.kind, (kindCounts.get(r.kind) || 0) + 1);
+    function addSignal(r, label, counts, reason) {
+      const item = element('li', null, 'severity-line');
+      const detail = element('details', null, 'review-fold');
+      const summary = element('summary');
+      const points = r.weight.toLocaleString(document.documentElement.lang, {signDisplay:'exceptZero'});
+      const name = element('span', document.documentElement.lang === 'fr' ? frenchKoreaLabels[r.id] || label : label);
+      if (KIND_REFERENCES[r.kind]) name.title = 'Also known as ' + KIND_REFERENCES[r.kind];
+      summary.append(name, element('span', counts ? points + ' pts' : excluded));
+      detail.append(summary, element('p', briefReason(reason)));
+      const basis = formatMultiplier(r.weight) + (counts ? '' : ' (' + points + ' pts)') + basisNote(r);
+      detail.append(element('span', basis, 'muted'));
+      item.append(detail);
+      triggered.append(item);
     }
+    for (const signal of [...indicators].sort((a,b) => b.weight - a.weight)) {
+      const specific = signal.kind === 'bid-pattern' || kindCounts.get(signal.kind) > 1;
+      const label = specific && signal.label ? signal.label : signal.kindLabel;
+      addSignal(signal, label, !counted.has(signal.family), signal.explanation);
+      counted.add(signal.family);
+    }
+    for (const r of evidenceAgainst(c)) addSignal(r, r.label, r.counts, r.reason);
+    if (triggered.children.length) why.append(triggered);
+    else if (!assessment.excludedReason) line(why, breakdown.score == null ? 'Not assessed: no check could be evaluated.' : 'No threshold crossed in the evaluated checks.');
     if (breakdown.score != null) {
       const summary = element('p', null, 'muted');
       if (breakdown.partlyChecked) summary.append(element('span', `No index shown: nothing found in the checks that ran, but no ${breakdown.unchecked.join(', ')} check could run on this record.`), ' ');
@@ -1364,6 +1389,8 @@ function startExplorer() {
 
     // 2. Details published for this record (dataset-wide notes are left out).
     const record = detailSection('record', 'Details');
+    if (c.dataFamily === 'prozorro' && c.procedure === 'reporting') line(record, NATIONAL_FAMILIES.prozorro.outOfScope.directKind);
+    if (extraFacts.children.length) record.append(extraFacts);
     const own = key => c[key] && !sharedNotes.has(c[key]) ? c[key] : null;
     pairs(record, [['Contract', c.contractId], ['Lot', c.lotId], ['CPV', c.cpv], ['Notice', c.noticeId], ['Published', c.publicationDate],
       ['Buyer SIRET', c.buyerSiret], ['Framework', c.frameworkId], ['Reference', c.contractId ? null : c.id]], 'muted');
@@ -1475,7 +1502,7 @@ function startExplorer() {
       line(record, period.status === 'available' ? `Bidding period: ${period.days.toFixed(1)} days (upper bound).` : `Bidding period not assessable: ${period.reason}`);
       for (const reason of t.exclusions || []) line(record, reason);
     }
-    if (record.children.length > 1) sections.push(record);
+    sections.push(record);
 
     // 3. Context that adds no points, one line each.
     const outside = detailSection('context', 'Context');
@@ -1506,21 +1533,22 @@ function startExplorer() {
     if (c.complaintCount) line(outside, `${c.complaintCount} complaint(s) filed on this tender.`);
     if (outside.children.length > 1) sections.push(outside);
 
-    // 4. Every check, folded: one line each.
-    const all = element('details', null, 'detail-section detail-checks');
-    all.id = 'detail-checks';
-    all.append(element('summary', `All ${assessment.checks.length} checks`));
-    const checks = element('ul', null, 'assessment-checks');
-    const states = { signal: 'Signal', clear: 'Clear', unknown: 'Not assessable', 'not-applicable': 'Out of scope' };
-    for (const r of assessment.checks) {
-      const item = element('li', null, `check-${r.status}`);
-      item.append(element('strong', r.label), ' — ', element('span', states[r.status]));
-      if (r.weight != null && (r.status === 'signal' || r.weight < 0)) item.append(' · ', element('span', `${r.weight} pts${r.basis === 'measured' ? '' : `, ${r.pointsNote || BASIS_NOTE[r.basis]}`}`));
-      item.append('. ', element('span', briefReason(r.reason), 'muted'));
-      checks.append(item);
+    // Signals already appear above. Keep missing evidence distinct from a clear result.
+    const gaps = assessment.checks.filter(r => r.status === 'unknown');
+    if (gaps.length) {
+      const all = element('details', null, 'detail-checks');
+      all.id = 'detail-checks';
+      all.append(element('summary', `${unassessed} (${gaps.length})`));
+      const checks = element('ul', null, 'assessment-checks');
+      for (const r of gaps) {
+        const item = element('li', null, 'check-unknown');
+        item.append(element('strong', r.label), '. ', element('span', briefReason(r.reason), 'muted'));
+        checks.append(item);
+      }
+      all.append(checks);
+      record.append(all);
     }
-    all.append(checks);
-    sections.push(all);
+    record.append(review);
 
     // 5. Where to check it.
     const verify = detailSection('verify', 'Sources');
@@ -1528,7 +1556,16 @@ function startExplorer() {
     const links = verificationLinks(c);
     if (links.length) {
       const list = element('ul', null, 'verify-links');
-      for (const l of links) { const item = element('li'); item.append(sourceLink(l.url, l.label)); list.append(item); }
+      for (const l of links) {
+        const item = element('li');
+        let label = l.label;
+        if (korea && document.documentElement.lang === 'fr') {
+          if (l.url.startsWith(KOREA_BASE + '/t/')) label = 'Dossier d’appel d’offres (JSON)';
+          else if (l.url === c.source) label = 'Contrat sur KONEPS';
+        }
+        item.append(sourceLink(l.url, label));
+        list.append(item);
+      }
       verify.append(list);
     } else line(verify, c.dataStatus === 'synthetic' ? 'None: fictional example.' : 'No source link published.');
     if (!usingLocalFile && ['boamp', 'decp'].includes(c.dataFamily)) {
@@ -1601,7 +1638,7 @@ function startExplorer() {
     if (searchIds.length) { const p = element('p', null, 'muted'); p.append(element('span', 'Search the portal for'), ` ${searchIds.map(([k, v]) => `${k} ${v}`).join(' · ')}`); verify.append(p); }
     sections.push(verify);
 
-    const printed = element('p', `${currentDatasetLabel}. Printed ${new Date().toISOString().slice(0, 10)} from ${location.href}. Index v${SCORE_VERSION}: a multiplier of how frequent these signals are among proven cases, a review aid, not a finding. Review notes are the reviewer’s own.`, 'print-only');
+    const printed = element('p', `${currentDatasetLabel}. Printed ${new Date().toISOString().slice(0, 10)} from ${location.href}. Index v${SCORE_VERSION}: a multiplier of how frequent these signals are among proven cases, a review aid, not a finding.`, 'print-only');
     detailBody.replaceChildren(head, ...sections, printed);
   }
   function markOpenRow() {
@@ -1661,7 +1698,17 @@ function startExplorer() {
     document.body.classList.add('print-detail');
     window.print();
   });
-  window.addEventListener('afterprint', () => document.body.classList.remove('print-detail'));
+  let closedSections = [];
+  window.addEventListener('beforeprint', () => {
+    if (!document.body.classList.contains('print-detail')) return;
+    closedSections = [...detailBody.querySelectorAll('.review-fold:not([open])')];
+    for (const section of closedSections) section.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    for (const section of closedSections) section.open = false;
+    closedSections = [];
+    document.body.classList.remove('print-detail');
+  });
   // Help and method dialog.
   const helpDialog = document.querySelector('#help-dialog');
   document.querySelector('#help-button').addEventListener('click', () => helpDialog.showModal());
@@ -1886,43 +1933,6 @@ function startExplorer() {
     download(exportName('json'), 'application/json', rowsToJson(rowsForExport, { dataset: currentDatasetLabel, view: viewStateToHash(currentView()), exportedAt: new Date().toISOString() }));
     copyStatus.textContent = `${rowsForExport.length} filtered records exported as JSON.`;
   });
-  // Review notes travel as a JSON file the reviewer chooses to share; nothing is uploaded.
-  const reviewStatus = document.querySelector('#review-status');
-  document.querySelector('#export-review').addEventListener('click', () => {
-    const items = Object.entries(reviews).map(([key, r]) => { const cut = key.indexOf('|'); return { dataset: key.slice(0, cut), id: key.slice(cut + 1), status: r.status || null, note: r.note || null, updatedAt: r.updatedAt || null }; });
-    download(`contract-signals-review-notes-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', JSON.stringify({ tool: 'Contract signals', kind: 'review-notes', exportedAt: new Date().toISOString(),
-      caveat: 'Working notes of a reviewer. They are not findings and never change the index. Notes are newly created information, not source publications. Do not include protected casework; exported notes are plaintext.', count: items.length, items }, null, 2) + '\n');
-    reviewStatus.textContent = `${items.length} review note(s) exported.`;
-  });
-  document.querySelector('#import-review').addEventListener('change', async event => {
-    const file = event.target.files[0];
-    if (!file) return;
-    try {
-      if (file.size > 5 * 1024 * 1024) throw new Error('Notes file exceeds 5 MiB.');
-      const data = JSON.parse(await file.text());
-      if (data?.kind !== 'review-notes' || !Array.isArray(data.items)) throw new Error('not a Contract signals review-notes file');
-      if (data.items.length > 20000) throw new Error('Too many review notes (maximum 20,000).');
-      for (const item of data.items) {
-        if (typeof item?.dataset !== 'string' || typeof item.id !== 'string' || !item.dataset || !item.id || item.dataset.includes('|')) throw new Error('Each note needs an unambiguous dataset and record identifier.');
-        if (item.status != null && !Object.prototype.hasOwnProperty.call(REVIEW_STATUSES, item.status)) throw new Error('Invalid review status.');
-        if (item.note != null && (typeof item.note !== 'string' || item.note.length > 10000)) throw new Error('Notes must be text of at most 10,000 characters.');
-        if (item.updatedAt != null && (typeof item.updatedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(item.updatedAt) || !Number.isFinite(Date.parse(item.updatedAt)))) throw new Error('Invalid review timestamp (UTC ISO format required).');
-      }
-      let merged = 0;
-      for (const item of data.items) {
-        const key = `${item.dataset}|${item.id}`;
-        const existing = reviews[key];
-        if (existing?.updatedAt && item.updatedAt && existing.updatedAt >= item.updatedAt) continue;
-        reviews[key] = { status: item.status || null, note: (item.note || '').slice(0, 10000), updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString() };
-        merged++;
-      }
-      saveReviews();
-      reviewStatus.textContent = `${merged} review note(s) imported; newer local notes were kept.`;
-      if (loaded) render();
-      if (openId) openDetail(openId, { focus: false });
-    } catch (error) { reviewStatus.textContent = `Unable to import: ${error.message}.`; }
-    event.target.value = '';
-  });
   previous.addEventListener('click', () => { if (page > 0) { page--; render(); viewport.scrollTop = 0; } });
   next.addEventListener('click', () => { page++; render(); viewport.scrollTop = 0; });
   const importStatus = document.querySelector('#import-status');
@@ -1942,10 +1952,8 @@ function startExplorer() {
   }
   importMethod.addEventListener('change', invalidateImport);
   const importDialog = document.querySelector('#import-dialog');
-  const notesDialog = document.querySelector('#notes-dialog');
   document.querySelector('#open-import').addEventListener('click', () => importDialog.showModal());
   document.querySelector('#import-close').addEventListener('click', () => importDialog.close());
-  document.querySelector('#notes-close').addEventListener('click', () => notesDialog.close());
   document.querySelector('#file').addEventListener('change', async event => {
     invalidateImport();
     stagedFile = null;
@@ -2054,6 +2062,7 @@ function startExplorer() {
     projectPanel.hidden = true;
     projectPanel.replaceChildren();
     viewport.scrollTop = 0;
+    delete status.dataset.total;
     status.textContent = 'Loading data…';
     if (FRENCH_LINK_DATASETS.has(datasetSelect.value)) loadLinkEvidence();
     if (previewing) setPreviewLock(false);

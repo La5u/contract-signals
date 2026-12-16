@@ -1,8 +1,8 @@
-# Contract signals
+# Bidwatch
 
 **[Open the explorer](https://contracts.lasu.dev)** · [Methods](docs/score-v3.md) · [Data licences](docs/data-sources.md) · [Public evidence](docs/public-evidence.md) · [U.S. Census Bureau 8(a) case study](us-census.html)
 
-A static explorer for published public-procurement records from France, Chile, Colombia, Czechia, Paraguay, Portugal, Romania, Ukraine and the United Kingdom. It flags contract characteristics that may deserve a closer look, such as awards without competition, single offers, repeated awards to the same supplier, or long durations. Every row links to its source and shows which checks could or could not be evaluated.
+A static explorer for published public-procurement records from South Korea, France, Chile, Colombia, Czechia, Paraguay, Portugal, Romania, Ukraine and the United Kingdom. It flags contract characteristics that may deserve a closer look, such as awards without competition, single offers, repeated awards to the same supplier, or long durations. Every row links to its source and shows which checks could or could not be evaluated.
 
 **A signal prompts a review. It is not an accusation.** A zero or missing label does not mean a contract is clean, and “Not assessed” is never zero.
 
@@ -22,15 +22,15 @@ python -m http.server 8000   # then open http://localhost:8000
 
 You can also open `index.html` directly. If the browser blocks loading built-in data under `file://`, use the local import control for a JSON or CSV file.
 
-- **English, Spanish or French:** pick a language in the header (or add `?lang=es` / `?lang=fr` to the link). Only the interface is translated; contract descriptions, justifications and names stay exactly as published.
-- **Browser-local processing:** no application backend, account, cookies, analytics or uploads. Data is processed in your browser; the static host still receives ordinary requests and may process network metadata. Only your theme, advanced-filter preference and review marks are saved in local storage. Notes and their JSON exports are plaintext, not confidential case storage.
+- **English, Spanish, French or Korean:** pick a language in the header (or add `?lang=es` / `?lang=fr` to the link). Only the interface is translated; contract descriptions, justifications and names stay exactly as published.
+- **Browser-local processing:** no application backend, account, cookies, analytics or uploads. Data is processed in your browser; the static host still receives ordinary requests and may process network metadata. Your theme, language, advanced-filter preference and review marks stay in local storage.
 - **Filters:** advanced filters are closed by default; open them when needed. The choice is remembered in this browser, and the panel folds out on phones. The indicator list shows only the checks the loaded dataset runs, each with its count.
-- **Record panel:** click a subject to open its panel: the record's own facts, its signals in one line each, context, sources, and a folded list of every check. Notes that apply to the whole dataset are under *Scope and limits*, not repeated per record. Step through results with *Previous*/*Next* or <kbd>j</kbd>/<kbd>k</kbd>; <kbd>/</kbd> jumps to search, <kbd>Esc</kbd> closes. *Print* gives a one-record case sheet with its sources and the link it came from.
-- **Review marks:** mark a record *Follow up*, *Referred* or *Reviewed* and add a note. Marks never change the index, stay in this browser, and are not part of shared links; *Export notes* / *Import notes* move them between browsers or colleagues as a JSON file.
+- **Record panel:** click a subject to open its panel: the record's own facts, its signals in one line each, context, sources, and a list of unassessed checks under *Details*. Notes that apply to the whole dataset are under *Scope and limits*, not repeated per record. Step through results with *Previous*/*Next* or <kbd>j</kbd>/<kbd>k</kbd>; <kbd>/</kbd> jumps to search, <kbd>Esc</kbd> closes. *Print* gives a one-record case sheet with its sources and the link it came from.
+- **Review marks:** under *Details*, mark a record *Follow up*, *Referred* or *Reviewed*. Marks stay in the browser and do not affect the index or shared links.
 - **Share a view:** search, filters, sort, page, page size and the open record are kept in the link after `#`; copy the address to share it. Click a column heading to sort by it (click again to reverse); the Sort list also has sorts no column offers (official findings first, notice publication, amount increase). Browsers never send that part to a server.
 - **Export:** *CSV* / *JSON* downloads every filtered record, not just the current page. An empty index means not assessed. *Copy page summary* copies the visible page as sourced notes.
-- **Theme:** light, dark or automatic (follows the system), from the button at the top right. *How to read · Method* opens the reading notes and the full method.
-- **Your own data:** *Import a dataset*, next to search, reads JSON, CSV or OCDS locally and never uploads it. CSV column mapping, a validation preview, and explicit confirmation are required before loading. Browse-only/no scoring is the default; French v3 is opt-in and does not verify jurisdiction, source, or completeness. Limits and JSON/OCDS details: [docs/data-format.md](docs/data-format.md).
+- **Theme:** use the sun or moon to switch between light and dark. The three-dot menu offers the system theme, dataset import and help.
+- **Your own data:** *Import a dataset*, in the three-dot menu, reads JSON, CSV or OCDS locally and never uploads it. CSV column mapping, a validation preview, and explicit confirmation are required before loading. Browse-only/no scoring is the default; French v3 is opt-in and does not verify jurisdiction, source, or completeness. Limits and JSON/OCDS details: [docs/data-format.md](docs/data-format.md).
 
 ## Datasets
 
