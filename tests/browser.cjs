@@ -22,6 +22,46 @@ const server=http.createServer((req,res)=>{
  await new Promise(resolve=>server.listen(Number(process.env.PORT)||0,'127.0.0.1',resolve));
  const base=`http://127.0.0.1:${server.address().port}`;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox','--enable-gpu','--use-angle=gl-egl','--ignore-gpu-blocklist']});
+ // A separate localhost page uses only a synthetic identity map. Wait until after
+ // filtering to exercise the asynchronous map load and cached selection.
+ const local = await browser.newPage({locale:'en-GB'});
+ const pseudonym = JSON.parse(fs.readFileSync('data/decp-history.json','utf8'))
+   .find(r => /^individual #[0-9a-f]{12}$/.test(r.supplier)).supplier;
+ let releaseMap;
+ const ready = new Promise(resolve => { releaseMap = resolve; });
+ await local.route('**/data/private/*.json', async route => {
+   await ready;
+   await route.fulfill({ json: { [pseudonym]: { names: ['SyntheticLocalName'], ids: ['SECRET_LOCAL_ID'] } } });
+ });
+ await local.goto(base+'/#dataset=decp&q=SyntheticLocalName', {waitUntil:'domcontentloaded'});
+ await local.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('0 / 5286'));
+ assert.ok(await local.locator('#private-csv').isHidden());
+ assert.equal(await local.locator('#search').inputValue(), 'SyntheticLocalName');
+ assert.equal(new URL(local.url()).hash, '#dataset=decp', 'hide the search while maps are pending');
+ releaseMap();
+ await local.locator('#private-csv').waitFor();
+ for (const id of ['private-csv','export-csv','private-json','export-json']) {
+   const [file] = await Promise.all([local.waitForEvent('download'), local.click('#'+id)]);
+   const content = fs.readFileSync(await file.path(),'utf8');
+   assert.equal(file.suggestedFilename().startsWith('PRIVATE-'), id.startsWith('private'));
+   assert.equal(content.includes('SyntheticLocalName'), id.startsWith('private'));
+   assert.ok(!content.includes('SECRET_LOCAL_ID'));
+ }
+ assert.equal(new URL(local.url()).hash, '#dataset=decp');
+ await local.locator('.row-toggle').first().click();
+ const printedLink = await local.locator('#detail-panel .print-only').allTextContents();
+ assert.match(printedLink.join(' '), /#dataset=decp&open=/);
+ assert.doesNotMatch(printedLink.join(' '), /SyntheticLocalName/);
+ await local.click('#detail-close');
+ for (const id of ['filter-supplier','filter-buyer','filter-procedure']) {
+   await local.locator('#'+id).evaluate(el => {
+     el.value='SyntheticLocalName';
+     el.dispatchEvent(new Event('input',{bubbles:true}));
+   });
+   assert.doesNotMatch(local.url(), /SyntheticLocalName/);
+ }
+ assert(await local.locator('#copy-search').isHidden());
+ await local.close();
  const page=await browser.newPage({locale:'en-GB',viewport:{width:1280,height:900}});
  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -105,7 +145,7 @@ const server=http.createServer((req,res)=>{
  // Method and reading notes live in a dialog.
  await page.click('#more-actions');await page.click('#help-button');
  assert.equal(await page.locator('#help-dialog').isVisible(),true);
- assert.match(await page.locator('#help-dialog').textContent(),/Signals highlight published characteristics/);
+ assert.match(await page.locator('#help-dialog').textContent(),/A flag alone cannot establish an irregularity/);
  assert.equal(await page.locator('#help-dialog .method').count(),0,'detailed methodology lives in documentation');
  assert.equal(await page.locator('#help-dialog a[href="docs/score-v3.md"]').textContent(),'Full methodology');
  assert.ok((await page.locator('#help-dialog').textContent()).length<1800,'help stays concise');
@@ -320,6 +360,12 @@ const server=http.createServer((req,res)=>{
  assert.equal(await page.locator('.contract-row').count(),84);
  assert.equal(await page.locator('#pagination').isVisible(),true);
  await page.selectOption('#page-size','50');
+ await page.fill('#search','private & 한글');
+ await page.click('#copy-search');
+ const sharedSearch = new URL(await page.evaluate(()=>navigator.clipboard.readText()));
+ assert.equal(new URLSearchParams(sharedSearch.hash.slice(1)).get('q'),'private & 한글');
+ assert.doesNotMatch(page.url(), /private|[&#]q=/);
+ await page.fill('#search','');
  await page.click('#copy-page');
  await page.waitForFunction(()=>document.querySelector('#copy-status').textContent.includes('copied'));
  const copied=await page.evaluate(()=>navigator.clipboard.readText());
@@ -416,6 +462,9 @@ const server=http.createServer((req,res)=>{
  await linked.evaluate(siren=>{location.hash='#dataset=cities&q='+siren;},profile.siren);
  await linked.waitForFunction(()=>document.querySelector('#status').dataset.total==='5286');
  assert.equal(await linked.locator('#search').inputValue(),profile.siren);
+ assert.doesNotMatch(linked.url(), /[&#]q=/);
+ const [searchJson]=await Promise.all([linked.waitForEvent('download'),linked.click('#export-json')]);
+ assert.equal(JSON.parse(fs.readFileSync(await searchJson.path(),'utf8')).view,null);
  const supplierCell=await linked.locator('.contract-row td:nth-child(3)').first().textContent();
  assert.ok(supplierCell.startsWith(profile.name),supplierCell);
  // A link with open=<id> opens that record; j/k step through the results.
@@ -686,8 +735,21 @@ const server=http.createServer((req,res)=>{
   await kr.click('#regions > summary');
   assert(await kr.locator('#korea-picker').isVisible());
   const buyers=JSON.parse(fs.readFileSync(path.join(process.cwd(),'korea-site','buyers.json'),'utf8'));
+  if(fs.existsSync('korea-site/tb/0000.bin') && fs.existsSync('korea-site/top.json')){
+    const top=JSON.parse(fs.readFileSync('korea-site/top.json','utf8'));
+    const {columns}=JSON.parse(fs.readFileSync('korea-site/meta.json','utf8'));
+    const tender=Object.values(top.buyers).flat().find(r=>r[columns.indexOf('noticeNo')] && r[columns.indexOf('bids')]>1);
+    if(tender){
+      await kr.fill('#search',tender[columns.indexOf('contractNo')]);
+      await kr.locator('.row-toggle').first().click();
+      await kr.getByText('Bidders & notice documents',{exact:true}).click();
+      await kr.getByText(/Load public notices/).click();
+      await kr.locator('.kr-edge').first().waitFor();
+      await kr.locator('#detail-close').click();
+    }
+  }
   const small=buyers.find(b=>b[3]>=5&&b[3]<=60);
-  await kr.fill('#korea-search',small[0]);
+  await kr.fill('#search',small[0]);
   await kr.locator('#korea-results button').first().click();
   await kr.waitForFunction(n=>document.querySelector('#status').textContent.startsWith(`${n} results`),small[3]);
   assert.equal(await kr.evaluate(()=>new URLSearchParams(location.hash.slice(1)).get('buyer')),small[0]);

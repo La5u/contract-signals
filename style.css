@@ -198,8 +198,6 @@ main { max-width: 1480px; margin: 0 auto; padding: 14px 24px 32px; }
 /* Second row: institution box, Dataset, Sources, Advanced filters. An opened panel shows below the whole row, so the
    toggles never move: an open <details> lays out its summary and body as items of the row (display: contents). */
 .picker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0; font-size: 13px; color: var(--ink-2); }
-.picker-row .korea-search-label input { width: 300px; max-width: 100%; }
-.picker-row .korea-search-label[hidden] { display: none; }
 .picker-row > details[open], .picker-row > details[open]::details-content { display: contents; }
 .picker-row > details[open] > :not(summary) { flex-basis: 100%; width: 100%; order: 20; min-width: 0; box-sizing: border-box; }
 /* The same arrow on all three toggles. */
@@ -247,7 +245,6 @@ main { max-width: 1480px; margin: 0 auto; padding: 14px 24px 32px; }
 .results-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; }
 .results-bar > .toolbar { flex: 1 1 100%; }
 .results-bar > #status { flex: 1 1 auto; min-width: 0; font-size: 12.5px; }
-.toolbar .search input { width: 265px; max-width: 100%; }
 .toolbar .basic-signal-filter { white-space: nowrap; align-items: center; }
 #status { color: var(--ink-2); font-size: 13px; font-weight: 550; margin: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
@@ -502,6 +499,31 @@ footer p { margin: 0 0 2px; }
 @media (min-width: 1700px) {
   body.detail-open { padding-right: min(700px, 100%); }
 }
+
+/* Search across the directory and loaded rows. Investigation details open on demand. */
+.picker-row .search { flex: 1 1 22rem; max-width: 42rem; min-width: 0; }
+.picker-row .search input { width: 100%; }
+#korea-scope { overflow-wrap: anywhere; white-space: normal; }
+.kr-tools { font-size: 13px; overflow-wrap: anywhere; margin-block: 10px; }
+.kr-tools :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+.kr-tools textarea { display: block; width: 100%; margin: 4px 0 12px; }
+.kr-actions, .kr-edge { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.kr-fold { border-top: 1px solid var(--line); margin-top: 6px; padding: 6px 0; }
+.kr-fold summary { cursor: pointer; color: var(--link); font-weight: 600; }
+.kr-fold[open] > summary { margin-bottom: 8px; }
+.kr-fold .kr-fold { padding-left: 12px; }
+.kr-tools .link-button { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+.kr-row, .kr-bid { display: block; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.kr-bid > span { display: block; color: var(--ink-2); }
+.kr-events { list-style: none; padding-left: 12px; border-left: 2px solid var(--accent); font-variant-numeric: tabular-nums; }
+.kr-events li { margin: 6px 0; }
+.kr-years { display: grid; grid-template-columns: auto minmax(0, 20rem) auto; align-items: center; gap: 2px 12px; width: fit-content; }
+.kr-years meter { width: 100%; }
+.kr-grid { width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.kr-grid :is(th,td) { white-space: normal; padding: 4px; text-align: right; position: static; }
+.kr-grid :first-child { text-align: left; }
+#case-dialog .kr-tools { max-height: 72vh; overflow-y: auto; }
+@media print { .kr-tools button, .kr-fold:not([open]) { display: none; } }
 /* Dataset sources: open APIs used (Korea) */
 #sources-body h4 { margin: .8em 0 .2em; font-size: .95em; }
 #sources-body .source-apis li { margin: .15em 0; }

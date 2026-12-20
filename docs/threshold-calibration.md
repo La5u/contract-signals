@@ -176,6 +176,8 @@ Concentration at 40%+ has descriptive penalized OR 3.70 (1.90–7.18), but
 regularization and only 14 buyers prohibit a threshold. It should not be
 presented as a calibrated 40% entry rule.
 
+Submission period and DECP increase are unavailable in Portugal, Romania and Czechia.
+
 ### Portugal
 
 | Input | n / events | Merged bins | Finding |
@@ -185,7 +187,7 @@ presented as a calibrated 40% entry rule.
 | Duration | 21 / 8 | 1 | Insufficient |
 | Concentration | 255 / 37 | 1 | Insufficient |
 
-Submission period and DECP increase are unavailable. Relative-delay OR is 1.30
+Relative-delay OR is 1.30
 (0.72–2.38) for nonnegative versus negative excess, descriptively. Raw delay
 has no identifiable contrast, so the raw/relative comparison is indeterminate.
 
@@ -198,7 +200,7 @@ has no identifiable contrast, so the raw/relative comparison is indeterminate.
 | Duration | 269 / 93 | 3 | Insufficient; 3 buyers |
 | Concentration | 209 / 87 | 2 | Insufficient; 2 buyers |
 
-Submission period and DECP increase are unavailable. Shared-row AIC is 430.22
+Shared-row AIC is 430.22
 for raw delay and 428.76 for relative delay: difference 1.47, below the declared
 2-point comparison margin. No preference is established and no rule is supported.
 
@@ -211,7 +213,7 @@ for raw delay and 428.76 for relative delay: difference 1.47, below the declared
 | Duration | 102 / 32 | 2 | Insufficient; 3 buyers |
 | Concentration | 184 / 41 | 3 | Insufficient; 3 buyers and regularization |
 
-Submission period and DECP increase are unavailable. Duration 24+ months has
+Duration 24+ months has
 descriptive OR 129.88 (3.84–4396.86). The enormous interval and three buyers
 prevent treating it as a validated threshold. Raw/relative AIC differs by only
 0.30 (387.72 versus 387.42), so the comparison is indeterminate.

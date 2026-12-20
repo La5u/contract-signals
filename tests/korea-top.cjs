@@ -53,6 +53,10 @@ async function browserTests() {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,
     args:['--no-sandbox','--enable-gpu','--use-angle=gl-egl','--ignore-gpu-blocklist']});
   try {
+    meta.columns.push('supplierBizrno','noticeNo','changes','joint');
+    for (const data of [top,...shards]) for (const row of Object.values(data.buyers).flat()) {
+      row.splice(10,4,'111-81-11111','R25TEST0'+row[0],[['2025-01-01',20],['2025-02-01',row[3]]],0);
+    }
     const page = await browser.newPage();
     const errors = []; page.on('pageerror',e=>errors.push(e.message));
     let missing = false, release, delay = false;
@@ -96,15 +100,15 @@ async function browserTests() {
     await page.click('#regions > summary');
     assert.equal(await page.locator('#korea-picker').isVisible(),true);
     assert.equal(await page.locator('#korea-results').isHidden(),true); // the list appears only while typing
-    await page.fill('#korea-search','Alpha');
+    await page.fill('#search','Alpha');
     await page.locator('#korea-results button').first().click();
     await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('4 results'));
     // A delayed subset response cannot replace a buyer chosen while it loads.
     missing = false; delay = true;
     const request = page.waitForRequest('**/top.json');
-    await page.fill('#korea-search',''); // empty search = most flagged nationwide
+    await page.click('#korea-scope'); // return to ranked selection
     await request;
-    await page.fill('#korea-search','Alpha');
+    await page.fill('#search','Alpha');
     await page.locator('#korea-results button').first().click();
     await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('4 results'));
     release();
@@ -113,6 +117,50 @@ async function browserTests() {
     await page.goto(base+'/#dataset=global');
     await page.waitForFunction(()=>/ results/.test(document.querySelector('#status').textContent));
     assert.equal(await page.locator('#dataset').inputValue(),'korea');
+    await page.fill('#search','1118111111');
+    await page.locator('.row-toggle').first().click();
+    const panel = page.locator('#detail-panel');
+    await panel.getByText('Compare contracts',{exact:true}).click();
+    await panel.getByText(/ranked subset is biased/).waitFor();
+    await panel.getByText('Timeline & verification').click();
+    await panel.locator('.kr-events').getByText(/Version 2/).waitFor();
+    await panel.locator('.profile-link').last().click();
+    await page.locator('#profile-panel .kr-years').waitFor();
+    for (const buyer of ['Alpha','Beta']) assert.equal(await page.locator('#profile-panel .kr-fold > summary').filter({hasText:buyer}).count(),1);
+    await page.locator('#profile-panel button',{hasText:'Close profile'}).click();
+    const dialog = page.locator('#case-dialog');
+    for (let i=0;i<2;i++) {
+      await page.locator('.row-toggle').nth(i).click();
+      await panel.getByText('Add to investigation').click();
+      if (!i) {
+        await dialog.getByPlaceholder('New investigation name').fill('Review');
+        await dialog.getByText('Create',{exact:true}).click();
+      }
+      await dialog.getByText('Add here').click();
+      if (!i) {
+        await dialog.getByText('Close',{exact:true}).click();
+        await page.locator('#detail-close').click();
+      }
+    }
+    await dialog.getByText('Review · 2').waitFor();
+    await dialog.locator('textarea').first().fill('confidential test');
+    assert(!page.url().includes('confidential'));
+    const briefing = page.waitForEvent('download');
+    await dialog.getByText(/Download plaintext/).click();
+    const report = fs.readFileSync(await (await briefing).path(),'utf8');
+    assert.match(report,/confidential test/);
+    assert.equal((report.match(/Index v/g)||[]).length,2);
+    await dialog.getByText('Save or open encrypted file').click();
+    await dialog.locator('[type=password]').fill('a synthetic test key');
+    const encrypted = page.waitForEvent('download');
+    await dialog.getByText('Save encrypted copy').click();
+    const file = await (await encrypted).path();
+    assert(!fs.readFileSync(file).includes('confidential test'));
+    await dialog.locator('[type=file]').setInputFiles(file);
+    await dialog.locator('[type=password]').fill('a synthetic test key');
+    await dialog.getByText('Open file',{exact:true}).click();
+    await page.waitForFunction(()=>document.querySelectorAll('#case-dialog select option').length===2);
+    assert.equal(await dialog.locator('textarea').first().inputValue(),'confidential test');
     assert.deepEqual(errors,[]);
     console.log('Korea top view: filters, record panel, export, missing file, stale response and old global links passed');
   } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

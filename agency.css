@@ -7,17 +7,17 @@
   input::placeholder {color:var(--ink-3);opacity:1}
   @supports (color:light-dark(black,white)) {
     :root:root:root {
-      --bg:light-dark(#fff,#26282b);
+      --bg:light-dark(#fff,#141618);
       --surface:var(--bg);
-      --surface-2:light-dark(#f4f5f6,#303337);
-      --surface-3:light-dark(#e9ebed,#393d41);
-      --ink:light-dark(#1b1f23,#c9cbce);
-      --ink-2:light-dark(#3d444b,#b9bdc1);
-      --ink-3:light-dark(#5f6870,#a8adb3);
-      --line:light-dark(#dfe2e5,#393c40);
+      --surface-2:light-dark(#f4f5f6,#24272b);
+      --surface-3:light-dark(#e9ebed,#2e3236);
+      --ink:light-dark(#1b1f23,#f4f6f8);
+      --ink-2:light-dark(#3d444b,#e0e5ea);
+      --ink-3:light-dark(#5f6870,#c4ccd4);
+      --line:light-dark(#dfe2e5,#313539);
       --line-strong:light-dark(#b4bac0,#55595f);
-      --row-hover:light-dark(#f6f7f8,#303337);
-      --row-open:light-dark(#eef0f3,#373a3f);
+      --row-hover:light-dark(#f6f7f8,#24272b);
+      --row-open:light-dark(#eef0f3,#2c3035);
       --accent-soft:var(--row-open);
       --none-fg:var(--ink-3); --unk-fg:var(--ink-3);
       --low-fg:var(--ink-2); --review-fg:var(--ink-2);
@@ -32,7 +32,7 @@
   .toolbar {gap:10px 14px;padding-block:14px;border-top:1px solid var(--line)}
   .toolbar .search {flex:1 1 270px;max-width:500px}
   .toolbar .search input {width:100%}
-  .toolbar select,.toolbar input[type=search],#korea-search,#columns {min-height:35px;font-size:13px}
+  .toolbar select,.toolbar input[type=search],#search,#columns {min-height:35px;font-size:13px}
   #columns {color:var(--ink);background:var(--surface);border:1px solid var(--line-strong)}
   #columns:hover {background:var(--surface-2)}
   .results-bar {margin-bottom:13px}

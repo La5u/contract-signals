@@ -229,11 +229,16 @@ function prepareContracts(data) {
 }
 
 function groupInfo(contract, mode) {
+  if (contract.dataFamily === 'koneps' && ['buyer', 'supplier'].includes(mode)) {
+    const id = mode === 'buyer' ? contract.buyerId : koreaFirm(contract);
+    return { key: id ? mode + ':' + id : 'unknown:' + contract.id,
+      label: [(mode === 'buyer' ? contract.buyer : contract.supplier), id || '—'].filter(Boolean).join(' · ') };
+  }
   if (mode === 'sector') { const sector = getSector(contract); return { key: `sector:${sector.code}`, label: `${sector.code === 'unknown' ? '' : sector.code + ' · '}${sector.label}` }; }
   if (mode === 'buyer') return { key: `buyer:${contract.buyerSiret || normalize(contract.buyer)}`, label: contract.buyer + (contract.buyerSiret ? ` · ${contract.buyerSiret}` : ' · matched by name, to be verified') };
   if (mode === 'supplier') {
     const identity = getSupplierIdentity(contract);
-    return identity ? { key: `supplier:${identity}`, label: `SIREN ${identity} · ${supplierNames(contract)[0] || contract.supplier || 'Holder'}` } : { key: `supplier-unknown:${contract.id}`, label: `${contract.supplier || 'Unknown holder'} · consortium or unmatched identity` };
+    return identity ? { key: `supplier:${identity}`, label: `SIREN ${identity} · ${supplierNames(contract)[0] || displaySupplier(contract) || 'Holder'}` } : { key: `supplier-unknown:${contract.id}`, label: `${displaySupplier(contract) || 'Unknown holder'} · consortium or unmatched identity` };
   }
   if (mode === 'project') return contract.project ? { key: `project:${contract.project.id}`, label: contract.project.title } : { key: 'project:unknown', label: 'No documented project — these contracts are not one project' };
   return { key: '', label: '' };
@@ -436,7 +441,10 @@ function searchText(c) {
     const projectText = c.project ? [c.project.title, c.project.basis] : [];
     const evidence = c.noticeEvidence;
     const noticeText = evidence ? [evidence.noticeUuid, evidence.lotReference, evidence.procedureId, evidence.procedureReference, evidence.procedureDescription, ...evidence.awardCriteria.map(a => [a.name, a.description, a.formula].join(' ')), ...evidence.justifications.map(j => j.text), ...evidence.references.map(r => r.id)] : [];
-    text = normalize([c.id, c.buyer, c.buyerSiret, c.supplier, c.description, c.procedure, c.cpv, c.contractId, c.awardId, c.buyerId, c.lotId, c.noticeId, ...(c.supplierProfiles || []).map(p => p.name), c.consultation?.procedureReference, ...(c.consultation?.notices || []).map(n => n.id), ...(c.consultation?.lots || []).map(l => `${l.id || ''} ${l.description || ''}`), ...projectText, ...noticeText, ...(c.supplierIds || []).map(s => `${s.id} ${s.siren || ''}`)].join(' '));
+    const korean = c.dataFamily === 'koneps' ? [c.requestingInstitution, c.noticeName, c.supplierRegion,
+      ...[c.buyer, c.supplier, c.description, c.noticeName, c.requestingInstitution].map(v => v?.replace(/\s/g, '')),
+      ...(c.supplierIds || []).map(s => String(s.id).replace(/-/g, ''))] : [];
+    text = normalize([...korean, c.id, c.buyer, c.buyerSiret, c.supplier, displaySupplier(c), c.description, c.procedure, c.cpv, c.contractId, c.awardId, c.buyerId, c.lotId, c.noticeId, ...(c.supplierProfiles || []).map(p => p.name), c.consultation?.procedureReference, ...(c.consultation?.notices || []).map(n => n.id), ...(c.consultation?.lots || []).map(l => `${l.id || ''} ${l.description || ''}`), ...projectText, ...noticeText, ...(c.supplierIds || []).map(s => `${s.id} ${s.siren || ''}`)].join(' '));
     searchTextCache.set(c, text);
   }
   return text;
@@ -477,7 +485,7 @@ function selectContracts(contracts, { country = '', dateFrom = '', dateTo = '', 
     if ((dateFrom || dateTo) && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
     if ((dateFrom && day < dateFrom) || (dateTo && day > dateTo)) return false;
     if (buyer && !normalize(`${c.buyer || ''} ${c.buyerId || ''}`).includes(normalize(buyer))) return false;
-    if (supplier && !normalize(`${c.supplier || ''} ${(c.supplierNamesPublished || []).join(' ')}`).includes(normalize(supplier))) return false;
+    if (supplier && !normalize(`${displaySupplier(c) || ''} ${c.supplier || ''} ${(c.supplierNamesPublished || []).join(' ')}`).includes(normalize(supplier))) return false;
     if (procedure && !normalize(c.procedure || '').includes(normalize(procedure))) return false;
     if (verification && c.verification?.status !== verification) return false;
     const noticeMatch = !noticeContext || Boolean(evidence && (noticeContext === 'criteria' ? evidence.awardCriteria.length : noticeContext === 'explanation' ? evidence.procedureDescription || evidence.justifications.some(j => j.text) : noticeContext === 'correction' ? evidence.kind === 'correction' : noticeContext === 'ted' ? evidence.ted.length : false));
@@ -495,7 +503,7 @@ function selectContracts(contracts, { country = '', dateFrom = '', dateTo = '', 
   const direction = ['score-asc', 'amount-asc', 'date-asc', 'publication-asc', 'indicators-asc', 'offers'].includes(sort) ? 1 : ['sector', 'sector-desc', 'buyer', 'buyer-desc', 'supplier', 'supplier-desc'].includes(sort) ? (sort.endsWith('-desc') ? -1 : 1) : -1;
   const field = sort === 'recent-signal' ? 'recent-signal' : sort.startsWith('score') ? 'score' : sort === 'priority' ? 'priority' : sort.startsWith('amount') ? 'amount' : sort.startsWith('date') ? 'date' : sort.startsWith('indicators') ? 'indicators' : sort.startsWith('publication') ? 'publication' : sort.startsWith('sector') ? 'sector' : sort.startsWith('buyer') ? 'buyer' : sort.startsWith('supplier') ? 'supplier' : sort.startsWith('offers') ? 'offers' : sort;
   const raw = c => field === 'recent-signal' ? (scoreFor(c) != null && getIndicators(c).length && c.date ? Date.parse(c.date) : null) : field === 'score' ? scoreFor(c) : field === 'priority' ? priorityFor(c) : field === 'amount' ? (c.amount > 0 ? c.amount : null) : field === 'date' ? (c.date ? Date.parse(c.date) : null) :
-    field === 'publication' ? (c.publicationDate ? Date.parse(c.publicationDate) : null) : field === 'sector' ? getSector(c).label : field === 'buyer' ? c.buyer : field === 'supplier' ? c.supplier :
+    field === 'publication' ? (c.publicationDate ? Date.parse(c.publicationDate) : null) : field === 'sector' ? getSector(c).label : field === 'buyer' ? c.buyer : field === 'supplier' ? displaySupplier(c) :
     field === 'indicators' ? (scoreFor(c) == null ? null : getIndicators(c).length) :
     field === 'official' ? (c.officialFinding === true ? 1 : null) : field === 'offers' ? c.offers : field === 'increase' ? increaseFor(c) : null;
   // Priority: rows with an extra stake first, the most frequent currency first (amounts are never compared across currencies).

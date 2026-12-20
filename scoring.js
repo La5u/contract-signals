@@ -521,6 +521,16 @@ function evidenceAgainst(contract) {
   return getAssessment(contract).checks.filter(r => (r.status === 'signal' || r.status === 'clear') && r.weight < 0)
     .sort((a, b) => a.weight - b.weight).map(r => { const counts = !seen.has(r.family); seen.add(r.family); return { ...r, counts }; });
 }
+// Select the same checks for the index and its exported explanation. First wins ties.
+function familyContributors(checks, weightOf = r => r.weight) {
+  const up = new Map(), down = new Map();
+  for (const r of checks) {
+    const w = weightOf(r) || 0;
+    if (r.status === 'signal' && w > (up.get(r.family)?.weight || 0)) up.set(r.family, { check: r, weight: w });
+    if ((r.status === 'signal' || r.status === 'clear') && w < (down.get(r.family)?.weight || 0)) down.set(r.family, { check: r, weight: w });
+  }
+  return new Set([...up.values(), ...down.values()].map(item => item.check));
+}
 // One index from the checks' points (weightOf: a check's points under that index).
 function indexTotals(assessment, weightOf) {
   const families = { competition: 0, execution: 0, transparency: 0 };
@@ -528,13 +538,10 @@ function indexTotals(assessment, weightOf) {
   // Per family, the heaviest positive signal plus the heaviest negative points (South Korea: a signal or a clear check
   // that is evidence against, such as a single bid or FLOOR-GAP clear). No floor (owner 2026-11-13): a negative total
   // shows as a multiplier below 1, "less frequent among proven cases", never "low risk".
-  const up = {}, down = {};
-  for (const r of assessment.checks) {
-    const w = weightOf(r) || 0;
-    if (r.status === 'signal' && w >= 0) up[r.family] = Math.max(up[r.family] || 0, w);
-    if ((r.status === 'signal' || r.status === 'clear') && w < 0) down[r.family] = Math.min(down[r.family] || 0, w);
+  for (const r of familyContributors(assessment.checks, weightOf)) {
+    families[r.family] = (families[r.family] || 0) + weightOf(r);
   }
-  for (const f of new Set([...Object.keys(up), ...Object.keys(down)])) families[f] = Math.round(((up[f] || 0) + (down[f] || 0)) * 10) / 10;
+  for (const f of Object.keys(families)) families[f] = Math.round(families[f] * 10) / 10;
   const total = Object.values(families).reduce((sum, v) => sum + v, 0);
   // No ceiling since 4.0: the points add up to the log2 of the multiplier.
   const score = assessment.evaluated ? Math.round(total * 10) / 10 : null;

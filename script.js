@@ -8,8 +8,13 @@ function startExplorer() {
   const fileHelp = document.querySelector('#file-help');
   const controls = Object.fromEntries(['filter-country', 'date-from', 'date-to', 'filter-buyer', 'filter-supplier', 'filter-procedure', 'search', 'minimum', 'flagged', 'official', 'adjudicated', 'investigation', 'indicator', 'legal', 'notice-context', 'assessment', 'sort', 'sector', 'project', 'group-by', 'min-score', 'review', 'verification'].map(id => [id, document.getElementById(id)]));
   const datasetSelect = document.querySelector('#dataset');
+  const pilot = document.documentElement.hasAttribute('data-korea-pilot');
+  if (pilot) {
+    datasetSelect.replaceChildren(datasetSelect.querySelector('[value=korea]'));
+    document.querySelector('#open-import').hidden = true;
+  }
   // datasets.js; South Korea's coverage is relative to its host.
-  const datasets = Object.fromEntries(Object.entries(globalThis.DATASETS).map(([key, d]) =>
+  const datasets = Object.fromEntries(Object.entries(globalThis.DATASETS).filter(([key]) => !pilot || key === 'korea').map(([key, d]) =>
     [key, d.remote === 'korea' ? { ...d, coverage: `${KOREA_BASE}/${d.coverage}` } : d]));
   let datasetMetadata = {};
   function renderDatasetDates(key) {
@@ -95,14 +100,26 @@ function startExplorer() {
     columns.textContent = expanded ? compact : full;
   });
   const koreaPicker = document.querySelector('#korea-picker');
-  // The institution box (under the province rows) and the type filter (in the advanced filters) show with the picker.
+  const krText = (en, ko) => document.documentElement.lang === 'ko' ? ko : en;
+  const scopeButton = document.querySelector('#korea-scope');
+  const defaultSearch = controls.search.placeholder;
+  const cases = createInvestigations({
+    pilot, download, text: krText, openDetail, rows: () => contracts,
+    fetchTender: id => !pilot && KOREA_BASE.startsWith(location.origin + '/') ? localTender(id) : koreaJson('t/' + id + '.json')
+  });
+  scopeButton.onclick = () => chooseKoreaBuyer('');
+
   function setKoreaPicker(on) {
     koreaPicker.hidden = !on;
-    document.querySelector('#korea-search-wrap').hidden = !on;
+    scopeButton.hidden = true;
+    document.querySelector('#cases').hidden = !on;
+    document.querySelector('#cases').textContent = krText('Investigations', '조사');
+    controls.search.placeholder = on ? krText('Institution directory + loaded contracts, suppliers, IDs…', '기관 전체 및 불러온 계약·업체·번호 검색…') : defaultSearch;
+    document.querySelector('#group-by option[value="supplier"]').textContent = on ? krText('Supplier (BRN)', '공급업체 (사업자번호)') : 'Supplier (SIREN)';
     document.querySelector('#korea-type-filter').hidden = !on;
     if (!on) document.querySelector('#korea-results').hidden = true;
   }
-  const koreaSearch = document.querySelector('#korea-search');
+  const koreaSearch = controls.search;
   const koreaResults = document.querySelector('#korea-results');
   const koreaJson = (path, signal) => {
     const url = `${KOREA_BASE}/${path}`;
@@ -148,7 +165,7 @@ function startExplorer() {
   function koreaFacetChanged() {
     showKoreaResults(koreaFacetBuyers);
     // The nationwide view follows the choices: the highest-scored contracts within the selection.
-    if (!koreaBuyer) loadDataset();
+    loadDataset();
   }
   koreaTypeSelect.addEventListener('change', () => {
     [koreaFacet.type, koreaFacet.sub = ''] = koreaTypeSelect.value.split(SEP);
@@ -483,14 +500,19 @@ function startExplorer() {
   }
   function showKoreaResults(buyers) {
     renderKoreaFacets(buyers);
+    suggestInstitutions(buyers);
+  }
+  function suggestInstitutions(buyers) {
     const wanted = koreaKey(koreaSearch.value);
-    // The list appears only while typing a name that is not the chosen institution's.
-    koreaResults.hidden = !wanted || (koreaBuyer && koreaSearch.value === buyers.find(b => b[0] === koreaBuyer)?.[1]);
+    koreaResults.hidden = true;
+    if (!wanted || koreaPicker.hidden) return;
     const found = [];
     for (const b of buyers) {
-      if (koreaMatches(b) && (!wanted || koreaKey(b[1]).includes(wanted) || b[0].startsWith(wanted))) found.push(b);
-      if (found.length >= 30) break;
+      if (b[0] !== koreaBuyer && (koreaKey(b[1]).includes(wanted) || koreaKey(b[0]).startsWith(wanted)) && koreaMatches(b)) found.push(b);
+      if (found.length >= 8) break;
     }
+    if (!found.length) return;
+    koreaResults.hidden = false;
     koreaResults.replaceChildren(...found.map(b => {
       const item = element('li');
       const short = koreaFacet.region && b[1].startsWith(koreaFacet.region + ' ') ? b[1].slice(koreaFacet.region.length + 1) : b[1];
@@ -500,18 +522,14 @@ function startExplorer() {
       item.append(button);
       return item;
     }));
-    if (!found.length) koreaResults.append(element('li', 'No contracting institution matches.', 'muted'));
+    koreaResults.prepend(element('li', krText('Load institution', '기관 선택'), 'muted'));
   }
   function chooseKoreaBuyer(code) {
     koreaBuyer = code;
-    if (!code) koreaSearch.value = '';
+    koreaSearch.value = '';
     pendingView = null;
     loadDataset();
   }
-  koreaSearch.addEventListener('input', () => {
-    if (!koreaSearch.value.trim() && koreaBuyer) { chooseKoreaBuyer(''); return; }
-    koreaIndex().then(showKoreaResults).catch(() => {});
-  });
   async function loadKorea(version) {
     setKoreaPicker(true);
     const buyers = await koreaIndex();
@@ -539,7 +557,8 @@ function startExplorer() {
       }
       return;
     }
-    koreaSearch.value = buyer[1];
+    scopeButton.hidden = false;
+    scopeButton.textContent = buyer[1] + krText(' × Return to ranked selection', ' × 순위 목록으로 돌아가기');
     status.textContent = `Loading ${buyer[3]} contracts of ${buyer[1]}…`;
     const shards = await Promise.all(koreaParts(buyer).map(n => koreaShard(n)));
     if (version !== loadVersion) return;
@@ -593,9 +612,28 @@ function startExplorer() {
   let localFileName = '';
   let localFileIdentity = '';
   const defaultDataset = datasetSelect.options[0].value;
-  const initialView = hashToViewState(location.hash);
-  if (Object.hasOwn(datasets, initialView.dataset)) datasetSelect.value = initialView.dataset;
-  let pendingView = location.hash ? initialView : null;
+  const freeTextFilters = ['search', 'filter-supplier', 'filter-buyer', 'filter-procedure'];
+  const hasSearch = state => freeTextFilters.some(id => state[id]);
+  function addressHash(state) {
+    if (pilot) return '';
+    if (!hasSearch(state)) return viewStateToHash(state);
+    const clean = { ...state, page: 1 };
+    for (const id of freeTextFilters) delete clean[id];
+    return viewStateToHash(clean);
+  }
+  function replaceHash(hash) {
+    if (hash === location.hash) return;
+    try { history.replaceState(null, '', hash || location.pathname + location.search); } catch { /* Some file:// contexts refuse history updates. */ }
+  }
+  function readLink() {
+    const view = hashToViewState(location.hash);
+    // Keep an incoming search in memory even if loading the dataset fails.
+    if (hasSearch(view) || pilot) replaceHash(addressHash(view));
+    return view;
+  }
+  const initialView = location.hash ? readLink() : null;
+  if (initialView && Object.hasOwn(datasets, initialView.dataset)) datasetSelect.value = initialView.dataset;
+  let pendingView = initialView;
   const datasetSelection = setupDatasetSelection(document.querySelector('#country'), datasetSelect, () => {
     pendingView = null;
     loadDataset();
@@ -614,10 +652,13 @@ function startExplorer() {
   };
   let currentDatasetLabel = datasetLabel();
   const pageSizeSelect = document.querySelector('#page-size');
+  const copySearch = document.querySelector('#copy-search');
   const copyPage = document.querySelector('#copy-page');
   const copyStatus = document.querySelector('#copy-status');
   const exportCsv = document.querySelector('#export-csv');
   const exportJson = document.querySelector('#export-json');
+  const privateCsv = document.querySelector('#private-csv');
+  const privateJson = document.querySelector('#private-json');
   const pagination = document.querySelector('#pagination');
   const previous = document.querySelector('#previous');
   const next = document.querySelector('#next');
@@ -662,9 +703,10 @@ function startExplorer() {
   const REVIEW_STATUSES = { 'follow-up': 'Follow up', referred: 'Referred', reviewed: 'Reviewed' };
   let reviews = {};
   let reviewStorageWorks = true;
-  try { const saved = JSON.parse(localStorage.getItem(REVIEW_STORE) || '{}'); if (saved && typeof saved === 'object' && !Array.isArray(saved)) reviews = saved; } catch { reviewStorageWorks = false; }
+  if (!pilot) try { const saved = JSON.parse(localStorage.getItem(REVIEW_STORE) || '{}'); if (saved && typeof saved === 'object' && !Array.isArray(saved)) reviews = saved; } catch { reviewStorageWorks = false; }
   let reviewsVersion = 0, selectionMemo = null;
   function saveReviews() {
+    if (pilot) return;
     reviewsVersion++;
     try { localStorage.setItem(REVIEW_STORE, JSON.stringify(reviews)); reviewStorageWorks = true; } catch { reviewStorageWorks = false; }
   }
@@ -723,11 +765,15 @@ function startExplorer() {
     for (const id of VIEW_FLAGS) view[id] = controls[id].checked;
     return view;
   }
-  // replaceState keeps the link current without adding a history entry per keystroke.
+  function canShareSearch(state) {
+    return loaded && !previewing && !pilot && !usingLocalFile && !mapsPending && !privateIdentities &&
+      !activeProfile && !controls.review.value && /^https?:$/.test(location.protocol) && hasSearch(state);
+  }
   function writeView() {
-    const hash = viewStateToHash(currentView());
-    if (hash === location.hash) return;
-    try { history.replaceState(null, '', hash || location.pathname + location.search); } catch { /* Some file:// contexts refuse history updates. */ }
+    const state = currentView();
+    copySearch.hidden = !canShareSearch(state);
+    copySearch.textContent = krText('Copy search link', '검색 링크 복사');
+    replaceHash(addressHash(state));
   }
   const FILTER_VALUES = ['filter-country', 'date-from', 'date-to', 'filter-buyer', 'filter-supplier', 'filter-procedure', 'minimum', 'sector', 'group-by', 'project', 'assessment', 'min-score', 'indicator', 'notice-context', 'legal', 'review', 'verification'];
   function clearFilters() {
@@ -747,6 +793,11 @@ function startExplorer() {
   const profilePanel = document.querySelector('#profile-panel');
   function openProfile(c, role) {
     const key = profileKey(c, role);
+    if (!koreaPicker.hidden) {
+      koreaResults.hidden = true;
+      controls.search.value = '';
+      clearFilters();
+    }
     activeProfile = key ? buildProfile(contracts, role, key) : null;
     page = 0;
     render();
@@ -757,12 +808,15 @@ function startExplorer() {
     profilePanel.hidden = !activeProfile;
     if (!activeProfile) return;
     const p = activeProfile;
+    if (!koreaPicker.hidden) profilePanel.append(element('p', koreaBuyer
+      ? krText('Institution selection before table filters.', '표 필터 적용 전 선택한 기관 자료입니다.')
+      : krText('Ranked subset only. Rates cannot describe the market.', '순위 표본입니다. 전체 시장을 대표하지 않습니다.'), 'muted'));
     const pct = (a, b) => b ? `${Math.round(a / b * 100)} %` : '—';
     profilePanel.append(element('h2', `${p.role === 'buyer' ? 'Buyer' : 'Supplier'} profile · ${p.name || '—'}`),
       element('p', `${p.contracts} contract(s)${p.firstDate ? ` · ${p.firstDate} → ${p.lastDate}` : ''} · ${p.assessed} assessed · ${p.flagged} with a signal (${pct(p.flagged, p.assessed)}). The table below now shows only these contracts. Compared with the ${p.scopeSize} records of the same dataset; amounts are never summed.`));
     const table = element('table', null, 'profile-table');
     const head = element('tr');
-    head.append(element('th', 'Indicator'), element('th', `This ${p.role}`), element('th', 'Whole dataset'));
+    head.append(element('th', 'Indicator'), element('th', `This ${p.role}`), element('th', koreaPicker.hidden ? 'Whole dataset' : krText('Loaded records', '불러온 기록')));
     table.append(head);
     for (const kind of Object.keys(INDICATOR_KINDS)) {
       const mine = p.kinds[kind], all = p.baseline[kind];
@@ -773,10 +827,13 @@ function startExplorer() {
       table.append(tr);
     }
     profilePanel.append(table);
-    profilePanel.append(element('h3', p.role === 'buyer' ? 'Main suppliers' : 'Main buyers'));
-    const list = element('ol');
-    for (const cp of p.counterparts) list.append(element('li', `${cp.name} · ${cp.contracts} contract(s), ${cp.flagged} with a signal`));
-    profilePanel.append(list);
+    if (!koreaPicker.hidden) cases.profile(profilePanel, p);
+    else {
+      profilePanel.append(element('h3', p.role === 'buyer' ? 'Main suppliers' : 'Main buyers'));
+      const list = element('ol');
+      for (const cp of p.counterparts) list.append(element('li', `${cp.name} · ${cp.contracts} contract(s), ${cp.flagged} with a signal`));
+      profilePanel.append(list);
+    }
     const money = Object.entries(p.currencies).map(([cur, v]) => `${v.contracts} with an amount in ${cur} (largest ${v.largest.toLocaleString('en-IE')} ${cur})`).join('; ');
     if (money) profilePanel.append(element('p', `Declared amounts: ${money}. Not summed: declared amounts are not payments, and ceilings and amendments would double count.`));
     profilePanel.append(element('p', 'A profile describes published declarations and heuristic signals only; a high rate is a reason to read the sources, not a finding.'));
@@ -949,7 +1006,8 @@ function startExplorer() {
     const level = scoreLevel(breakdown.score, hasIncompleteData(c), breakdown.assessment.signals, breakdown.assessment.weighted);
     const partly = breakdown.partlyChecked;
     const chip = element('span', formatIndex(breakdown), `score-chip level-${partly ? 'unknown' : level.id}`);
-    chip.title = partly ? `Nothing found in the checks that could run; no ${breakdown.unchecked.join(', ')} check could run on this record, so no index is shown.`
+    chip.title = partly && breakdown.assessment.signals ? `${level.label} · ${formatIndex(breakdown)}`
+      : partly ? `Nothing found in the checks that could run; no ${breakdown.unchecked.join(', ')} check could run on this record, so no index is shown.`
       : `${level.label}: how much more frequent such records are among proven cases than among the same buyers’ other contracts. Not a probability.`;
     return chip;
   }
@@ -1014,7 +1072,7 @@ function startExplorer() {
       row.dataset.id = c.id;
       const names = supplierNames(c);
       // One short line per party: the first name, “+N” for the other members; everything else is in the record panel.
-      const parties = names.length ? names : String(c.supplier || '').split(' / ').filter(Boolean);
+      const parties = names.length ? names : String(displaySupplier(c) || '').split(' / ').filter(Boolean);
       const supplierCell = element('td', null, 'col-party');
       supplierCell.append(clipped(parties[0] || '', parties.join(' / ')));
       if (parties.length > 1) supplierCell.append(element('small', ` +${parties.length - 1}`, 'muted'));
@@ -1139,6 +1197,7 @@ function startExplorer() {
     pagination.hidden = false;
     copyPage.disabled = !pageRows.length;
     exportCsv.disabled = exportJson.disabled = !visible.length;
+    privateCsv.hidden = privateJson.hidden = previewing || !privateIdentities || !visible.some(hasLocalName);
     previous.disabled = page === 0;
     next.disabled = page >= pageCount - 1;
     document.querySelector('#page-status').textContent = translate(`Page ${page + 1} / ${pageCount} · ${pageSize} rows per page`).split(' · ')[0];
@@ -1251,11 +1310,11 @@ function startExplorer() {
     fact('Buyer', c.buyer || '—', ...profileButton('buyer'));
     // Supplier: published or register name, its identifiers, and the register status if enriched.
     const names = supplierNames(c);
-    const supplierName = names.length ? names.join(' / ') : c.supplier || 'not specified';
+    const supplierName = names.length ? names.join(' / ') : displaySupplier(c) || 'not specified';
     const supplier = element('span');
     // Individuals (supplierIndividual) are shown as published, marked so; only exports leave them out.
     const individual = !names.length && Array.isArray(c.supplierIndividual) && Array.isArray(c.supplierNamesPublished) ? c.supplierIndividual : null;
-    if (individual?.some(Boolean)) c.supplierNamesPublished.forEach((name, i) => {
+    if (individual?.some(Boolean)) (localSuppliers.get(c)?.names || c.supplierNamesPublished).forEach((name, i) => {
       if (i) supplier.append(' / ');
       supplier.append(String(name));
       if (individual[i]) supplier.append(' ', element('small', 'individual', 'muted'));
@@ -1263,7 +1322,7 @@ function startExplorer() {
     else supplier.append(supplierName);
     const supplierIdText = ids.map(s => { const shown = displayIdentifier(s); return s.siren && !shown.includes(s.siren) ? `${shown} · SIREN ${s.siren}` : shown; }).join(' / ');
     if (supplierIdText && (names.length || !supplierIdText.includes(supplierName))) supplier.append(element('small', ` ${supplierIdText}`, 'muted'));
-    for (const p of c.privateIdentities || []) {
+    for (const p of localSuppliers.get(c)?.people || []) {
       const details = [...(p.names || []).slice(1), ...(p.ids || []), ...(p.addresses || [])].join(' · ');
       if (details) supplier.append(element('small', ` private: ${details}`, 'muted'));
     }
@@ -1332,6 +1391,7 @@ function startExplorer() {
     const reviewLabel = element('label', 'Review status');
     reviewLabel.htmlFor = statusSelect.id;
     review.append(reviewLabel, statusSelect, saved);
+    if (korea && !usingLocalFile) head.append(cases.record(c, indicators, Boolean(koreaBuyer), koreaMeta?.built));
 
     // The basis note only where points are not measured on this country's labelled cases (owner 2026-11-15: noise).
     const basisNote = r => r.basis === 'measured' ? '' : `, ${r.pointsNote || BASIS_NOTE[r.basis]}`;
@@ -1380,7 +1440,9 @@ function startExplorer() {
     else if (!assessment.excludedReason) line(why, breakdown.score == null ? 'Not assessed: no check could be evaluated.' : 'No threshold crossed in the evaluated checks.');
     if (breakdown.score != null) {
       const summary = element('p', null, 'muted');
-      if (breakdown.partlyChecked) summary.append(element('span', `No index shown: nothing found in the checks that ran, but no ${breakdown.unchecked.join(', ')} check could run on this record.`), ' ');
+      if (breakdown.partlyChecked && assessment.signals) {
+        summary.append(element('span', scoreLevel(0, true, assessment.signals, assessment.weighted).label), ' · ', element('span', formatIndex(breakdown)), ' ');
+      } else if (breakdown.partlyChecked) summary.append(element('span', `No index shown: nothing found in the checks that ran, but no ${breakdown.unchecked.join(', ')} check could run on this record.`), ' ');
       summary.append(element('span', `${assessment.evaluated} of ${assessment.applicable} applicable checks evaluated.`));
       if (assessment.unknownApplicability) summary.append(' ', element('span', `${assessment.unknownApplicability} with unknown applicability.`));
       why.append(summary);
@@ -1548,7 +1610,7 @@ function startExplorer() {
       all.append(checks);
       record.append(all);
     }
-    record.append(review);
+    if (!pilot) record.append(review);
 
     // 5. Where to check it.
     const verify = detailSection('verify', 'Sources');
@@ -1660,13 +1722,13 @@ function startExplorer() {
     const c = contracts.find(x => x.id === id);
     if (!c) { closeDetail({ restoreFocus: false }); return; }
     openId = id;
+    if (loaded) writeView();
     renderDetail(c);
     detailPanel.hidden = false;
     document.body.classList.add('detail-open');
     detailBody.scrollTop = 0;
     markOpenRow();
     updateDetailPosition();
-    if (loaded) writeView();
     if (focus) detailPanel.focus({ preventScroll: true });
   }
   function closeDetail({ restoreFocus = true } = {}) {
@@ -1729,28 +1791,23 @@ function startExplorer() {
   // Local view only: the real names and addresses behind the pseudonyms come from data/private/individuals.json, which is
   // git-ignored and never deployed. The file is asked for on localhost only.
   let privateIdentities = null;
+  let mapsPending = !pilot && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   function revealPrivate(list) {
     if (!privateIdentities) return;
-    for (const c of list) {
-      if (typeof c.supplier !== 'string' || !c.supplier.includes('individual #')) continue;
-      const found = [];
-      const reveal = text => text.replace(/individual #[0-9a-f]{12}/g, code => {
-        const person = privateIdentities[code];
-        if (person && !found.includes(person)) found.push(person);
-        return person?.names?.[0] || code;
-      });
-      c.supplier = reveal(c.supplier);
-      if (Array.isArray(c.supplierNamesPublished)) c.supplierNamesPublished = c.supplierNamesPublished.map(n => typeof n === 'string' ? reveal(n) : n);
-      if (found.length) c.privateIdentities = found;
-    }
+    for (const c of list) resolveLocalSupplier(c, privateIdentities);
   }
-  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  if (mapsPending) {
     Promise.all(['individuals', 'korea-individuals'].map(f => fetch(`data/private/${f}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})))).then(maps => {
       const map = Object.assign({}, ...maps);
-      if (!Object.keys(map).length) return;
+      mapsPending = false;
+      if (!Object.keys(map).length) {
+        if (loaded && !previewing) writeView();
+        return;
+      }
       privateIdentities = map;
       if (!contracts.length) return; // nothing to reveal; a re-render would overwrite a status such as "Choose a contracting institution."
       revealPrivate(contracts);
+      selectionMemo = null;
       render();
     }).catch(() => {});
   }
@@ -1790,6 +1847,7 @@ function startExplorer() {
   function fail(error) {
     if (previewing) setPreviewLock(false);
     loaded = false;
+    copySearch.hidden = true;
     contracts = [];
     closeDetail({ restoreFocus: false });
     body.replaceChildren();
@@ -1800,12 +1858,14 @@ function startExplorer() {
     fieldNotes.replaceChildren(); fieldNotes.hidden = true;
     status.textContent = `Unable to load the data: ${error.message}`;
     exportCsv.disabled = exportJson.disabled = true;
+    privateCsv.hidden = privateJson.hidden = true;
     fileHelp.hidden = false;
   }
   // Search: a paste, a cleared field or the first keystroke after a pause filters at once;
   // fast typing, one character at a time, is filtered once it stops.
   let searchTimer = 0, lastSearchInput = -Infinity, lastSearchValue = '';
   function searchInput() {
+    if (!koreaPicker.hidden) suggestInstitutions(koreaFacetBuyers);
     const now = performance.now(), value = controls.search.value;
     const typed = Math.abs(value.length - lastSearchValue.length) === 1 && (value.startsWith(lastSearchValue) || lastSearchValue.startsWith(value));
     const immediate = !typed || now - lastSearchInput > 150;
@@ -1901,6 +1961,16 @@ function startExplorer() {
       return copied;
     }
   }
+  copySearch.addEventListener('click', async () => {
+    const state = currentView();
+    if (!canShareSearch(state)) return;
+    // Only copy the intended view, never unrelated URL parameters.
+    const url = new URL(location.pathname, location.origin);
+    url.hash = viewStateToHash(state);
+    const copied = await copyText(url.href);
+    copyStatus.textContent = copySearch.textContent = copied ? krText('Search link copied', '검색 링크 복사 완료') : krText('Copy failed', '복사 실패');
+    setTimeout(() => { copySearch.textContent = krText('Copy search link', '검색 링크 복사'); }, 2500);
+  });
   copyPage.addEventListener('click', async () => {
     if (!loaded || !pageRowsForCopy.length) return;
     const copiedCount = pageRowsForCopy.length;
@@ -1923,16 +1993,25 @@ function startExplorer() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const exportName = extension => `contract-signals-${usingLocalFile ? 'local-file' : datasetSelect.value}-${new Date().toISOString().slice(0, 10)}.${extension}`;
-  exportCsv.addEventListener('click', () => {
-    if (!loaded || !rowsForExport.length) return;
-    download(exportName('csv'), 'text/csv;charset=utf-8', '﻿' + rowsToCsv(rowsForExport));
-    copyStatus.textContent = `${rowsForExport.length} filtered records exported as CSV.`;
-  });
-  exportJson.addEventListener('click', () => {
-    if (!loaded || !rowsForExport.length) return;
-    download(exportName('json'), 'application/json', rowsToJson(rowsForExport, { dataset: currentDatasetLabel, view: viewStateToHash(currentView()), exportedAt: new Date().toISOString() }));
-    copyStatus.textContent = `${rowsForExport.length} filtered records exported as JSON.`;
-  });
+  function exportRows(format, realNames = false) {
+    if (!loaded || previewing || !rowsForExport.length) return;
+    if (realNames && (!privateIdentities || !rowsForExport.some(hasLocalName))) return;
+    const filename = (realNames ? 'PRIVATE-' : '') + exportName(format);
+    if (format === 'csv') {
+      download(filename, 'text/csv;charset=utf-8', '\uFEFF' + rowsToCsv(rowsForExport, realNames));
+      copyStatus.textContent = `${rowsForExport.length} filtered records exported as CSV.`;
+    } else {
+      // Local free-text filters can themselves contain a private name.
+      const state = currentView();
+      const view = pilot || hasSearch(state) ? null : viewStateToHash(state);
+      download(filename, 'application/json', rowsToJson(rowsForExport, { dataset: currentDatasetLabel, view, exportedAt: new Date().toISOString() }, realNames));
+      copyStatus.textContent = `${rowsForExport.length} filtered records exported as JSON.`;
+    }
+  }
+  exportCsv.addEventListener('click', () => exportRows('csv'));
+  exportJson.addEventListener('click', () => exportRows('json'));
+  privateCsv.addEventListener('click', () => exportRows('csv', true));
+  privateJson.addEventListener('click', () => exportRows('json', true));
   previous.addEventListener('click', () => { if (page > 0) { page--; render(); viewport.scrollTop = 0; } });
   next.addEventListener('click', () => { page++; render(); viewport.scrollTop = 0; });
   const importStatus = document.querySelector('#import-status');
@@ -2039,6 +2118,7 @@ function startExplorer() {
     const version = ++loadVersion;
     activeProfile = null;
     loaded = false;
+    copySearch.hidden = true;
     closeDetail({ restoreFocus: false });
     usingLocalFile = false;
     currentDatasetLabel = datasetLabel();
@@ -2059,6 +2139,7 @@ function startExplorer() {
     fileHelp.hidden = location.protocol !== 'file:';
     controls.search.value = '';
     clearFilters();
+    profilePanel.hidden = true;
     projectPanel.hidden = true;
     projectPanel.replaceChildren();
     viewport.scrollTop = 0;
@@ -2120,7 +2201,7 @@ function startExplorer() {
   }
   // A pasted link or back/forward: reload only when the dataset differs.
   window.addEventListener('hashchange', () => {
-    const view = hashToViewState(location.hash);
+    const view = readLink();
     const wanted = Object.hasOwn(datasets, view.dataset) ? view.dataset : usingLocalFile ? null : defaultDataset;
     if (wanted && (wanted !== datasetSelect.value || usingLocalFile || (wanted === 'korea' && (view['korea-buyer'] || '') !== koreaBuyer))) {
       datasetSelection.selectDataset(wanted);

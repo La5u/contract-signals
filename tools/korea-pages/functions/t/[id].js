@@ -1,7 +1,7 @@
 // GET /t/<bidNtceNo>.json: one Korean tender (notice versions, bid opening, linked contracts) written by
 // tools/build-korea-tender-files.py into 8,192 buckets (first 13 bits of SHA-256(notice)): tb/<xxxx>.idx holds
-// "<notice>\t<offset>\t<length>" lines, tb/<xxxx>.txt the JSON records. The Function searches the small index and
-// fetches only the record's byte range, so CPU stays far under the free plan's 10 ms whatever the bucket size.
+// notice, byte offset, length, then (for .bin) start and size inside one gzip member.
+// Legacy .txt buckets use the first three columns only.
 // Public, no key: for investigators and AI readers that cannot use KONEPS or data.go.kr (owner 2026-11-17).
 export async function onRequestGet({ params, request, env }) {
   const id = String(params.id || '').replace(/\.json$/i, '').trim().toUpperCase();
@@ -17,10 +17,24 @@ export async function onRequestGet({ params, request, env }) {
   const at = text.indexOf(`\n${id}\t`);
   if (at < 0) return fail(404, { error: `notice ${id} not in the published window (notices from 2024-09-01)`, help: 'https://contracts.lasu.dev/koneps-research.html' });
   const end = text.indexOf('\n', at + 1);
-  const [, offset, length] = text.slice(at + 1, end < 0 ? undefined : end).split('\t').map(Number);
-  const res = await env.ASSETS.fetch(new URL(`/tb/${bucket}.txt`, request.url),
+  const fields = text.slice(at + 1, end < 0 ? undefined : end).split('\t').slice(1).map(Number);
+  const [offset, length, start, size] = fields;
+  const packed = fields.length === 4;
+  const invalid = () => fail(502, { error: 'invalid tender bucket' });
+  if ((!packed && fields.length !== 2) || fields.some(n => !Number.isSafeInteger(n) || n < 0) || !length) return invalid();
+  const res = await env.ASSETS.fetch(new URL(`/tb/${bucket}.${packed ? 'bin' : 'txt'}`, request.url),
     { headers: { range: `bytes=${offset}-${offset + length - 1}` } });
-  if (!res.ok) return fail(502, { error: `bucket ${bucket} unavailable` });
-  if (res.status === 206) return new Response(res.body, { headers });
-  return new Response((await res.arrayBuffer()).slice(offset, offset + length), { headers });  // no range support
+  if (![200, 206].includes(res.status)) return invalid();
+  try {
+    let bytes = new Uint8Array(await res.arrayBuffer());
+    if (res.status === 200) bytes = bytes.subarray(offset, offset + length);
+    if (bytes.length !== length) return invalid();
+    if (packed) {
+      const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer()).subarray(start, start + size);
+      if (bytes.length !== size) return invalid();
+    }
+    if (JSON.parse(new TextDecoder().decode(bytes)).notice !== id) return invalid();
+    return new Response(bytes, { headers });
+  } catch { return invalid(); }
 }

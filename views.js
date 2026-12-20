@@ -12,7 +12,7 @@ function pageSummaryForCopy(rows, { dataset, page, totalPages, totalResults }) {
     const signals = getIndicators(c);
     const source = safeSource(c.processUrl) || safeSource(c.source);
     const names = supplierNames(c);
-    lines.push(`[${index + 1}] ${c.id}`, `Buyer: ${c.buyer}`, `Supplier: ${c.supplier || 'not specified'}${names.length ? ` (current register name: ${names.join('; ')})` : ''}`,
+    lines.push(`[${index + 1}] ${c.id}`, `Buyer: ${c.buyer}`, `Supplier: ${exportSupplier(c) || 'not specified'}${names.length ? ` (current register name: ${names.join('; ')})` : ''}`,
       `Subject: ${c.description}`, `Date (source field; see record for meaning): ${c.date || 'unknown'}`,
       `Declared amount: ${c.amount == null ? 'unknown' : c.amount === 0 ? 'declared 0 (likely undisclosed)' : `${c.amount} ${recordCurrency(c) || '(currency unknown)'}`} (not an audited payment)`,
       `Index: ${formatIndex(getScoreBreakdown(c))} · Heuristic signals: ${signals.length ? signals.map(i => i.kindLabel).join('; ') : score == null ? 'not assessed' : 'none among assessed checks'}`,
@@ -28,7 +28,7 @@ function pageSummaryForCopy(rows, { dataset, page, totalPages, totalResults }) {
 
 // Shareable view state lives in the URL fragment (#…), which browsers never send to the server.
 // [fragment key, control id, default value]
-const VIEW_FIELDS = [['country', 'filter-country', ''], ['from', 'date-from', ''], ['to', 'date-to', ''], ['buyer', 'filter-buyer', ''], ['supplier', 'filter-supplier', ''], ['procedure', 'filter-procedure', ''], ['q', 'search', ''], ['sort', 'sort', 'score'], ['min', 'minimum', ''], ['sector', 'sector', ''], ['group', 'group-by', ''],
+const VIEW_FIELDS = [['country', 'filter-country', ''], ['from', 'date-from', ''], ['to', 'date-to', ''], ['buyer-q', 'filter-buyer', ''], ['supplier', 'filter-supplier', ''], ['procedure', 'filter-procedure', ''], ['q', 'search', ''], ['sort', 'sort', 'score'], ['min', 'minimum', ''], ['sector', 'sector', ''], ['group', 'group-by', ''],
   ['project', 'project', ''], ['assessment', 'assessment', ''], ['index', 'min-score', '0'], ['indicator', 'indicator', ''],
   ['notice', 'notice-context', ''], ['legal', 'legal', ''], ['verif', 'verification', ''], ['open', 'open-record', ''], ['buyer', 'korea-buyer', '']];
 const VIEW_FLAGS = ['flagged', 'official', 'adjudicated', 'investigation'];
@@ -85,7 +85,7 @@ function koreaRecords(meta, shard, buyer, rows = shard.buyers[buyer[0]] || []) {
       winnerRate: g('winnerRate'), lowerRate: g('lowerRate'),
       pricing: g('pricing') == null ? null : meta.pricings?.[g('pricing')] ?? null, termType: g('termType') == null ? null : meta.termTypes?.[g('termType')] ?? null,
       totalAmount: g('totalAmount'), supplierRegion: g('supplierRegion'), openingDate: g('openingDate'), noticeName: g('noticeName'),
-      amountChanges: g('changes'),
+      amountChanges: g('changes'), firstChangeOnly: Boolean(g('dateIsFirstChange')), joint: g('joint') === 0 ? false : g('joint') === 1 ? true : null,
       offers: g('bids'), notes: notes || null, source, sourceLabel: 'KONEPS (나라장터) contract page', koreaChecks: g('checks'),
     };
   });
@@ -98,6 +98,11 @@ function hashToViewState(hash) {
   const requested = params.get('dataset') || '';
   const state = { dataset: DATASET_ALIASES[requested] || requested };
   for (const [key, id, fallback] of VIEW_FIELDS) state[id] = params.get(key) ?? fallback;
+  // Backwards compatibility: older non-Korea links stored filter-buyer under `buyer=`.
+  if (state.dataset && state.dataset !== 'korea' && !params.has('buyer-q') && params.has('buyer')) {
+    state['filter-buyer'] = params.get('buyer');
+    state['korea-buyer'] = '';
+  }
   for (const id of VIEW_FLAGS) state[id] = params.get(id) === '1';
   const page = Number(params.get('page'));
   state.page = Number.isInteger(page) && page > 0 ? page : 1;
@@ -106,19 +111,48 @@ function hashToViewState(hash) {
   return state;
 }
 
+// Local identities are display-only. Keep published records safe to serialize and score.
+const localSuppliers = new WeakMap();
+function resolveLocalSupplier(c, identities) {
+  if (!c.supplier?.includes('individual #')) return;
+  const people = new Set();
+  const resolve = text => typeof text !== 'string' ? text : text.replace(/individual #[0-9a-f]{12}/g, code => {
+    const person = identities[code];
+    if (person) people.add(person);
+    return person?.names?.[0] || code;
+  });
+  const supplier = resolve(c.supplier);
+  if (!people.size) return;
+  localSuppliers.set(c, { supplier, names: c.supplierNamesPublished?.map(resolve), people });
+  searchTextCache.delete(c);
+}
+function displaySupplier(c) { return localSuppliers.get(c)?.supplier ?? c.supplier; }
+function hasLocalName(c) { return displaySupplier(c) !== c.supplier; }
+
 function supplierNames(contract) {
   // The register repeats the acronym when it equals the name: “MGDIS (MGDIS)”.
   return (contract.supplierProfiles || []).map(p => String(p.name || '').replace(/^(.+) \(\1\)$/, '$1'));
 }
 
 // Buyer and supplier profiles (never cross datasets; amounts never summed).
-function profileScope(c) { return c.datasetKey || c.cohortId || c.dataFamily || 'data'; }
+// KONEPS cohort IDs are buyer-specific. A published BRN can span buyers in the loaded selection.
+function koreaBrn(value) {
+  if (typeof value !== 'string' || !/^(?:\d{10}|\d{3}-\d{2}-\d{5})$/.test(value)) return null;
+  const id = value.replace(/-/g, '');
+  return id === '0000000000' ? null : id;
+}
+function koreaFirm(c) {
+  const ids = c.supplierIds || [];
+  if (c.joint !== false || ids.length !== 1 || ids[0]?.identifierType !== 'KR-BRN') return null;
+  return koreaBrn(ids[0].id);
+}
+function profileScope(c) { return c.dataFamily === 'koneps' ? 'koneps' : c.datasetKey || c.cohortId || c.dataFamily || 'data'; }
 function profileKey(c, role) {
   if (role === 'buyer') {
     const id = c.buyerSiret || c.buyerNit || c.buyerId || c.buyer;
     return id ? `${profileScope(c)}|${id}` : null;
   }
-  const id = c.dataFamily === 'secop2' ? secop2SupplierIdentity(c) : c.dataFamily === 'dncp' ? dncpSupplierIdentity(c)
+  const id = c.dataFamily === 'koneps' ? koreaFirm(c) : c.dataFamily === 'secop2' ? secop2SupplierIdentity(c) : c.dataFamily === 'dncp' ? dncpSupplierIdentity(c)
     : NATIONAL_FAMILIES[c.dataFamily] ? nationalSupplierIdentity(c) : getSupplierIdentity(c);
   return id ? `${profileScope(c)}|${id}` : null;
 }
@@ -140,7 +174,7 @@ function buildProfile(contracts, role, key) {
   const other = role === 'buyer' ? 'supplier' : 'buyer';
   const counterparts = new Map();
   for (const c of rows) {
-    const name = (other === 'supplier' ? (supplierNames(c)[0] || c.supplier) : c.buyer) || 'not published';
+    const name = (other === 'supplier' ? (supplierNames(c)[0] || displaySupplier(c)) : c.buyer) || 'not published';
     const entry = counterparts.get(name) || { name, contracts: 0, flagged: 0 };
     entry.contracts++;
     if (getIndicators(c).length) entry.flagged++;
@@ -155,7 +189,7 @@ function buildProfile(contracts, role, key) {
   }
   const dates = rows.map(c => c.date).filter(Boolean).sort();
   const scores = rows.map(getVigilanceScore);
-  return { role, key, name: role === 'buyer' ? rows[0].buyer : (supplierNames(rows[0])[0] || rows[0].supplier), 
+  return { role, key, name: role === 'buyer' ? rows[0].buyer : (supplierNames(rows[0])[0] || displaySupplier(rows[0])),
     ids: new Set(rows.map(c => c.id)), contracts: rows.length, assessed: scores.filter(x => x != null).length, flagged: rows.filter(c => getIndicators(c).length).length,
     firstDate: dates[0] || null, lastDate: dates[dates.length - 1] || null, kinds: rate(rows), baseline: rate(scope), scopeSize: scope.length,
     counterparts: [...counterparts.values()].sort((a, b) => b.contracts - a.contracts || b.flagged - a.flagged || a.name.localeCompare(b.name)).slice(0, 10), currencies };
@@ -164,18 +198,22 @@ function buildProfile(contracts, role, key) {
 // Export the whole filtered view as flat records. Unknown stays empty, never zero.
 const EXPORT_CAVEAT = 'Published declarations and heuristic signals only. A flag is not proof of wrongdoing; zero or no label is not clearance. Declared amounts are not audited payments; never sum amounts across datasets or currencies. Current supplier names are a register snapshot, not historical names.';
 const EXPORT_COLUMNS = ['id', 'date', 'buyer', 'buyerId', 'supplier', 'supplierCurrentName', 'supplierIds', 'description', 'cpv', 'sector', 'procedure',
-  'amount', 'amountLow', 'amountHigh', 'amountVerification', 'currency', 'offers', 'durationMonths', 'index', 'multiplier', 'indexStatus', 'signals', 'signalPoints', 'context', 'officialFinding', 'investigationReported', 'dataStatus', 'source', 'verifyUrls'];
+  'amount', 'amountLow', 'amountHigh', 'amountVerification', 'currency', 'offers', 'durationMonths', 'index', 'multiplier', 'indexStatus', 'signals', 'signalPoints', 'context', 'officialFinding', 'investigationReported', 'dataStatus', 'source', 'verifyUrls', 'scoreContributions', 'uncheckedFamilies'];
 
-function exportRecord(c) {
-  const score = getVigilanceScore(c);
+function exportRecord(c, realNames = false) {
+  const { score, partlyChecked, assessment, unchecked } = getScoreBreakdown(c);
+  const counted = familyContributors(assessment.checks);
+  const contributions = assessment.checks.filter(r => r.status === 'signal' || (r.status === 'clear' && r.weight < 0))
+    .map(r => `${r.id} (${r.family}, ${r.status}): ${r.weight ?? 0} [${counted.has(r) ? 'counted' : r.weight ? 'same family' : 'context'}]`);
   return {
-    id: c.id, date: c.date ?? null, buyer: c.buyer, buyerId: c.buyerSiret || c.buyerNit || c.buyerId || null, supplier: exportSupplier(c),
+    id: c.id, date: c.date ?? null, buyer: c.buyer, buyerId: c.buyerSiret || c.buyerNit || c.buyerId || null, supplier: realNames === true && hasLocalName(c) ? displaySupplier(c) : exportSupplier(c),
     supplierCurrentName: supplierNames(c).join('; ') || null,
     supplierIds: (c.supplierIds || []).map(s => `${s.identifierType || 'identifier'} ${s.id}`).join('; ') || null,
     description: c.description, cpv: c.cpv ?? null, sector: getSector(c).label, procedure: c.procedure ?? null,
     amount: c.amount ?? null, amountLow: c.verification?.amountRange?.[0] ?? c.amount ?? null, amountHigh: c.verification?.amountRange?.[1] ?? c.amount ?? null,
     amountVerification: c.verification?.status ?? null, currency: c.amount == null ? null : recordCurrency(c), offers: c.offers ?? null, durationMonths: c.durationMonths ?? null,
-    index: score, multiplier: score == null || getScoreBreakdown(c).partlyChecked ? null : Math.round(indexMultiplier(score) * 100) / 100, indexStatus: score == null ? 'not assessed' : getScoreBreakdown(c).partlyChecked ? 'partly checked' : 'assessed', signals: getIndicators(c).map(i => i.kindLabel).join('; ') || null,
+    index: score, multiplier: score == null || partlyChecked ? null : Math.round(indexMultiplier(score) * 100) / 100, indexStatus: score == null ? 'not assessed' : partlyChecked ? 'partly checked' : 'assessed', signals: getIndicators(c).map(i => i.kindLabel).join('; ') || null,
+    scoreContributions: contributions.join('; ') || null, uncheckedFamilies: unchecked.join('; ') || null,
     signalPoints: getIndicators(c).map(i => `${i.kindLabel}: ${i.weight} (${i.basis}${i.checkWeight !== i.weight && i.checkWeight != null ? `; check weight ${i.checkWeight} not used` : ''})`).join('; ') || null,
     context: contextLabels(c).map(l => l.short).join('; ') || null,
     officialFinding: c.officialFinding === true, investigationReported: hasReportedInvestigation(c), dataStatus: c.dataStatus,
@@ -203,15 +241,16 @@ function csvCell(value) {
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-function rowsToCsv(rows) {
+function rowsToCsv(rows, realNames = false) {
   const lines = [EXPORT_COLUMNS.join(',')];
-  for (const c of rows) { const record = exportRecord(c); lines.push(EXPORT_COLUMNS.map(key => csvCell(record[key])).join(',')); }
+  for (const c of rows) { const record = exportRecord(c, realNames); lines.push(EXPORT_COLUMNS.map(key => csvCell(record[key])).join(',')); }
   return lines.join('\r\n') + '\r\n';
 }
 
-function rowsToJson(rows, { dataset, view, exportedAt }) {
+function rowsToJson(rows, { dataset, view, exportedAt }, realNames = false) {
   return JSON.stringify({ tool: 'Contract signals', scoreVersion: SCORE_VERSION, dataset, view, exportedAt, caveat: EXPORT_CAVEAT,
-    count: rows.length, records: rows.map(exportRecord) }, null, 2) + '\n';
+    ...(realNames === true ? { privateSupplierNames: true } : {}),
+    count: rows.length, records: rows.map(c => exportRecord(c, realNames)) }, null, 2) + '\n';
 }
 
 // Everything from JSON is inserted as text, never as HTML.

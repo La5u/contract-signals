@@ -15,6 +15,28 @@ const junk=run('hashToViewState','#page=-4&size=7&flagged=yes');
 // Old links: merged (cities) and removed (all, the combined view) datasets open the French DECP dataset.
 assert.equal(run('hashToViewState','#dataset=cities').dataset,'decp');assert.equal(run('hashToViewState','#dataset=all').dataset,'decp');
 assert.equal(junk.page,1);assert.equal(junk.pageSize,50);assert.equal(junk.flagged,false);assert.equal(junk.sort,'score');assert.equal(junk['min-score'],'0');
+// Every URL fragment key in VIEW_FIELDS must be unique; korea-buyer ('buyer') and filter-buyer ('buyer-q') must not collide.
+const viewFields=vm.runInContext('VIEW_FIELDS',ctx);
+assert.equal(new Set(viewFields.map(([k])=>k)).size,viewFields.length,'duplicate URL fragment key in VIEW_FIELDS');
+const krAndFilter={...view,dataset:'korea','korea-buyer':'3220000','filter-buyer':'강남'};
+const krHash=run('viewStateToHash',krAndFilter);
+assert.match(krHash,/(?:^#|&)buyer=3220000(?:&|$)/);
+assert.match(krHash,/(?:^#|&)buyer-q=/);
+const krBack=run('hashToViewState',krHash);
+assert.equal(krBack['korea-buyer'],'3220000');
+assert.equal(krBack['filter-buyer'],'강남');
+const krOnly=run('hashToViewState','#dataset=korea&buyer=3220000');
+assert.equal(krOnly['korea-buyer'],'3220000');
+assert.equal(krOnly['filter-buyer'],'');
+// Legacy non-Korea bookmarks stored filter-buyer under `buyer=`: preserve them without breaking Korea `buyer=`.
+const legacyDecp=run('hashToViewState','#dataset=decp&buyer=Ville+de+Paris');
+assert.equal(legacyDecp.dataset,'decp');
+assert.equal(legacyDecp['filter-buyer'],'Ville de Paris');
+assert.equal(legacyDecp['korea-buyer'],'');
+const legacyCities=run('hashToViewState','#dataset=cities&buyer=Rennes');
+assert.equal(legacyCities.dataset,'decp');
+assert.equal(legacyCities['filter-buyer'],'Rennes');
+assert.equal(legacyCities['korea-buyer'],'');
 
 // Export: every filtered row, unknown stays empty (never zero), formulas neutralized, currency kept.
 const cities=run('prepareContracts',JSON.parse(fs.readFileSync('data/decp-cities.json')));

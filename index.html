@@ -31,6 +31,7 @@
   <script src="checks-national.js" data-engine defer></script>
   <script src="records.js" data-engine defer></script>
   <script src="views.js" data-engine defer></script>
+  <script src="investigate.js" defer></script>
   <script src="script.js" defer></script>
   <script src="agency.js" defer></script>
 </head>
@@ -75,7 +76,7 @@
 </header>
 <main>
   <div class="picker-row" aria-label="Dataset overview">
-    <label id="korea-search-wrap" class="korea-search-label" hidden><span class="visually-hidden">Contracting institution</span><input id="korea-search" type="search" placeholder="Pick an institution (e.g. 강남구, 1230000)" title="Choose an institution to load all of its contracts; leave empty for the most flagged nationwide" autocomplete="off"></label>
+    <label class="search"><span class="visually-hidden">Search</span><input id="search" type="search" placeholder="Filter contracts: buyer, supplier, subject, ID…" autocomplete="off"></label>
     <details id="regions"><summary></summary>
   <section class="primary-controls" aria-label="Explore contracts">
     <div id="korea-picker" class="korea-picker" hidden>
@@ -90,13 +91,15 @@
     </div>
   </section>
     </details>
+    <button id="korea-scope" type="button" class="link-button" hidden></button>
+    <button id="cases" type="button" hidden>Investigations</button>
     <details class="dataset-details">
       <summary>Dataset</summary>
       <div class="details-body">
       <dl id="dataset-dates" class="dataset-note"></dl>
       <ul id="dataset-date-notes" class="dataset-note" hidden></ul>
       <p id="dataset-note" class="dataset-note">France · DECP contracts of eight buyers (Ville de Paris, Ardèche, Rennes, Nantes, Bordeaux, Grenoble, Dijon, Tours), notified 2024–2025: 5,286 contracts. Amounts are compared across the Ministry dataset, buyer feeds and open-data lists; disagreements show as ranges. Coverage depends on source publication. Supplier names are current register names.</p>
-      <p class="dataset-note">Datasets are not merged; they may describe the same purchases. Do not add their amounts. “—” means unknown, not safe. <a id="coverage-link" href="data/decp-coverage.json">Coverage and provenance (JSON)</a>.</p>
+      <p class="dataset-note">Datasets are not merged; they may describe the same purchases. Do not add their amounts. “—” means the data is missing. Risk remains unknown. <a id="coverage-link" href="data/decp-coverage.json">Coverage and provenance (JSON)</a>.</p>
       <p id="completeness" class="dataset-note" aria-live="polite"></p>
       <ul id="field-notes" class="dataset-note field-notes" hidden></ul>
       </div>
@@ -121,7 +124,7 @@
           <label>Record country<select id="filter-country"><option value="">All countries</option><option value="FRA">France</option><option value="CHL">Chile</option><option value="COL">Colombia</option><option value="PRY">Paraguay</option><option value="PRT">Portugal</option><option value="ROU">Romania</option><option value="CZE">Czechia</option><option value="UKR">Ukraine</option><option value="GBR">United Kingdom</option><option value="KOR">South Korea</option></select></label>
           <label>Record date from<input id="date-from" type="date"></label>
           <label>Record date to<input id="date-to" type="date"></label>
-          <p class="field-help">Dates are inclusive and use each source’s displayed record date, not a universal signature date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.</p>
+          <p class="field-help">The filter includes both dates. Each source supplies its own record date, which can differ from the signing date. Records with unknown dates do not match an active date range. Coverage remains limited to published snapshots.</p>
           <label>Buyer name or ID contains<input id="filter-buyer" type="search" placeholder="e.g. Paris, 강남구, SIRET…" autocomplete="off"></label>
           <label>Supplier name contains<input id="filter-supplier" type="search" placeholder="e.g. company name…" autocomplete="off"></label>
           <label>Procedure contains<input id="filter-procedure" type="search" placeholder="e.g. direct, open, 제한경쟁…" autocomplete="off"></label>
@@ -159,7 +162,6 @@
       <section id="profile-panel" class="project-panel profile-panel" aria-label="Buyer or supplier profile" hidden></section>
       <div class="results-bar">
         <div class="toolbar">
-          <label class="search"><span class="visually-hidden">Search</span><input id="search" type="search" placeholder="Filter contracts: buyer, supplier, subject, ID…" autocomplete="off"></label>
           <label class="checkbox basic-signal-filter"><input id="flagged" type="checkbox">Signals only</label>
           <label class="inline-label">Sort<select id="sort-field"><option value="score">Index</option><option value="priority">Priority (index × amount)</option><option value="amount">Amount</option><option value="date">Date</option><option value="publication">Publication date</option><option value="sector">CPV sector</option><option value="buyer">Buyer</option><option value="supplier">Supplier</option><option value="offers">Offers</option><option value="indicators">Signals</option><option value="increase">Amount increase (%)</option><option value="official">Official findings first</option><option value="recent-signal" hidden>Signals · newest first</option></select></label>
           <button id="sort-direction" type="button" class="ghost small" aria-label="Sort descending">↓</button>
@@ -172,6 +174,9 @@
           <span class="export-label">Export</span>
           <button id="export-csv" type="button" disabled title="Export all filtered results as CSV.">CSV</button>
           <button id="export-json" type="button" disabled title="Export all filtered results as JSON.">JSON</button>
+          <button id="private-csv" type="button" hidden>CSV with real names</button>
+          <button id="private-json" type="button" hidden>JSON with real names</button>
+          <button id="copy-search" type="button" hidden data-no-i18n>Copy search link</button>
           <button id="copy-page" type="button" title="Copy this page with source URLs.">Copy page</button>
         </p>
       </div>
@@ -209,6 +214,7 @@
   <div id="detail-body" class="detail-body"></div>
 </aside>
 
+<dialog id="case-dialog" class="help-dialog" aria-labelledby="case-heading" data-no-i18n></dialog>
 <dialog id="import-dialog" class="help-dialog" aria-labelledby="import-title">
   <div class="dialog-head">
     <h2 id="import-title">Import a dataset</h2>
@@ -234,7 +240,7 @@
     <button id="help-close" type="button" class="ghost small icon-only" aria-label="Close">✕</button>
   </div>
   <section class="reading-notes" id="about-results" aria-label="How to read the results">
-    <p>Signals highlight published characteristics for review, not established irregularities.</p>
+    <p>Check the source records for each flag. A flag alone cannot establish an irregularity.</p>
     <p>The index is a multiplier: ×2 means records with these signals are twice as frequent among proven cases (convictions, cartel decisions) as among the same buyers’ other contracts. It is not a probability. Only measured signals count; signals never measured on proven cases are shown as context with ×1.0. “Not assessed” means no applicable check could be evaluated. Missing values are shown as unknown.</p>
     <p>Priority sorts by (multiplier − 1) × amount, the extra stake: a large contract with a signal comes before a small one with the same signal. Amounts are compared only within one currency.</p>
     <p>Open a record to see its indicators and sources.</p>
